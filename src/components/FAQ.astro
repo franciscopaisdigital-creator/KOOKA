@@ -1,0 +1,83 @@
+---
+// Perguntas frequentes: título à esquerda, acordeão à direita. Dados em src/data/faq.ts.
+import { perguntas } from '../data/faq';
+import { LINKS } from '../config';
+---
+<section style="padding: 0 0 clamp(88px, 9vw, 128px); background: #FFFFFF">
+<div class="kk-wrap">
+<div class="kk-rule" aria-hidden="true"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 72px; padding-top: clamp(88px, 9vw, 128px)">
+
+<div style="flex: 1 1 300px; max-width: 380px; min-width: 0">
+<h2 class="kk-h" style="font-size: clamp(34px, 3.8vw, 52px)">Perguntas frequentes</h2>
+<p style="margin: 20px 0 0; font-size: 17px; line-height: 1.55; color: #44546B">Não encontras a tua? Faz-nos a pergunta no diagnóstico.</p>
+<a href={LINKS.diagnostico} style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-size: 16px; font-weight: 500; text-decoration: none">Pedir diagnóstico<svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"></path></svg></a>
+</div>
+
+<div style="flex: 1.7 1 520px; min-width: 0; border-bottom: 1px solid #E3E8F0">
+{perguntas.map((item, i) => (
+<div class:list={['kk-fq', { on: i === 0 }]} style="border-top: 1px solid #E3E8F0">
+<button type="button" class="kk-fq-b" aria-expanded={i === 0 ? 'true' : 'false'}><span class="kk-h" style="font-size: 22px; letter-spacing: -0.02em; line-height: 1.25">{item.pergunta}</span><span class="kk-fq-i" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 50%"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"></path></svg></span></button>
+<div class="kk-fq-a"><div><p style="margin: 0; padding: 0 60px 24px 0; font-size: 17px; line-height: 1.6; color: #44546B">{item.resposta}</p></div></div>
+</div>
+))}
+</div>
+
+</div>
+</div>
+</section>
+
+<style is:global>
+.kk-fq-b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 22px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kk-fq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.kk-fq-a > div {
+  overflow: hidden;
+}
+.kk-fq.on .kk-fq-a {
+  grid-template-rows: 1fr;
+}
+.kk-fq-i {
+  background: #EEF2F8;
+  color: #006ADC;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s, color 0.3s;
+}
+.kk-fq.on .kk-fq-i {
+  transform: rotate(45deg);
+  background: #006ADC;
+  color: #FFFFFF;
+}
+</style>
+
+<script>
+  // Perguntas frequentes: uma resposta aberta de cada vez.
+  const perguntas = [...document.querySelectorAll('.kk-fq')];
+  perguntas.forEach((pergunta) => {
+    const botao = pergunta.querySelector('.kk-fq-b');
+    if (!botao) return;
+    botao.addEventListener('click', () => {
+      const abrir = !pergunta.classList.contains('on');
+      perguntas.forEach((p) => {
+        const aberta = abrir && p === pergunta;
+        p.classList.toggle('on', aberta);
+        p.querySelector('.kk-fq-b')?.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+      });
+    });
+  });
+</script>

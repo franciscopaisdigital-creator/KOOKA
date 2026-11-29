@@ -1,0 +1,58 @@
+---
+// Rodapé (#diagnostico): painel azul-noite com as ligações e "KOOKA" gigante em contorno.
+// Contactos, redes e páginas legais vêm de src/config.ts; enquanto estiverem vazios,
+// aparece o marcador do design entre parênteses retos.
+import { SITE, NAV, LINKS, CONTACTOS, LEGAL } from '../config';
+
+const ano = new Date().getFullYear();
+const contactos = [
+  { texto: CONTACTOS.email || '[EMAIL]', href: CONTACTOS.email ? `mailto:${CONTACTOS.email}` : LINKS.diagnostico },
+  { texto: CONTACTOS.whatsapp ? 'WhatsApp' : '[WHATSAPP]', href: CONTACTOS.whatsapp ? `https://wa.me/${CONTACTOS.whatsapp}` : LINKS.diagnostico },
+];
+const redes = [
+  { texto: CONTACTOS.instagram ? 'Instagram' : '[INSTAGRAM]', href: CONTACTOS.instagram || LINKS.diagnostico },
+  { texto: CONTACTOS.linkedin ? 'LinkedIn' : '[LINKEDIN]', href: CONTACTOS.linkedin || LINKS.diagnostico },
+];
+const legais = [
+  { texto: 'Política de Privacidade', href: LEGAL.privacidade || LINKS.diagnostico },
+  { texto: 'Política de Cookies', href: LEGAL.cookies || LINKS.diagnostico },
+  { texto: LEGAL.livroReclamacoes ? 'Livro de Reclamações' : 'Livro de Reclamações [CONFIRMAR]', href: LEGAL.livroReclamacoes || LINKS.diagnostico },
+];
+const externo = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
+const titulo = 'margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9DB0D6';
+const ligacao = 'display: flex; align-items: center; min-height: 32px; font-size: 15px';
+---
+<footer id="diagnostico" style="background: #071330">
+<div style="position: relative; overflow: hidden; background: #071330; color: #FFFFFF">
+
+<div class="kk-foot" style="position: relative; padding: 88px 56px 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px 48px">
+<div style="flex: 1 1 280px; max-width: 340px">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; color: #FFFFFF">{SITE.nome}</span>
+<p style="margin: 14px 0 0; font-size: 15px; line-height: 1.55; color: #C9D5EC">Websites completos para negócios ambiciosos. Design, copy, código, Google e IA, tudo na mesma equipa.</p>
+<a href={LINKS.diagnostico} style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; font-size: 15px; font-weight: 500; color: #A9CCFF">Pedir diagnóstico<svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"></path></svg></a>
+</div>
+<nav aria-label="Rodapé" style="display: flex; flex-direction: column; gap: 4px; min-width: 130px"><span style={titulo}>Navegação</span>{NAV.map((item) => <a href={item.href} style={ligacao}>{item.texto}</a>)}<a href={LINKS.diagnostico} style={ligacao}>Pedir diagnóstico</a></nav>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 150px"><span style={titulo}>Contactos</span>{contactos.map((c) => <a href={c.href} style={ligacao} {...externo(c.href)}>{c.texto}</a>)}</div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 130px"><span style={titulo}>Redes</span>{redes.map((r) => <a href={r.href} style={ligacao} {...externo(r.href)}>{r.texto}</a>)}</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; margin-top: 64px; padding: 20px 0; border-top: 1px solid rgba(255,255,255,0.12); font-size: 13px; color: #C9D5EC">
+<span>© {ano} {SITE.nome}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px">{legais.map((l) => <a href={l.href} style="display: flex; align-items: center; min-height: 32px; color: #C9D5EC" {...externo(l.href)}>{l.texto}</a>)}</div>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: relative; margin-bottom: -0.3em; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(110px, 23.4vw, 338px); font-weight: 600; letter-spacing: 0.02em; line-height: 0.86; text-align: center; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgba(127,178,238,0.4)">{SITE.nome}</div>
+
+</div>
+</footer>
+
+<style is:global>
+.kk-foot a {
+  color: #FFFFFF;
+  text-decoration: none;
+}
+.kk-foot a:hover {
+  color: #A9CCFF;
+}
+</style>

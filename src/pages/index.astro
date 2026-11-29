@@ -1,0 +1,31 @@
+---
+// Home (página de venda). Ordem das secções: ver o sitemap do projeto.
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Projetos from '../components/Projetos.astro';
+import EmSintonia from '../components/EmSintonia.astro';
+import PecaAPeca from '../components/PecaAPeca.astro';
+import PorqueNos from '../components/PorqueNos.astro';
+import IA from '../components/IA.astro';
+import Processo from '../components/Processo.astro';
+import Acompanhamento from '../components/Acompanhamento.astro';
+import QuemSomos from '../components/QuemSomos.astro';
+import FAQ from '../components/FAQ.astro';
+import Rodape from '../components/Rodape.astro';
+---
+<Base>
+<main>
+<Hero />
+<Projetos />
+<EmSintonia />
+<PecaAPeca />
+<PorqueNos />
+<IA />
+<Processo />
+<Acompanhamento />
+<QuemSomos />
+<!-- Testemunhos: fora da v1 (entra quando houver pelo menos dois). -->
+<FAQ />
+</main>
+<Rodape />
+</Base>

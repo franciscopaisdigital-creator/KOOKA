@@ -1,0 +1,60 @@
+---
+// "Acompanhamento mensal": anel com os quatro serviços e o ponteiro a rodar.
+---
+<section style="padding: clamp(88px, 9vw, 128px) 0; background: #EEF2F8; overflow: hidden">
+<div class="kk-wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 40px 72px">
+
+<div aria-hidden="true" style="flex: 1 1 420px; min-width: 0; display: flex; justify-content: center">
+<div class="kk-ring" style="position: relative; width: 440px; height: 440px; flex: none">
+<svg width="440" height="440" viewBox="0 0 440 440" fill="none" style="position: absolute; inset: 0"><circle cx="220" cy="220" r="150" stroke="#C5D2E6" stroke-width="1.5"></circle><circle cx="220" cy="220" r="104" stroke="#C5D2E6" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round"></circle><path d="M220.0 62.0L220.0 52.0M236.5 62.9L237.0 57.9M252.9 65.5L253.9 60.6M268.8 69.7L270.4 65.0M284.3 75.7L286.3 71.1M299.0 83.2L304.0 74.5M312.9 92.2L315.8 88.1M325.7 102.6L329.1 98.9M337.4 114.3L341.1 110.9M347.8 127.1L351.9 124.2M356.8 141.0L365.5 136.0M364.3 155.7L368.9 153.7M370.3 171.2L375.0 169.6M374.5 187.1L379.4 186.1M377.1 203.5L382.1 203.0M378.0 220.0L388.0 220.0M377.1 236.5L382.1 237.0M374.5 252.9L379.4 253.9M370.3 268.8L375.0 270.4M364.3 284.3L368.9 286.3M356.8 299.0L365.5 304.0M347.8 312.9L351.9 315.8M337.4 325.7L341.1 329.1M325.7 337.4L329.1 341.1M312.9 347.8L315.8 351.9M299.0 356.8L304.0 365.5M284.3 364.3L286.3 368.9M268.8 370.3L270.4 375.0M252.9 374.5L253.9 379.4M236.5 377.1L237.0 382.1M220.0 378.0L220.0 388.0M203.5 377.1L203.0 382.1M187.1 374.5L186.1 379.4M171.2 370.3L169.6 375.0M155.7 364.3L153.7 368.9M141.0 356.8L136.0 365.5M127.1 347.8L124.2 351.9M114.3 337.4L110.9 341.1M102.6 325.7L98.9 329.1M92.2 312.9L88.1 315.8M83.2 299.0L74.5 304.0M75.7 284.3L71.1 286.3M69.7 268.8L65.0 270.4M65.5 252.9L60.6 253.9M62.9 236.5L57.9 237.0M62.0 220.0L52.0 220.0M62.9 203.5L57.9 203.0M65.5 187.1L60.6 186.1M69.7 171.2L65.0 169.6M75.7 155.7L71.1 153.7M83.2 141.0L74.5 136.0M92.2 127.1L88.1 124.2M102.6 114.3L98.9 110.9M114.3 102.6L110.9 98.9M127.1 92.2L124.2 88.1M141.0 83.2L136.0 74.5M155.7 75.7L153.7 71.1M171.2 69.7L169.6 65.0M187.1 65.5L186.1 60.6M203.5 62.9L203.0 57.9" stroke="#AEBDD6" stroke-width="1.2" stroke-linecap="round"></path></svg>
+<div class="kk-hand" style="position: absolute; inset: 64px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(0,106,220,0) 0deg, rgba(0,106,220,0) 230deg, rgba(0,106,220,0.55) 360deg); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px))"></div>
+<div class="kk-hand" style="position: absolute; inset: 64px"><span style="position: absolute; left: 50%; top: -1px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #006ADC; box-shadow: 0 0 0 4px #FFFFFF, 0 6px 14px rgba(0,82,180,0.5)"></span></div>
+
+<div style="position: absolute; left: 145px; top: 145px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 150px; height: 150px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 24px 50px -24px rgba(12,19,34,0.4)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#006ADC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; text-align: center; color: #0A1B3D">Todos<br>os meses</span>
+</div>
+
+<div style="position: absolute; left: 150px; top: 16px; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #0A1B3D">Alojamento</span><span style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 14px 28px -14px rgba(12,19,34,0.45)"><svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="5" rx="1.5"></rect><rect x="3" y="10" width="12" height="5" rx="1.5"></rect><path d="M6 5.5h.01M6 12.5h.01"></path></svg></span></div>
+<div style="position: absolute; left: 300px; top: 190px; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 14px 28px -14px rgba(12,19,34,0.45)"><svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6a4 4 0 00-4.7 5.2L2.6 12a1.8 1.8 0 002.6 2.5l4.1-4.2a4 4 0 005.2-4.6l-2.3 2.2-2.1-.5-.6-2.1z"></path></svg></span><span style="font-size: 13px; font-weight: 600; color: #0A1B3D">Manutenção</span></div>
+<div style="position: absolute; left: 150px; top: 340px; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 14px 28px -14px rgba(12,19,34,0.45)"><svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4.8"></circle><path d="M11.6 11.6l3.9 3.9"></path></svg></span><span style="font-size: 13px; font-weight: 600; color: #0A1B3D">SEO</span></div>
+<div style="position: absolute; left: 0; top: 190px; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 14px 28px -14px rgba(12,19,34,0.45)"><svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5l1.5 4L13.5 8l-4 1.5L8 13.5l-1.5-4L2.5 8l4-1.5z"></path><path d="M14 12v3.5M12.2 13.8h3.6"></path></svg></span><span style="font-size: 13px; font-weight: 600; color: #0A1B3D">GEO</span></div>
+</div>
+</div>
+
+<div style="flex: 1 1 440px; min-width: 0">
+<p class="kk-eye">Acompanhamento mensal</p>
+<h2 class="kk-h" style="font-size: clamp(34px, 3.8vw, 52px)">O lançamento é só o começo.</h2>
+<p style="margin: 22px 0 0; max-width: 520px; font-size: 18px; line-height: 1.55; color: #44546B">Um website precisa de cuidados todos os meses para continuar rápido, seguro e fácil de encontrar. Ficamos nós com isso.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 22px 32px; max-width: 560px; margin-top: 32px">
+<div><p style="margin: 0; font-size: 17px; font-weight: 600; color: #0A1B3D">Alojamento</p><p style="margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #44546B">Rápido e seguro, tratado por nós.</p></div>
+<div><p style="margin: 0; font-size: 17px; font-weight: 600; color: #0A1B3D">Manutenção</p><p style="margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #44546B">Atualizações, cópias de segurança e pequenas alterações.</p></div>
+<div><p style="margin: 0; font-size: 17px; font-weight: 600; color: #0A1B3D">SEO contínuo</p><p style="margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #44546B">Ajustes regulares para te manteres bem posicionado no Google.</p></div>
+<div><p style="margin: 0; font-size: 17px; font-weight: 600; color: #0A1B3D">GEO contínuo</p><p style="margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #44546B">Para a IA continuar a encontrar-te e a recomendar-te.</p></div>
+</div>
+</div>
+
+</div>
+</section>
+
+<style is:global>
+@keyframes kk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.kk-hand {
+  animation: kk-spin 18s linear infinite;
+}
+@media (max-width: 620px) {
+  .kk-ring {
+    scale: 0.74;
+    margin: -56px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kk-hand {
+    animation: none !important;
+  }
+}
+</style>

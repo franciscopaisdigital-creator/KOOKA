@@ -1,0 +1,290 @@
+---
+// "Peça a peça" (o que inclui): a secção fica presa e o scroll percorre as sete peças.
+// Abaixo dos 1052px as duas colunas deixam de caber lado a lado: a secção deixa de ficar presa
+// e passa a lista simples, com a ilustração por baixo a mudar ao toque (solução provisória).
+import { pecas } from '../data/pecas';
+import AssetDesign from './pecas/AssetDesign.astro';
+import AssetCopy from './pecas/AssetCopy.astro';
+import AssetDesenvolvimento from './pecas/AssetDesenvolvimento.astro';
+import AssetGoogleBusiness from './pecas/AssetGoogleBusiness.astro';
+import AssetSeo from './pecas/AssetSeo.astro';
+import AssetGeo from './pecas/AssetGeo.astro';
+import AssetKitVisual from './pecas/AssetKitVisual.astro';
+---
+<section class="pp" data-pecas style="position: relative; height: calc(min(100vh, 900px) + 2140px); background: #FFFFFF">
+<div class="pp-frame" style="position: sticky; top: 0; height: min(100vh, 900px); min-height: 760px; display: flex; flex-direction: column; justify-content: center; overflow: clip">
+<div class="kk-wrap pp-g" style="position: relative; width: 100%">
+<div class="pp-t" style="position: absolute; left: 0; right: 0; bottom: 100%; padding: 0 32px 72px; text-align: center">
+<h2 class="kk-h" style="font-size: clamp(40px, 4.6vw, 64px)">Peça a peça.</h2>
+<p style="margin: 20px auto 0; max-width: 520px; font-size: 18px; line-height: 1.55; color: #44546B; text-align: center; text-wrap: balance">Tudo o que o teu website precisa para trazer resultados.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 48px 128px">
+<div style="flex: 1 1 340px; max-width: 400px; min-width: 0">
+{pecas.map((peca, i) => (
+<button type="button" class="kk-inc pp-it" data-peca={i} aria-current="false" style={`--d: ${120 + i * 70}ms; border-top: 0`}><span class="kk-inc-n kk-mono">{String(i + 1).padStart(2, '0')}</span><span><span class="kk-inc-t" style="display: block">{peca.nome}</span><span class="kk-inc-d"><span>{peca.descricao}</span></span></span></button>
+))}
+</div>
+<div aria-hidden="true" class="pp-stage" style="position: relative; flex: 1.5 1 520px; min-width: 0; height: 500px; opacity: 0; transform: translateY(16px); transition: opacity 0.7s 0.35s, transform 0.9s 0.35s cubic-bezier(0.2,0.7,0.2,1); overflow: visible">
+<div style="position: absolute; left: -28px; right: -28px; top: 36px; height: 1px; background: linear-gradient(90deg, rgba(0,106,220,0) 0, rgba(0,106,220,0.14) 64px, rgba(0,106,220,0.14) calc(100% - 64px), rgba(0,106,220,0) 100%)"></div>
+<div style="position: absolute; left: -28px; right: -28px; bottom: 36px; height: 1px; background: linear-gradient(90deg, rgba(0,106,220,0) 0, rgba(0,106,220,0.14) 64px, rgba(0,106,220,0.14) calc(100% - 64px), rgba(0,106,220,0) 100%)"></div>
+<div style="position: absolute; top: -28px; bottom: -28px; left: 36px; width: 1px; background: linear-gradient(180deg, rgba(0,106,220,0) 0, rgba(0,106,220,0.14) 64px, rgba(0,106,220,0.14) calc(100% - 64px), rgba(0,106,220,0) 100%)"></div>
+<div style="position: absolute; top: -28px; bottom: -28px; right: 36px; width: 1px; background: linear-gradient(180deg, rgba(0,106,220,0) 0, rgba(0,106,220,0.14) 64px, rgba(0,106,220,0.14) calc(100% - 64px), rgba(0,106,220,0) 100%)"></div>
+<span style="position: absolute; left: 33px; top: 33px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
+<span style="position: absolute; right: 33px; top: 33px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
+<span style="position: absolute; left: 33px; bottom: 33px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
+<span style="position: absolute; right: 33px; bottom: 33px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
+
+<div class="kk-as" data-peca-asset="0"><AssetDesign /></div>
+<div class="kk-as" data-peca-asset="1"><AssetCopy /></div>
+<div class="kk-as" data-peca-asset="2"><AssetDesenvolvimento /></div>
+<div class="kk-as" data-peca-asset="3"><AssetGoogleBusiness /></div>
+<div class="kk-as" data-peca-asset="4"><AssetSeo /></div>
+<div class="kk-as" data-peca-asset="5"><AssetGeo /></div>
+<div class="kk-as" data-peca-asset="6"><AssetKitVisual /></div>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<style is:global>
+.kk-inc {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid #E3E8F0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.kk-inc-n {
+  padding-top: 9px;
+  font-size: 12px;
+  color: #6B7A92;
+  transition: color 0.3s;
+}
+.kk-inc-t {
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #76849B;
+  transition: color 0.3s;
+}
+.kk-inc-d {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.kk-inc-d > span {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #44546B;
+}
+.kk-inc.on .kk-inc-n {
+  color: #006ADC;
+}
+.kk-inc.on .kk-inc-t, .kk-inc:hover .kk-inc-t {
+  color: #0A1B3D;
+}
+.kk-inc.on .kk-inc-d {
+  grid-template-rows: 1fr;
+}
+.kk-as {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.kk-as.on {
+  opacity: 1;
+  transform: none;
+}
+.pp-g {
+  transform: translateY(110px);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pp.gone .pp-g {
+  transform: none;
+}
+.pp-t {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pp.in .pp-t {
+  opacity: 1;
+  transform: none;
+}
+.pp.in.was .pp-t {
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pp.in.gone .pp-t {
+  opacity: 0;
+  transform: translateY(-56px);
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pp-it {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s var(--d), transform 0.7s var(--d) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pp.in .pp-it {
+  opacity: 1;
+  transform: none;
+}
+.pp.in .pp-stage {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.pp .kk-inc-n, .pp .kk-inc-t {
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pp .kk-inc-d {
+  margin-top: 0;
+  transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pp .kk-inc.on .kk-inc-d {
+  margin-top: 10px;
+}
+.pp .kk-as {
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (max-width: 620px) {
+  .kk-as > div {
+    scale: 0.62;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-g, .pp-t, .pp-it, .pp-stage, .kk-as {
+    transition: none !important;
+  }
+}
+
+/* Tablet e telemóvel (provisório): secção normal, sem prender ao scroll. */
+@media (max-width: 1051px) {
+  .pp {
+    height: auto !important;
+    padding: clamp(88px, 9vw, 128px) 0;
+  }
+  .pp .pp-frame {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .pp .pp-g {
+    transform: none !important;
+  }
+  .pp .pp-t {
+    position: static !important;
+    padding: 0 0 56px !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pp .pp-it {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pp .pp-stage {
+    flex-basis: 100% !important;
+  }
+}
+@media (max-width: 620px) {
+  .pp .pp-stage {
+    height: 330px !important;
+  }
+}
+</style>
+
+<script>
+  // "Peça a peça": a secção fica presa no ecrã e o scroll percorre as sete peças.
+  // Primeiro gesto (> 40px): o título sai e o Design entra em foco.
+  // Depois, uma peça por cada 300px. A seguir ao Kit Visual, a secção solta-se.
+  const seccao = document.querySelector('[data-pecas]');
+  if (seccao) {
+    const PRIMEIRO = 40;
+    const PASSO = 300;
+    const botoes = [...seccao.querySelectorAll('[data-peca]')];
+    const assets = [...seccao.querySelectorAll('[data-peca-asset]')];
+    let atual = -1;
+
+    const mostrar = (i: number) => {
+      atual = i;
+      seccao.classList.add('in');
+      seccao.classList.toggle('gone', i >= 0);
+      if (i >= 0) seccao.classList.add('was');
+      botoes.forEach((b, n) => {
+        b.classList.toggle('on', n === i);
+        b.setAttribute('aria-current', n === i ? 'true' : 'false');
+      });
+      assets.forEach((a, n) => a.classList.toggle('on', n === i));
+    };
+
+    // Em ecrãs estreitos a secção não fica presa: lista simples, a peça muda ao toque.
+    const estreito = window.matchMedia('(max-width: 1051px)');
+
+    const atualizar = () => {
+      if (estreito.matches) {
+        if (atual < 0) mostrar(0);
+        return;
+      }
+      const p = -seccao.getBoundingClientRect().top;
+      const i = p > PRIMEIRO ? Math.min(botoes.length - 1, Math.floor((p - PRIMEIRO) / PASSO)) : -1;
+      if (i !== atual) mostrar(i);
+    };
+
+    // Entrada do título e da lista quando a secção aparece.
+    const moldura = seccao.querySelector('.pp-frame') || seccao;
+    if (!('IntersectionObserver' in window)) {
+      seccao.classList.add('in');
+    } else {
+      const io = new IntersectionObserver(
+        (entradas) => {
+          if (entradas.some((e) => e.isIntersecting && e.intersectionRatio >= 0.35)) {
+            seccao.classList.add('in');
+            io.disconnect();
+          }
+        },
+        { threshold: [0.35] },
+      );
+      io.observe(moldura);
+    }
+
+    let pedido = 0;
+    const aoMexer = () => {
+      if (pedido) return;
+      pedido = requestAnimationFrame(() => {
+        pedido = 0;
+        atualizar();
+      });
+    };
+    window.addEventListener('scroll', aoMexer, { passive: true });
+    window.addEventListener('resize', aoMexer);
+    estreito.addEventListener('change', atualizar);
+    atualizar();
+
+    // Clicar numa peça leva o scroll até ao meio do intervalo dessa peça.
+    botoes.forEach((botao, i) => {
+      botao.addEventListener('click', () => {
+        mostrar(i);
+        if (estreito.matches) return;
+        const p = -seccao.getBoundingClientRect().top;
+        const alvo = PRIMEIRO + i * PASSO + PASSO / 2;
+        window.scrollBy({ top: alvo - p, behavior: 'smooth' });
+      });
+    });
+  }
+</script>
