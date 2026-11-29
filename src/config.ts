@@ -12,15 +12,14 @@ export const SITE = {
   corTema: '#006ADC',
 };
 
-// Ligações internas. Quando existir a página do diagnóstico (formulário),
-// basta trocar `diagnostico` por '/diagnostico' e todos os botões passam a apontar para lá.
-// O mesmo para `sobre` quando existir o modal / a página /sobre.
+// Ligações internas. Todos os botões "Pedir diagnóstico" usam `diagnostico`.
+// `sobre` aponta para a faixa da home até existir o modal / a página /sobre.
 export const LINKS = {
   topo: '/#topo',
   projetos: '/#projetos',
   ia: '/#ia',
   sobre: '/#sobre',
-  diagnostico: '/#diagnostico',
+  diagnostico: '/diagnostico/',
 };
 
 export const NAV = [

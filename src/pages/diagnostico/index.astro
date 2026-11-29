@@ -1,0 +1,480 @@
+---
+// Página do diagnóstico (também serve de contacto). Estrutura do sitemap:
+// introdução → formulário → o que acontece a seguir → "só quero falar convosco".
+// O formulário envia para /api/diagnostico (functions/api/diagnostico.ts).
+//
+// PROVISÓRIO: esta página ainda não foi desenhada no canvas. O layout usa as cores,
+// as fontes e os espaçamentos do resto do site, e o copy está por rever.
+import Base from '../../layouts/Base.astro';
+import Navbar from '../../components/Navbar.astro';
+import Rodape from '../../components/Rodape.astro';
+import { SITE, CONTACTOS, LEGAL } from '../../config';
+
+const interesses = ['Website', 'IA', 'Ambos'];
+const melhorias = ['Website novo', 'Ser encontrado', 'Redes sociais', 'Automatizar tarefas', 'Outro'];
+const passos = [
+  { titulo: 'Recebemos o pedido', texto: 'Fica registado e recebes um email a confirmar.' },
+  { titulo: 'Analisamos', texto: 'Vemos o teu website, como apareces no Google e onde a IA pode ajudar.' },
+  { titulo: 'Recebes o diagnóstico', texto: 'Por email: o que encontrámos e o que faríamos. Decides se queres avançar.' },
+];
+const temContactos = Boolean(CONTACTOS.email || CONTACTOS.whatsapp);
+---
+<Base
+  titulo={`Pedir diagnóstico gratuito — ${SITE.nome}`}
+  descricao="Conta-nos o que tens e o que queres. Analisamos o teu website e o teu negócio e enviamos-te o diagnóstico por email. Gratuito e sem compromisso."
+>
+<Navbar />
+<main class="dg">
+<div class="kk-wrap dg-grid">
+
+<div class="dg-intro">
+<h1 class="kk-h">Pedir diagnóstico gratuito</h1>
+<p class="dg-lead">Conta-nos o que tens e o que queres. Analisamos o teu website e o teu negócio e dizemos-te, por email, o que encontrámos e o que faríamos.</p>
+<p class="dg-nota">Gratuito e sem compromisso.</p>
+
+<ol class="dg-passos">
+{passos.map((passo, i) => (
+<li><span class="kk-mono dg-n">{String(i + 1).padStart(2, '0')}</span><div><strong>{passo.titulo}</strong><span>{passo.texto}</span></div></li>
+))}
+</ol>
+
+{temContactos && (
+<div class="dg-falar">
+<strong>Só queres falar connosco?</strong>
+<p>
+{CONTACTOS.email && <a href={`mailto:${CONTACTOS.email}`}>{CONTACTOS.email}</a>}
+{CONTACTOS.email && CONTACTOS.whatsapp && <span aria-hidden="true"> · </span>}
+{CONTACTOS.whatsapp && <a href={`https://wa.me/${CONTACTOS.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>}
+</p>
+</div>
+)}
+</div>
+
+<div class="dg-caixa">
+<form class="dg-form" action="/api/diagnostico" method="post" data-diagnostico>
+
+<fieldset class="dg-campo">
+<legend>Website, IA ou ambos?</legend>
+<div class="dg-opcoes">
+{interesses.map((opcao) => (
+<label class="dg-opcao"><input type="radio" name="interesse" value={opcao} required /><span>{opcao}</span></label>
+))}
+</div>
+<p class="dg-erro" data-erro="interesse"></p>
+</fieldset>
+
+<div class="dg-linha">
+<div class="dg-campo">
+<label for="dg-nome">Nome</label>
+<input id="dg-nome" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="120" />
+<p class="dg-erro" data-erro="nome"></p>
+</div>
+<div class="dg-campo">
+<label for="dg-email">Email</label>
+<input id="dg-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+<p class="dg-erro" data-erro="email"></p>
+</div>
+</div>
+
+<div class="dg-linha">
+<div class="dg-campo">
+<label for="dg-negocio">Nome do negócio</label>
+<input id="dg-negocio" name="negocio" type="text" autocomplete="organization" required minlength="2" maxlength="160" />
+<p class="dg-erro" data-erro="negocio"></p>
+</div>
+<div class="dg-campo">
+<label for="dg-telefone">Telefone <span class="dg-opcional">opcional</span></label>
+<input id="dg-telefone" name="telefone" type="tel" autocomplete="tel" maxlength="40" />
+</div>
+</div>
+
+<div class="dg-campo">
+<label for="dg-website">Website atual <span class="dg-opcional">se tiveres</span></label>
+<input id="dg-website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="oteunegocio.pt" maxlength="300" />
+<p class="dg-erro" data-erro="website"></p>
+</div>
+
+<div class="dg-campo">
+<label for="dg-redes">Redes sociais e Google Business <span class="dg-opcional">opcional</span></label>
+<input id="dg-redes" name="redes" type="text" placeholder="Links ou nomes das páginas" maxlength="600" />
+</div>
+
+<fieldset class="dg-campo">
+<legend>O que queres melhorar? <span class="dg-opcional">podes escolher várias</span></legend>
+<div class="dg-opcoes dg-opcoes-livres">
+{melhorias.map((opcao) => (
+<label class="dg-opcao"><input type="checkbox" name="melhorar" value={opcao} /><span>{opcao}</span></label>
+))}
+</div>
+</fieldset>
+
+<div class="dg-campo">
+<label for="dg-mensagem">Mensagem <span class="dg-opcional">opcional</span></label>
+<textarea id="dg-mensagem" name="mensagem" rows="5" maxlength="4000"></textarea>
+</div>
+
+<!-- Campo-armadilha para robôs: fica fora do ecrã e não deve ser preenchido. -->
+<div class="dg-armadilha" aria-hidden="true">
+<label for="dg-empresa-site">Não preencher</label>
+<input id="dg-empresa-site" name="empresa_site" type="text" tabindex="-1" autocomplete="off" />
+</div>
+
+<div class="dg-campo">
+<label class="dg-consentimento"><input type="checkbox" name="consentimento" required /><span>Autorizo a {SITE.nome} a usar estes dados para analisar o meu pedido e responder-me.{' '}{LEGAL.privacidade ? <a href={LEGAL.privacidade}>Política de Privacidade</a> : '[POLÍTICA DE PRIVACIDADE]'}</span></label>
+<p class="dg-erro" data-erro="consentimento"></p>
+</div>
+
+<div class="dg-enviar">
+<button type="submit" class="dg-botao">Pedir diagnóstico gratuito</button>
+<p class="dg-estado" role="status" aria-live="polite" data-estado></p>
+</div>
+</form>
+
+<div class="dg-sucesso" data-sucesso hidden tabindex="-1">
+<h2 class="kk-h">Pedido recebido.</h2>
+<p>Vamos analisar o que nos enviaste e respondemos-te por email com o diagnóstico.</p>
+<a href="/">Voltar ao início</a>
+</div>
+</div>
+
+</div>
+</main>
+<Rodape />
+</Base>
+
+<style>
+  .dg {
+    padding: clamp(56px, 7vw, 104px) 0 clamp(88px, 9vw, 128px);
+    border-top: 1px solid rgba(0, 106, 220, 0.16);
+  }
+  .dg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 64px 88px;
+    align-items: start;
+  }
+  .dg-intro h1 {
+    font-size: clamp(38px, 4.4vw, 60px);
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+  }
+  .dg-lead {
+    margin: 28px 0 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #44546b;
+    text-wrap: pretty;
+  }
+  .dg-nota {
+    margin: 16px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: #0a1b3d;
+  }
+  .dg-passos {
+    display: grid;
+    gap: 24px;
+    margin: 56px 0 0;
+    padding: 40px 0 0;
+    border-top: 1px solid #e3e8f0;
+    list-style: none;
+  }
+  .dg-passos li {
+    display: flex;
+    gap: 20px;
+  }
+  .dg-n {
+    padding-top: 3px;
+    font-size: 12px;
+    color: #006adc;
+  }
+  .dg-passos strong {
+    display: block;
+    font-family: 'Space Grotesk', Inter, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .dg-passos div span {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #44546b;
+  }
+  .dg-falar {
+    margin-top: 48px;
+    font-size: 15px;
+  }
+  .dg-falar p {
+    margin: 6px 0 0;
+  }
+
+  .dg-caixa {
+    padding: clamp(28px, 3.6vw, 48px);
+    border: 1px solid #e3e8f0;
+    border-radius: 24px;
+    background: #ffffff;
+  }
+  .dg-form {
+    display: grid;
+    gap: 28px;
+  }
+  .dg-form[hidden] {
+    display: none;
+  }
+  .dg-linha {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+  .dg-campo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .dg-campo > label,
+  .dg-campo > legend {
+    display: block;
+    margin-bottom: 10px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0a1b3d;
+  }
+  .dg-opcional {
+    margin-left: 6px;
+    font-weight: 400;
+    color: #6b7a90;
+  }
+  .dg-campo input[type='text'],
+  .dg-campo input[type='email'],
+  .dg-campo input[type='tel'],
+  .dg-campo textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #cfd7e3;
+    border-radius: 12px;
+    background: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    color: #0a1b3d;
+  }
+  .dg-campo textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .dg-campo ::placeholder {
+    color: #8a96a8;
+  }
+  .dg-campo input:focus-visible,
+  .dg-campo textarea:focus-visible,
+  .dg-opcao input:focus-visible + span,
+  .dg-botao:focus-visible {
+    outline: 2px solid #006adc;
+    outline-offset: 2px;
+  }
+
+  .dg-opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dg-opcoes-livres {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .dg-opcao {
+    position: relative;
+    cursor: pointer;
+  }
+  .dg-opcao input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dg-opcao span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid #cfd7e3;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #44546b;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .dg-opcao:hover span {
+    border-color: #006adc;
+    color: #0a1b3d;
+  }
+  .dg-opcao input:checked + span {
+    border-color: #006adc;
+    background: #f0f6fe;
+    color: #006adc;
+  }
+
+  .dg-armadilha {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .dg-campo > label.dg-consentimento {
+    display: flex;
+    margin-bottom: 0;
+    font-weight: 400;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #44546b;
+    cursor: pointer;
+  }
+  .dg-consentimento input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    accent-color: #006adc;
+  }
+  .dg-erro {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: #b42318;
+  }
+  .dg-erro:empty {
+    display: none;
+  }
+
+  .dg-enviar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 8px;
+  }
+  .dg-botao {
+    display: inline-flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 40px;
+    border: 0;
+    border-radius: 16px;
+    background: #006adc;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 22px 32px -14px rgba(0, 82, 180, 0.6),
+      0 4px 8px rgba(0, 82, 180, 0.18);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .dg-botao[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .dg-estado {
+    margin: 0;
+    font-size: 15px;
+    color: #b42318;
+  }
+  .dg-estado:empty {
+    display: none;
+  }
+
+  .dg-sucesso h2 {
+    font-size: clamp(30px, 3.2vw, 42px);
+  }
+  .dg-sucesso p {
+    margin: 20px 0 28px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #44546b;
+  }
+  .dg-sucesso:focus {
+    outline: none;
+  }
+
+  @media (max-width: 980px) {
+    .dg-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 56px;
+    }
+  }
+  @media (max-width: 620px) {
+    .dg-linha,
+    .dg-opcoes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dg-botao {
+      width: 100%;
+      justify-content: center;
+      padding: 0 16px;
+    }
+  }
+</style>
+
+<script>
+  // Envia o formulário sem sair da página. Sem JavaScript, o formulário é enviado
+  // normalmente e a função redireciona para /diagnostico/obrigado/.
+  const formulario = document.querySelector<HTMLFormElement>('[data-diagnostico]');
+  const sucesso = document.querySelector<HTMLElement>('[data-sucesso]');
+
+  if (formulario && sucesso) {
+    const botao = formulario.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const estado = formulario.querySelector<HTMLElement>('[data-estado]')!;
+    const textoDoBotao = botao.textContent ?? '';
+
+    const mostrarErros = (erros: Record<string, string> = {}) => {
+      formulario.querySelectorAll<HTMLElement>('[data-erro]').forEach((el) => {
+        el.textContent = erros[el.dataset.erro ?? ''] ?? '';
+      });
+    };
+
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      mostrarErros();
+      estado.textContent = '';
+      botao.disabled = true;
+      botao.textContent = 'A enviar…';
+
+      const dados = new FormData(formulario);
+      const corpo = {
+        ...Object.fromEntries(dados.entries()),
+        melhorar: dados.getAll('melhorar'),
+      };
+
+      try {
+        const resposta = await fetch(formulario.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(corpo),
+        });
+        const resultado = await resposta.json().catch(() => ({}));
+        if (resposta.ok && resultado.ok) {
+          formulario.hidden = true;
+          sucesso.hidden = false;
+          sucesso.focus();
+          sucesso.scrollIntoView({ block: 'center' });
+          return;
+        }
+        mostrarErros(resultado.erros);
+        estado.textContent = resultado.mensagem ?? 'Não foi possível enviar. Tenta outra vez.';
+      } catch {
+        estado.textContent = 'Sem ligação. Confirma a internet e tenta outra vez.';
+      }
+      botao.disabled = false;
+      botao.textContent = textoDoBotao;
+    });
+  }
+</script>

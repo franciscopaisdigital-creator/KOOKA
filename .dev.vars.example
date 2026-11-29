@@ -1,0 +1,21 @@
+# Variáveis para testar a função do formulário no computador.
+# Copiar este ficheiro para ".dev.vars" (que não vai para o GitHub) e preencher.
+# Em produção, os mesmos nomes configuram-se na Cloudflare:
+# projeto → Settings → Variables and Secrets (marcar os dois segredos como "Secret").
+
+# Segredo da integração do Notion (começa por "ntn_"). SEGREDO.
+NOTION_TOKEN=
+
+# Base de dados "KOOKA — Pedidos de diagnóstico".
+NOTION_DATA_SOURCE_ID=4275195d-07da-81f6-82f4-000ba08c8b6d
+
+# Chave da API do Resend (começa por "re_"). SEGREDO.
+RESEND_API_KEY=
+
+# Para onde vai o aviso de pedido novo. Antes de haver domínio verificado no Resend,
+# tem de ser o email com que a conta do Resend foi criada.
+NOTIFY_EMAIL=
+
+# Remetente com domínio verificado no Resend, ex.: KOOKA <ola@dominio.pt>
+# Deixar vazio até haver domínio: o aviso funciona, a confirmação ao cliente fica desligada.
+EMAIL_FROM=
