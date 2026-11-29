@@ -1,9 +1,26 @@
 ---
 // Projetos (#projetos): três painéis lado a lado. O painel em foco alarga e mostra
 // descrição, serviços e ligações; o último em que se passou o rato fica aberto.
-// O painel inteiro liga ao site ao vivo. Dados em src/data/projetos.ts.
+// O painel inteiro liga ao site ao vivo.
+// Dados: content collection "projetos" (src/content/projetos/, um Markdown por projeto).
+// Aparecem os que têm `destaque: true`, por `ordem`. O layout foi desenhado para três.
 import { Image } from 'astro:assets';
-import { projetos } from '../data/projetos';
+import { getCollection } from 'astro:content';
+
+const entradas = (await getCollection('projetos', ({ data }) => data.destaque)).sort(
+  (a, b) => a.data.ordem - b.data.ordem,
+);
+
+const projetos = entradas.map(({ id, data }) => {
+  if (!data.cores) {
+    throw new Error(`Projeto "${id}": tem destaque na home mas falta o campo "cores".`);
+  }
+  return {
+    ...data,
+    cores: data.cores,
+    dominio: new URL(data.link).hostname.replace(/^www\./, ''),
+  };
+});
 
 const gradiente = (p: (typeof projetos)[number]) =>
   `linear-gradient(in oklab 180deg, ${p.cores.topo} 0%, ${p.cores.base} 100%)`;
@@ -18,13 +35,13 @@ const gradiente = (p: (typeof projetos)[number]) =>
 
 {projetos.map((p, i) => (
 <article class:list={['kk-pj', { on: i === 0 }]} style={`position: relative; border-radius: 28px; overflow: hidden; background: ${gradiente(p)}; color: #FFFFFF`}>
-<a href={p.url} target="_blank" rel="noopener" aria-label={`${p.nome}: ver o site ao vivo`} style="position: absolute; inset: 0; z-index: 1"></a>
+<a href={p.link} target="_blank" rel="noopener" aria-label={`${p.nome}: ver o site ao vivo`} style="position: absolute; inset: 0; z-index: 1"></a>
 <div aria-hidden="true" style="position: absolute; left: 20px; top: 20px; width: 660px; border-radius: 14px 14px 0 0; overflow: hidden; background: #FFFFFF; box-shadow: 0 24px 50px -20px rgba(0,0,0,0.55)">
 <div style="display: flex; align-items: center; gap: 12px; height: 30px; padding: 0 12px; background: #F1F3F6">
 <div style="display: flex; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C9D0D9"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #C9D0D9"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #C9D0D9"></span></div>
 <div style="display: flex; align-items: center; gap: 6px; height: 18px; padding: 0 10px; border-radius: 9px; background: #FFFFFF; font-size: 10px; color: #5B6470"><svg width="8" height="9" viewBox="0 0 8 9" fill="none" stroke="#5B6470" stroke-width="1.2"><rect x="0.6" y="3.8" width="6.8" height="4.6" rx="1"></rect><path d="M2 3.8V2.6a2 2 0 014 0v1.2"></path></svg>{p.dominio}</div>
 </div>
-<div style="height: 440px; overflow: hidden"><Image class="kk-shot" src={p.captura} alt="" widths={[660, p.captura.width]} sizes="660px" loading={i === 0 ? 'eager' : 'lazy'} style="display: block; width: 100%; height: auto" /></div>
+<div style="height: 440px; overflow: hidden"><Image class="kk-shot" src={p.capa} alt="" widths={[660, p.capa.width]} sizes="660px" loading={i === 0 ? 'eager' : 'lazy'} style="display: block; width: 100%; height: auto" /></div>
 </div>
 <div aria-hidden="true" style={`position: absolute; inset: 0; background: ${gradiente(p)}; -webkit-mask-image: linear-gradient(180deg, transparent 44%, rgba(0,0,0,0.92) 72%, #000 100%); mask-image: linear-gradient(180deg, transparent 44%, rgba(0,0,0,0.92) 72%, #000 100%); pointer-events: none`}></div>
 <div class="kk-pj-veil" aria-hidden="true" style={`position: absolute; inset: 0; background: ${gradiente(p)}; -webkit-mask-image: linear-gradient(180deg, transparent var(--kk-v0, 24%), rgba(0,0,0,0.97) var(--kk-v1, 46%), #000 var(--kk-v2, 55%)); mask-image: linear-gradient(180deg, transparent var(--kk-v0, 24%), rgba(0,0,0,0.97) var(--kk-v1, 46%), #000 var(--kk-v2, 55%)); pointer-events: none`}></div>
@@ -32,8 +49,8 @@ const gradiente = (p: (typeof projetos)[number]) =>
 <h3 class="kk-h" style="font-size: 32px; letter-spacing: -0.03em">{p.nome}</h3>
 <p style={`margin: 8px 0 0; font-size: 13px; color: ${p.cores.suave}; white-space: nowrap`}>{p.setor}</p>
 <div class="kk-pj-more" style="overflow: hidden">
-<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.55; color: #FFFFFF">{p.descricao}</p>
-<p style={`margin: 16px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: ${p.cores.suave}`}>{p.servicos}</p>
+<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.55; color: #FFFFFF">{p.resumo}</p>
+<p style={`margin: 16px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: ${p.cores.suave}`}>{p.servicos.join(' · ')}</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 32px">
 <span style={`display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; background: #FFFFFF; color: ${p.cores.botao}; font-size: 15px; font-weight: 600`}>Ver site<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l7-7M3.5 2H9v5.5"></path></svg></span>
 {p.parceria && (

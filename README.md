@@ -19,9 +19,11 @@ npm run check     # verifica tipos e erros nos ficheiros .astro
 ```
 src/
   config.ts            nome, title, description, ligações, contactos, páginas legais
+  content.config.ts    esquema das content collections (campos e validação)
+  content/
+    projetos/          um ficheiro Markdown por projeto + pasta com as imagens
   data/                copy que se repete em lista
     servicos.ts        faixa de serviços do hero
-    projetos.ts        os três projetos (textos, cores, capturas)
     pecas.ts           as sete peças da "Peça a peça"
     processo.ts        os cinco passos
     faq.ts             perguntas frequentes
@@ -37,7 +39,6 @@ src/
     PorqueNos.astro  IA.astro  Processo.astro  Acompanhamento.astro
     QuemSomos.astro  FAQ.astro  Rodape.astro
   styles/global.css    base e classes partilhadas (.kk-wrap, .kk-h, .kk-eye, .kk-mono…)
-  assets/              capturas dos projetos (o Astro otimiza-as para WebP)
 public/
   img/                 imagens usadas como fundo (fichas do Google, horizonte da secção IA)
   favicon.svg          provisório
@@ -45,9 +46,38 @@ public/
 
 ### Onde se muda o copy
 
-- **Listas** (serviços, projetos, peças, passos, perguntas): em `src/data/`.
+- **Projetos**: em `src/content/projetos/` (ver abaixo).
+- **Listas** (serviços, peças, passos, perguntas): em `src/data/`.
 - **Tudo o resto** (títulos, parágrafos, textos das secções Em sintonia, Porquê nós, IA, Acompanhamento, Quem somos): diretamente no componente da secção.
 - **Contactos, redes, páginas legais, title e description**: em `src/config.ts`.
+
+### Projetos (content collection)
+
+Cada projeto é um ficheiro Markdown em `src/content/projetos/`, com os campos no frontmatter. O esquema está em `src/content.config.ts`; se faltar um campo obrigatório ou um valor estiver errado, o build falha e diz qual é o ficheiro e o campo.
+
+| Campo | Obrigatório | Notas |
+| --- | --- | --- |
+| `nome` | sim | |
+| `slug` | não | Por omissão é o nome do ficheiro (`abodom.md` → `abodom`). |
+| `setor` | sim | Ex.: `Fertilizantes · República Dominicana` |
+| `resumo` | sim | O texto do painel na home. |
+| `capa` | sim | Caminho relativo ao ficheiro: `./abodom/capa.jpg`. O Astro otimiza-a para WebP. |
+| `servicos` | sim | Lista. |
+| `desafio`, `solucao`, `resultado` | não | Para as páginas de caso (v2). Ainda sem copy. |
+| `galeria` | não | Lista de imagens, como a capa. |
+| `link` | sim | Site ao vivo. O domínio mostrado na moldura do browser é tirado daqui. |
+| `estado` | não | `Concluído` (por omissão) ou `Em curso`. |
+| `area` | não | `Web` (por omissão) ou `IA`. |
+| `destaque` | não | `true` para aparecer na home. |
+| `ordem` | não | Ordem na home (1, 2, 3). |
+| `cores` | só com destaque | `topo`, `base`, `suave`, `botao`: as cores do painel da home. |
+| `parceria` | não | `nome` e `url` (ex.: Colorao Digital). |
+
+Para acrescentar um projeto: criar `novo-projeto.md` e a pasta `novo-projeto/` com a capa, copiando o frontmatter de um dos existentes. O corpo do Markdown (por baixo do frontmatter) está vazio e fica livre para o texto longo do caso.
+
+A home mostra os projetos com `destaque: true`, por `ordem`. O layout dos painéis foi desenhado para três. Ainda não existem páginas de caso (`/projetos/[slug]`): os painéis ligam ao site ao vivo.
+
+Os quatro últimos campos não estão no sitemap; existem porque os painéis da home precisam deles.
 
 ### Como está escrito o CSS
 
@@ -61,7 +91,7 @@ O layout veio do canvas com os estilos em linha (`style="…"`), e ficou assim d
 - [ ] **CTA final**: no canvas atual a secção final só tem o rodapé; o cartão "Trabalhas muito. O teu website também devia." não está lá. Confirmar se é para voltar.
 - [ ] **Marcadores entre parênteses retos**: `[EMAIL]`, `[WHATSAPP]`, `[INSTAGRAM]`, `[LINKEDIN]` e Livro de Reclamações (em `src/config.ts`); `[DESENHOS POR INSERIR]` (Quem somos); quatro respostas das perguntas frequentes (`src/data/faq.ts`).
 - [ ] **Copy provisório**: Porquê nós, IA, Processo, Acompanhamento, Quem somos e FAQ ainda não estão fechados em `copy-home.md`.
-- [ ] **Endereços dos projetos**: confirmar abodom.info e intercredito.com.do (`src/data/projetos.ts`).
+- [ ] **Endereços dos projetos**: confirmar abodom.info e intercredito.com.do (`src/content/projetos/`).
 - [ ] **Capturas dos projetos**: têm 800px de largura; refazer em maior resolução.
 - [ ] **Telemóvel e tablet**: ver "Ecrãs pequenos", abaixo.
 - [ ] **Páginas legais e cookies**: Política de Privacidade, Política de Cookies e banner. Sem analytics nem cookies, não é preciso banner.
