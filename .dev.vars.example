@@ -1,7 +1,7 @@
 # Variáveis para testar a função do formulário no computador.
 # Copiar este ficheiro para ".dev.vars" (que não vai para o GitHub) e preencher.
 # Em produção, os mesmos nomes configuram-se na Cloudflare:
-# projeto → Settings → Variables and Secrets (marcar os dois segredos como "Secret").
+# Worker → Settings → Variables and Secrets (marcar os dois segredos como "Secret").
 
 # Segredo da integração do Notion (começa por "ntn_"). SEGREDO.
 NOTION_TOKEN=

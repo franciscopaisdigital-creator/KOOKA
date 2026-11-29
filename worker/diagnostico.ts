@@ -1,6 +1,5 @@
-// POST /api/diagnostico — recebe o formulário de diagnóstico.
-//
-// É uma Pages Function da Cloudflare: corre no servidor, não no browser.
+// Recebe o formulário de diagnóstico (POST /api/diagnostico).
+// Corre no Worker da Cloudflare (ver worker/index.ts), não no browser.
 // O que faz, por esta ordem:
 //   1. valida os campos (e descarta spam óbvio);
 //   2. guarda o pedido na base de dados do Notion;
@@ -9,7 +8,7 @@
 // O pedido conta como recebido se ficar guardado no Notion OU se o aviso por email seguir;
 // se nenhum dos dois funcionar, quem preencheu vê um erro e não fica a pensar que enviou.
 //
-// Variáveis de ambiente (Cloudflare → projeto → Settings → Variables and Secrets):
+// Variáveis de ambiente (Cloudflare → Worker → Settings → Variables and Secrets):
 //   NOTION_TOKEN            segredo da integração do Notion
 //   NOTION_DATA_SOURCE_ID   ID da base de dados "KOOKA — Pedidos de diagnóstico"
 //   RESEND_API_KEY          chave da API do Resend
@@ -19,7 +18,7 @@
 //                           que só entrega no email da própria conta: o aviso funciona,
 //                           a confirmação ao cliente fica desligada.
 
-interface Env {
+export interface Env {
   NOTION_TOKEN?: string;
   NOTION_DATA_SOURCE_ID?: string;
   RESEND_API_KEY?: string;
@@ -27,7 +26,7 @@ interface Env {
   EMAIL_FROM?: string;
 }
 
-interface Contexto {
+export interface Contexto {
   request: Request;
   env: Env;
   waitUntil(promessa: Promise<unknown>): void;
@@ -264,7 +263,7 @@ const ERRO_GERAL = 'Não conseguimos registar o teu pedido. Tenta outra vez daqu
 
 // ---------------------------------------------------------------- handler
 
-export async function onRequestPost({ request, env, waitUntil }: Contexto): Promise<Response> {
+export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): Promise<Response> {
   // Só aceita pedidos vindos do próprio site.
   const origem = request.headers.get('origin');
   if (origem) {

@@ -1,0 +1,20 @@
+// Configuração do Worker da Cloudflare que serve o site.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nome do Worker. Nos builds feitos pela Cloudflare a partir do GitHub, é usado o nome
+  // do Worker ligado ao repositório, mesmo que este seja diferente.
+  "name": "kooka",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-29",
+  // O site: a pasta gerada por `npm run build`. Endereços que não existem recebem a 404.html.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  // As variáveis criadas no painel da Cloudflare não são apagadas a cada deploy.
+  "keep_vars": true,
+  "observability": {
+    "enabled": true
+  }
+}
