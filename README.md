@@ -12,6 +12,7 @@ npm run dev       # http://localhost:4321, atualiza ao guardar
 npm run build     # gera a pasta dist/
 npm run preview   # serve a pasta dist/ para confirmar o build
 npm run check     # verifica tipos e erros nos ficheiros .astro
+npm run cf:dev    # build + Worker da Cloudflare a correr no computador (para testar o formulário)
 ```
 
 ## Estrutura
@@ -30,6 +31,7 @@ src/
   layouts/Base.astro   <head> (SEO, Open Graph, fontes) e contentor da página
   pages/
     index.astro        a home: junta as secções pela ordem do sitemap
+    diagnostico/       página do formulário + página "pedido recebido"
     404.astro
     robots.txt.ts
   components/          uma secção por ficheiro, com o seu CSS e o seu JavaScript
@@ -39,6 +41,10 @@ src/
     PorqueNos.astro  IA.astro  Processo.astro  Acompanhamento.astro
     QuemSomos.astro  FAQ.astro  Rodape.astro
   styles/global.css    base e classes partilhadas (.kk-wrap, .kk-h, .kk-eye, .kk-mono…)
+worker/
+  index.ts             Worker da Cloudflare: serve o site e encaminha /api/diagnostico
+  diagnostico.ts       recebe o formulário (Notion + Resend)
+wrangler.jsonc         configuração do Worker
 public/
   img/                 imagens usadas como fundo (fichas do Google, horizonte da secção IA)
   favicon.svg          provisório
@@ -79,6 +85,30 @@ A home mostra os projetos com `destaque: true`, por `ordem`. O layout dos painé
 
 Os quatro últimos campos não estão no sitemap; existem porque os painéis da home precisam deles.
 
+### Formulário de diagnóstico
+
+A página `/diagnostico/` envia para `/api/diagnostico`. O site está alojado como Worker da Cloudflare com ficheiros estáticos (`wrangler.jsonc`): os ficheiros de `dist/` são servidos diretamente e o código em `worker/` só corre para esse endereço. A função (`worker/diagnostico.ts`) valida os campos, guarda o pedido na base de dados do Notion "KOOKA — Pedidos de diagnóstico", avisa-nos por email (Resend) e envia a confirmação a quem preencheu.
+
+O pedido conta como recebido se ficar guardado no Notion **ou** se o aviso por email seguir. Se nenhum dos dois funcionar, quem preencheu vê um erro. Há um campo-armadilha escondido contra robôs; se o spam aparecer, o passo seguinte é o Cloudflare Turnstile.
+
+**Configuração** (Cloudflare → Worker → Settings → Variables and Secrets). Só é possível adicionar variáveis depois de o Worker ter código, ou seja, depois de esta versão estar publicada:
+
+| Variável | O que é |
+| --- | --- |
+| `NOTION_TOKEN` | Segredo da integração do Notion. Marcar como Secret. |
+| `NOTION_DATA_SOURCE_ID` | `4275195d-07da-81f6-82f4-000ba08c8b6d` |
+| `RESEND_API_KEY` | Chave da API do Resend. Marcar como Secret. |
+| `NOTIFY_EMAIL` | Para onde vai o aviso de pedido novo. |
+| `EMAIL_FROM` | Remetente com domínio verificado no Resend, ex.: `KOOKA <ola@dominio.pt>`. |
+
+No Notion é preciso criar uma integração interna e dar-lhe acesso à base de dados (nas ligações da própria base de dados); sem isso o Notion recusa a escrita.
+
+**Antes de haver domínio**, `EMAIL_FROM` fica vazio. O Resend só entrega no email da própria conta, por isso `NOTIFY_EMAIL` tem de ser esse email; o aviso funciona e a confirmação ao cliente fica desligada. **Com o domínio**, verifica-se no Resend, preenche-se `EMAIL_FROM` e a confirmação passa a seguir.
+
+**Testar no computador:** copiar `.dev.vars.example` para `.dev.vars`, preencher e correr `npm run cf:dev`. O `npm run dev` normal não corre a função.
+
+A página e os textos (formulário, email de confirmação) são provisórios: ainda não passaram pelo canvas.
+
 ### Como está escrito o CSS
 
 O layout veio do canvas com os estilos em linha (`style="…"`), e ficou assim de propósito: é a passagem fiel do que foi aprovado, sobretudo nas ilustrações. O que no canvas eram classes (estados, animações, media queries) está no `<style is:global>` de cada componente, já sem as regras de versões antigas. Passar padrões repetidos para classes é um trabalho para fazer com calma, secção a secção.
@@ -86,7 +116,7 @@ O layout veio do canvas com os estilos em linha (`style="…"`), e ficou assim d
 ## Antes de publicar
 
 - [ ] **Domínio**: trocar `SITE_URL` em `astro.config.mjs` (está `https://kooka.example`). Entra no canonical, no Open Graph, no sitemap e no robots.txt.
-- [ ] **Diagnóstico**: todos os botões "Pedir diagnóstico" apontam para `#diagnostico`, que hoje é o rodapé. Falta desenhar e construir a página com o formulário; depois basta mudar `LINKS.diagnostico` em `src/config.ts`.
+- [ ] **Diagnóstico**: configurar as variáveis na Cloudflare (ver "Formulário de diagnóstico") e fazer um envio de teste. Desenhar a página no canvas e rever o copy, incluindo o do email de confirmação. Com o domínio: verificar no Resend e preencher `EMAIL_FROM`.
 - [ ] **Sobre**: a faixa "Quem somos" e o link "Sobre" apontam para `#sobre`. O modal (e a página `/sobre`) ainda não estão desenhados.
 - [ ] **CTA final**: no canvas atual a secção final só tem o rodapé; o cartão "Trabalhas muito. O teu website também devia." não está lá. Confirmar se é para voltar.
 - [ ] **Marcadores entre parênteses retos**: `[EMAIL]`, `[WHATSAPP]`, `[INSTAGRAM]`, `[LINKEDIN]` e Livro de Reclamações (em `src/config.ts`); `[DESENHOS POR INSERIR]` (Quem somos); quatro respostas das perguntas frequentes (`src/data/faq.ts`).
@@ -126,7 +156,8 @@ As ilustrações são HTML, por isso o texto de exemplo que têm dentro ("Contab
 
 ## Publicar
 
-É um site estático: qualquer alojamento serve. Comando de build `npm run build`, pasta de saída `dist`.
+Comando de build `npm run build`, pasta de saída `dist`.
 
-- **Vercel / Netlify / Cloudflare Pages**: ligar o repositório; detetam o Astro sozinhos.
+- **Cloudflare Workers** (o que está em uso): o repositório está ligado ao Worker; cada push para `main` faz build (`npm run build`) e deploy (`npx wrangler deploy`). As outras branches geram uma pré-visualização.
+- **Outro alojamento estático** (Vercel, Netlify): serve o site, mas o formulário depende do Worker e teria de ser adaptado.
 - O domínio pode vir do ambiente em vez de estar no ficheiro: variável `SITE_URL`.

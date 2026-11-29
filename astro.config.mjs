@@ -14,5 +14,6 @@ export default defineConfig({
   // "Desenvolvimento") em que os espaços e as quebras de linha fazem parte do desenho.
   // O servidor comprime a resposta (gzip/brotli), por isso o custo é mínimo.
   compressHTML: false,
-  integrations: [sitemap()],
+  // A página de agradecimento não entra no sitemap.
+  integrations: [sitemap({ filter: (pagina) => !pagina.includes('/obrigado/') })],
 });

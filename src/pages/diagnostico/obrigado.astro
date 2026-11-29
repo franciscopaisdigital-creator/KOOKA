@@ -1,0 +1,17 @@
+---
+// Para onde a função redireciona depois de um envio sem JavaScript.
+// (Com JavaScript, a confirmação aparece na própria página do formulário.)
+import Base from '../../layouts/Base.astro';
+import Navbar from '../../components/Navbar.astro';
+import Rodape from '../../components/Rodape.astro';
+import { SITE } from '../../config';
+---
+<Base titulo={`Pedido recebido — ${SITE.nome}`} noindex>
+<Navbar />
+<main style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 60svh; padding: 96px 24px; box-sizing: border-box; text-align: center; border-top: 1px solid rgba(0,106,220,0.16)">
+<h1 class="kk-h" style="font-size: clamp(34px, 4.6vw, 64px)">Pedido recebido.</h1>
+<p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.55; color: #44546B">Vamos analisar o que nos enviaste e respondemos-te por email com o diagnóstico.</p>
+<a href="/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; text-decoration: none">Voltar ao início</a>
+</main>
+<Rodape />
+</Base>

@@ -16,3 +16,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 .vercel/
+
+# segredos locais da função do formulário
+.dev.vars
+.wrangler/
