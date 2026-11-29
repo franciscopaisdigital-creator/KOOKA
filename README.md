@@ -13,6 +13,7 @@ npm run build     # gera a pasta dist/
 npm run preview   # serve a pasta dist/ para confirmar o build
 npm run check     # verifica tipos e erros nos ficheiros .astro
 npm run cf:dev    # build + Worker da Cloudflare a correr no computador (para testar o formulário)
+npm run deploy    # build + publicação na Cloudflare a partir do computador (pede login)
 ```
 
 ## Estrutura
