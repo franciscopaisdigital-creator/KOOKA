@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "cf:dev": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
     "astro": "astro"
   },
   "dependencies": {
