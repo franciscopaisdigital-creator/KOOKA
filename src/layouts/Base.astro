@@ -1,15 +1,14 @@
 ---
-// Layout base: <head> (SEO, Open Graph, fontes, favicon) e o contentor da página.
+// Layout base: <head> (SEO, Open Graph, fontes, favicon) e o contentor de todas as páginas.
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
-import '@fontsource/space-grotesk/latin-400.css';
 import '@fontsource/space-grotesk/latin-500.css';
 import '@fontsource/space-grotesk/latin-600.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
-import '../styles/global.css';
+import '../styles/site.css';
 // As duas fontes do primeiro ecrã são pré-carregadas para o título não "saltar".
 import fonteTitulos from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url';
 import fonteTexto from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
@@ -18,15 +17,12 @@ import { SITE } from '../config';
 interface Props {
   titulo?: string;
   descricao?: string;
-  /** Caminho de uma imagem em /public para as partilhas (Open Graph). */
-  imagem?: string;
   /** Páginas que não devem aparecer nos motores de busca (ex.: 404). */
   noindex?: boolean;
 }
 
-const { titulo = SITE.titulo, descricao = SITE.descricao, imagem, noindex = false } = Astro.props;
+const { titulo = SITE.titulo, descricao = SITE.descricao, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imagemAbsoluta = imagem ? new URL(imagem, Astro.site) : undefined;
 
 const dadosEstruturados = {
   '@context': 'https://schema.org',
@@ -58,24 +54,25 @@ const dadosEstruturados = {
 <meta property="og:title" content={titulo} />
 <meta property="og:description" content={descricao} />
 <meta property="og:url" content={canonical} />
-{imagemAbsoluta && <meta property="og:image" content={imagemAbsoluta} />}
-<meta name="twitter:card" content={imagemAbsoluta ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:card" content="summary" />
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(dadosEstruturados)} />
 
-<!-- Sem JavaScript, o que depende de animações de entrada fica visível e as respostas abertas. -->
+<!-- Sem JavaScript: o que depende de animações de entrada fica visível e o formulário mostra os três passos. -->
 <noscript>
 <style>
 .pp-t, .pp-it, .pp-stage { opacity: 1 !important; transform: none !important; }
-.kk-fq-a { grid-template-rows: 1fr !important; }
-.kk-std { display: flex !important; margin-bottom: 12px; }
-.pbx .pbx-arr, .pbx .pbx-new { opacity: 1 !important; transform: none !important; }
+.fd-step { display: flex !important; flex-direction: column; min-height: 0 !important; }
+.fd-pg, .fd-acts > button[type=button] { display: none !important; }
 </style>
 </noscript>
 </head>
 <body>
-<div class="kk-page">
+<div class="kk" style="position: relative; background: #FFFFFF; color: #0A1B3D; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; overflow: clip">
 <slot />
 </div>
+<script>
+import '../scripts/site.ts';
+</script>
 </body>
 </html>

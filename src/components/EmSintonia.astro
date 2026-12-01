@@ -1,255 +1,77 @@
----
-// "Em sintonia" (o problema): título, tabela de → para e as três janelas que se arrumam ao passar o rato.
----
-<section style="padding: clamp(88px, 9vw, 128px) 0; background: #EEF2F8; overflow: hidden">
-<div class="kk-wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px">
-<div style="flex: 1 1 440px; min-width: 0">
-<p style="position: relative; display: inline-flex; align-items: center; height: 30px; margin: 0 0 28px; padding: 0 12px; border: 1px solid #006ADC; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #006ADC">Em sintonia<span style="position: absolute; width: 5px; height: 5px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #006ADC; left: -3px; top: -3px"></span><span style="position: absolute; width: 5px; height: 5px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #006ADC; right: -3px; top: -3px"></span><span style="position: absolute; width: 5px; height: 5px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #006ADC; left: -3px; bottom: -3px"></span><span style="position: absolute; width: 5px; height: 5px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #006ADC; right: -3px; bottom: -3px"></span></p>
-<h2 class="kk-h" style="font-size: clamp(36px, 4.2vw, 58px)">Um website <span style="color: #76849B">isolado</span>&nbsp;não&nbsp;<br>é suficiente.</h2>
-<p style="margin: 24px 0 0; max-width: 500px; font-size: 18px; line-height: 1.55; color: #44546B">Hoje, quem procura um negócio como o teu usa o Google, os mapas e a IA. Para te encontrarem, o design, o marketing e a programação têm de trabalhar juntos.</p>
-<p style="margin: 14px 0 0; max-width: 500px; font-size: 18px; line-height: 1.55; font-weight: 500; color: #0A1B3D">Gerir estes três separadamente não é sustentável.</p>
-<div class="pbx pbA" data-de-para style="display: flex; align-items: stretch; margin-top: 40px; max-width: 540px; border-bottom: 1px solid #D5DEEA">
-<div style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0"><span class="pbx-old pbx-r1" style="position: relative; display: flex; align-items: center; height: 52px; border-top: 1px solid #D5DEEA; font-size: 16px; color: #0A1B3D; white-space: nowrap"><span style="position: relative">Três orçamentos<span class="pbx-strike" aria-hidden="true" style="position: absolute; left: -3px; right: -3px; top: 52%; height: 1.5px; background: #0A1B3D"></span></span></span><span class="pbx-old pbx-r2" style="position: relative; display: flex; align-items: center; height: 52px; border-top: 1px solid #D5DEEA; font-size: 16px; color: #0A1B3D; white-space: nowrap"><span style="position: relative">Três prazos<span class="pbx-strike" aria-hidden="true" style="position: absolute; left: -3px; right: -3px; top: 52%; height: 1.5px; background: #0A1B3D"></span></span></span><span class="pbx-old pbx-r3" style="position: relative; display: flex; align-items: center; height: 52px; border-top: 1px solid #D5DEEA; font-size: 16px; color: #0A1B3D; white-space: nowrap"><span style="position: relative">Três conversas que não se cruzam<span class="pbx-strike" aria-hidden="true" style="position: absolute; left: -3px; right: -3px; top: 52%; height: 1.5px; background: #0A1B3D"></span></span></span></div>
-<div style="display: flex; flex-direction: column; width: 64px; flex: none"><span class="pbx-arr pbx-r1" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; height: 52px; border-top: 1px solid #D5DEEA"><svg width="26" height="10" viewBox="0 0 26 10" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h23M20 1l4 4-4 4"></path></svg></span><span class="pbx-arr pbx-r2" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; height: 52px; border-top: 1px solid #D5DEEA"><svg width="26" height="10" viewBox="0 0 26 10" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h23M20 1l4 4-4 4"></path></svg></span><span class="pbx-arr pbx-r3" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; height: 52px; border-top: 1px solid #D5DEEA"><svg width="26" height="10" viewBox="0 0 26 10" fill="none" stroke="#006ADC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h23M20 1l4 4-4 4"></path></svg></span></div>
-<div style="position: relative; display: flex; flex-direction: column; flex: none; margin-left: 4px"><span class="pbx-new pbx-r1" style="display: flex; align-items: center; height: 52px; padding: 0 14px; border-top: 1px solid transparent; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: #006ADC; white-space: nowrap">Um orçamento</span><span class="pbx-new pbx-r2" style="display: flex; align-items: center; height: 52px; padding: 0 14px; border-top: 1px solid transparent; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: #006ADC; white-space: nowrap">Um prazo</span><span class="pbx-new pbx-r3" style="display: flex; align-items: center; height: 52px; padding: 0 14px; border-top: 1px solid transparent; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: #006ADC; white-space: nowrap">Tudo alinhado</span></div>
+<section id="em-sintonia" data-sec="04-em-sintonia" style="position: relative; padding: clamp(88px, 9vw, 128px) 0; background: #EEF2F8; overflow: hidden">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div class="k-g" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center; row-gap: 64px">
+
+<div style="grid-column: 1 / span 6">
+<p style="position: relative; display: inline-flex; align-items: center; margin: 0 0 28px; padding: 9px 13px; border: 1.5px solid #006ADC; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: #006ADC">Em sintonia<span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; left: -5px; top: -5px"></span><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; right: -5px; top: -5px"></span><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; left: -5px; bottom: -5px"></span><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; right: -5px; bottom: -5px"></span></p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(34px, 4.2vw, 58px); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; color: #0A1B3D; text-wrap: balance">Um website <span style="color: #64738C">isolado</span> não é suficiente.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; margin-top: 24px; max-width: 520px">Hoje, quem procura um negócio como o teu usa o Google, os mapas e a IA. Para te encontrarem, o design, o marketing e a programação têm de trabalhar juntos.</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; text-wrap: pretty; margin-top: 12px; max-width: 520px; font-weight: 500; color: #0A1B3D">Gerir estes três separadamente não é sustentável.</p>
+<ul class="k-dp" style="list-style: none; margin: 40px 0 0; padding: 0; max-width: 520px; border-bottom: 1px solid #D5DEEA">
+<li style="display: grid; grid-template-columns: minmax(0, 1.7fr) 24px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 56px; padding: 10px 0; border-top: 1px solid #D5DEEA">
+<span style="font-size: 16px; line-height: 1.4; color: #44546B"><span class="k-old">Três orçamentos</span></span>
+<span class="k-new" aria-hidden="true" style="display: flex; color: #006ADC"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+<span class="k-new" style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: #006ADC">Um orçamento</span>
+</li>
+<li style="display: grid; grid-template-columns: minmax(0, 1.7fr) 24px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 56px; padding: 10px 0; border-top: 1px solid #D5DEEA">
+<span style="font-size: 16px; line-height: 1.4; color: #44546B"><span class="k-old">Três prazos</span></span>
+<span class="k-new" aria-hidden="true" style="display: flex; color: #006ADC"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+<span class="k-new" style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: #006ADC">Um prazo</span>
+</li>
+<li style="display: grid; grid-template-columns: minmax(0, 1.7fr) 24px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 56px; padding: 10px 0; border-top: 1px solid #D5DEEA">
+<span style="font-size: 16px; line-height: 1.4; color: #44546B"><span class="k-old">Três conversas que não se cruzam</span></span>
+<span class="k-new" aria-hidden="true" style="display: flex; color: #006ADC"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+<span class="k-new" style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: #006ADC">Tudo alinhado</span>
+</li>
+</ul>
+</div>
+
+<div style="grid-column: 8 / span 5; display: flex; flex-direction: column; align-items: center">
+<div role="group" aria-label="Ver as três janelas hoje ou com a KOOKA" style="display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px #D5DEEA">
+<button type="button" class="k-seg on" aria-pressed="true" data-on-click="pickAntes" style="height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #44546B; cursor: pointer">Hoje</button>
+<button type="button" class="k-seg" aria-pressed="false" data-on-click="pickKooka" style="height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #44546B; cursor: pointer">Com a KOOKA</button>
+</div>
+
+<div class="k-mess" aria-hidden="true" style="position: relative; width: 460px; max-width: 100%; height: 470px; margin-top: 36px">
+
+<div class="k-w k-w1" style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 26px 44px -20px rgba(12,19,34,0.4); position: absolute; left: 40px; top: 0; width: 380px; padding: 14px 16px 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="k-ic" style="display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #FFE4DE; color: #C42F1D"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M10.5 3l2.5 2.5L6 12.5l-3 .5.5-3z"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600; color: #0A1B3D"><span class="k-va">Designer</span><span class="k-vb">KOOKA</span></span>
+<span style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: #64738C; margin-left: auto"><span class="k-va">23:41</span><span class="k-vb">09:30</span></span>
+</div>
+<p style="margin: 12px 0 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: #0A1B3D"><span class="k-va">Re: Re: Re: design_final_v7</span><span class="k-vb">Design aprovado</span></p>
+<span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 6px; background: #EEF2F8; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; color: #2C3B56; margin-top: 10px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 2h5l3 3v9H4z"></path><path d="M9 2v3h3"></path></svg><span class="k-va">design_final_v7.pdf</span><span class="k-vb">design.pdf</span></span>
+</div>
+
+<div class="k-w k-w2" style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 26px 44px -20px rgba(12,19,34,0.4); position: absolute; left: 40px; top: 140px; width: 380px; padding: 14px 16px 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="k-ic" style="display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #D8F6EE; color: #0B6E4D"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5.5 5l-3 3 3 3M10.5 5l3 3-3 3"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600; color: #0A1B3D"><span class="k-va">Programador</span><span class="k-vb">KOOKA</span></span>
+<span class="k-va" style="display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: auto; border-radius: 999px; background: #C42F1D; font-size: 11px; font-weight: 600; color: #FFFFFF">3</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 12px">
+<span style="padding: 6px 12px; border-radius: 12px; background: #EEF2F8; font-size: 14px; line-height: 1.3; color: #2C3B56"><span class="k-va">Isso já é com o designer.</span><span class="k-vb">Está tratado.</span></span>
+<span style="padding: 6px 12px; border-radius: 12px; background: #EEF2F8; font-size: 14px; line-height: 1.3; color: #2C3B56"><span class="k-va">Fica para a semana.</span><span class="k-vb">Fica pronto hoje.</span></span>
 </div>
 </div>
 
-<div class="kk-mess" aria-hidden="true" style="position: relative; flex: 1 1 480px; min-width: 0; height: 430px">
-<div style="position: absolute; left: 50%; top: 0; width: 520px; height: 430px; margin-left: -260px; transform-origin: 50% 0">
-
-<div class="kk-w kk-w1" style="left: 0; top: 50px; width: 292px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; border-radius: 18px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 30px 60px -24px rgba(12,19,34,0.35)">
-<div style="display: flex; align-items: center; gap: 9px">
-<span style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #FFE3DC" class="pw-ic"><svg class="pw-ics" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#D2472B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l1-4 8-8 3 3-8 8z"></path></svg></span>
-<span style="font-size: 13px; font-weight: 600; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Designer</span><span class="pw-b" style="grid-area: 1 / 1; letter-spacing: 0.06em">KOOKA</span></span></span>
-<span class="kk-mono" style="font-size: 11px; color: #5B6470"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">23:41</span><span class="pw-b" style="grid-area: 1 / 1">09:30</span></span></span>
+<div class="k-w k-w3" style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 26px 44px -20px rgba(12,19,34,0.4); position: absolute; left: 40px; top: 290px; width: 380px; padding: 14px 16px 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="k-ic" style="display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #FFF1CC; color: #7A5200"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 6.5v3h2.5L10 12V4L5.5 6.5z"></path><path d="M12 6.5c.7.8.7 2.2 0 3"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600; color: #0A1B3D"><span class="k-va">Marketing</span><span class="k-vb">KOOKA</span></span>
+<span style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: #64738C; margin-left: auto">Esta semana</span>
 </div>
-<span style="font-size: 14px; font-weight: 600; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Re: Re: Re: design_final_v7</span><span class="pw-b" style="grid-area: 1 / 1">Design aprovado</span></span></span>
-<span style="width: 94%; height: 7px; border-radius: 4px; background: #E3E7EC"></span>
-<span style="width: 68%; height: 7px; border-radius: 4px; background: #E3E7EC"></span>
-<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 8px; background: #F1F3F6; font-size: 12px; color: #44546B"><svg width="12" height="13" viewBox="0 0 12 13" fill="none" stroke="#5B6470" stroke-width="1.4" stroke-linecap="round"><path d="M10.5 6L6.2 10.3a2.6 2.6 0 01-3.7-3.7l4.6-4.5a1.7 1.7 0 012.4 2.4L5 8.9a.8.8 0 01-1.2-1.2l4-3.9"></path></svg><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">design_final_v7.pdf</span><span class="pw-b" style="grid-area: 1 / 1">design.pdf</span></span></span>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px">
+<div class="k-t1" style="display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: 6px; background: #FFEAE5"><span style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; width: 28px; color: #44546B">Seg</span><span class="k-b1" style="width: 3px; height: 14px; border-radius: 2px; background: #FF6A4D"></span><span style="font-size: 13px; color: #0A1B3D"><span class="k-va">Reunião de alinhamento</span><span class="k-vb">Diagnóstico</span></span></div>
+<div class="k-t2" style="display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: 6px; background: #E0F7F1"><span style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; width: 28px; color: #44546B">Qua</span><span class="k-b2" style="width: 3px; height: 14px; border-radius: 2px; background: #19C8A0"></span><span style="font-size: 13px; color: #0A1B3D"><span class="k-va">Reunião de alinhamento</span><span class="k-vb">Orçamento</span></span></div>
+<div class="k-t3" style="display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: 6px; background: #FFF4D6"><span style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; width: 28px; color: #44546B">Sex</span><span class="k-b3" style="width: 3px; height: 14px; border-radius: 2px; background: #FFC53D"></span><span style="font-size: 13px; color: #0A1B3D"><span class="k-va">Reunião de alinhamento</span><span class="k-vb">Execução</span></span></div>
 </div>
-
-<div class="kk-w kk-w2" style="left: 252px; top: 0; width: 272px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 9px; background: #FFFFFF; border-radius: 18px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 30px 60px -24px rgba(12,19,34,0.35)">
-<div style="display: flex; align-items: center; gap: 9px; padding-bottom: 10px; border-bottom: 1px solid #EEF1F5">
-<span style="position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #D5F5EC" class="pw-ic"><svg class="pw-ics" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#0E8F72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5L2.5 9l4 4M11.5 5l4 4-4 4"></path></svg><span class="pw-dot" style="position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: #19C8A0; border: 2px solid #FFFFFF"></span></span>
-<span style="flex: 1; font-size: 13px; font-weight: 600; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Programador</span><span class="pw-b" style="grid-area: 1 / 1; letter-spacing: 0.06em">KOOKA</span></span></span>
-<span style="display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #E5484D; font-size: 11px; font-weight: 600; color: #FFFFFF">3</span>
-</div>
-<span style="align-self: flex-start; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #F1F3F6; font-size: 13px; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Isso já é com o designer.</span><span class="pw-b" style="grid-area: 1 / 1">Está tratado.</span></span></span>
-<span style="align-self: flex-end; display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: #006ADC"><span style="width: 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.85)"></span><span style="width: 76px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.85)"></span></span>
-<span style="align-self: flex-start; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #F1F3F6; font-size: 13px; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Fica para a semana.</span><span class="pw-b" style="grid-area: 1 / 1">Fica pronto hoje.</span></span></span>
-</div>
-
-<div class="kk-w kk-w3" style="left: 104px; top: 240px; width: 330px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 18px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 30px 60px -24px rgba(12,19,34,0.4)">
-<div style="display: flex; align-items: center; gap: 9px; margin-bottom: 2px">
-<span style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #FFF0CC" class="pw-ic"><svg class="pw-ics" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#A86A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v4h3l5 4V3L6 7zM14 6.5a3.5 3.5 0 010 5"></path></svg></span>
-<span style="flex: 1; font-size: 13px; font-weight: 600; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Marketing</span><span class="pw-b" style="grid-area: 1 / 1; letter-spacing: 0.06em">KOOKA</span></span></span>
-<span style="font-size: 11px; color: #5B6470">Esta semana</span>
-</div>
-<div class="pw-r1" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 10px; background: #FFF4F1"><span class="kk-mono" style="width: 30px; font-size: 11px; color: #5B6470">SEG</span><span class="pw-c1" style="width: 3px; height: 16px; border-radius: 2px; background: #FF6A4D"></span><span style="flex: 1; font-size: 13px; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Reunião de alinhamento</span><span class="pw-b" style="grid-area: 1 / 1">Diagnóstico</span></span></span><span class="pw-c1" style="width: 10px; height: 10px; border-radius: 50%; background: #FF6A4D"></span></div>
-<div class="pw-r2" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 10px; background: #EEFBF7"><span class="kk-mono" style="width: 30px; font-size: 11px; color: #5B6470">QUA</span><span class="pw-c2" style="width: 3px; height: 16px; border-radius: 2px; background: #19C8A0"></span><span style="flex: 1; font-size: 13px; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Reunião de alinhamento</span><span class="pw-b" style="grid-area: 1 / 1">Orçamento</span></span></span><span class="pw-c2" style="width: 10px; height: 10px; border-radius: 50%; background: #19C8A0"></span></div>
-<div class="pw-r3" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 10px; background: #FFF8E6"><span class="kk-mono" style="width: 30px; font-size: 11px; color: #5B6470">SEX</span><span class="pw-c3" style="width: 3px; height: 16px; border-radius: 2px; background: #F5A400"></span><span style="flex: 1; font-size: 13px; color: #0A1B3D"><span class="pw-sw" style="display: inline-grid"><span class="pw-a" style="grid-area: 1 / 1">Reunião de alinhamento</span><span class="pw-b" style="grid-area: 1 / 1">Execução</span></span></span><span class="pw-c3" style="width: 10px; height: 10px; border-radius: 50%; background: #F5A400"></span></div>
 </div>
 
 </div>
+</div>
+
 </div>
 </div>
 </section>
-
-<style is:global>
-.kk-w {
-  position: absolute;
-  transition: rotate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.kk-w1 {
-  rotate: -7deg;
-}
-.kk-w2 {
-  rotate: 6deg;
-}
-.kk-w3 {
-  rotate: -3deg;
-}
-.kk-mess:hover .kk-w {
-  rotate: 0deg;
-}
-.kk-mess:hover .kk-w1 {
-  translate: 40px -40px;
-}
-.kk-mess:hover .kk-w2 {
-  translate: -142px 80px;
-}
-.kk-mess:hover .kk-w3 {
-  translate: 76px -44px;
-}
-.pbx .pbx-strike {
-  transform: scaleX(0);
-  opacity: 0;
-  transform-origin: left center;
-}
-.pbx .pbx-arr, .pbx .pbx-new {
-  opacity: 0;
-  transform: translateX(-10px);
-}
-@keyframes pbx-strike {
-  from {
-    transform: scaleX(0);
-    opacity: 1;
-  }
-  to {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-}
-@keyframes pbx-dim {
-  to {
-    color: #8592A8;
-  }
-}
-@keyframes pbx-in {
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.pbA.go .pbx-strike {
-  animation: pbx-strike .5s cubic-bezier(.6, 0, .2, 1) both;
-}
-.pbA.go .pbx-old {
-  animation: pbx-dim .5s ease both;
-}
-.pbA.go .pbx-arr {
-  animation: pbx-in .45s cubic-bezier(.2, .7, .2, 1) both;
-}
-.pbA.go .pbx-new {
-  animation: pbx-in .55s cubic-bezier(.2, .7, .2, 1) both;
-}
-.pbA.go .pbx-r1 .pbx-strike, .pbA.go .pbx-old.pbx-r1 {
-  animation-delay: .3s;
-}
-.pbA.go .pbx-arr.pbx-r1 {
-  animation-delay: .7s;
-}
-.pbA.go .pbx-new.pbx-r1 {
-  animation-delay: .85s;
-}
-.pbA.go .pbx-r2 .pbx-strike, .pbA.go .pbx-old.pbx-r2 {
-  animation-delay: 1.2s;
-}
-.pbA.go .pbx-arr.pbx-r2 {
-  animation-delay: 1.6s;
-}
-.pbA.go .pbx-new.pbx-r2 {
-  animation-delay: 1.75s;
-}
-.pbA.go .pbx-r3 .pbx-strike, .pbA.go .pbx-old.pbx-r3 {
-  animation-delay: 2.1s;
-}
-.pbA.go .pbx-arr.pbx-r3 {
-  animation-delay: 2.5s;
-}
-.pbA.go .pbx-new.pbx-r3 {
-  animation-delay: 2.65s;
-}
-.pw-sw > span {
-  transition: opacity .35s ease .15s;
-}
-.pw-sw > .pw-b {
-  opacity: 0;
-}
-.kk-mess:hover .pw-a {
-  opacity: 0;
-  transition-delay: 0s;
-}
-.kk-mess:hover .pw-b {
-  opacity: 1;
-  transition-delay: .25s;
-}
-.pw-ic, .pw-dot, .pw-r1, .pw-r2, .pw-r3, .pw-c1, .pw-c2, .pw-c3 {
-  transition: background .45s ease .1s;
-}
-.pw-ics {
-  transition: stroke .45s ease .1s;
-}
-.kk-mess:hover .pw-ic {
-  background: #E6F0FD !important;
-}
-.kk-mess:hover .pw-ics {
-  stroke: #006ADC !important;
-}
-.kk-mess:hover .pw-dot {
-  background: #006ADC !important;
-}
-.kk-mess:hover .pw-r1 {
-  background: #EEF4FD !important;
-}
-.kk-mess:hover .pw-c1 {
-  background: #8DBBF1 !important;
-}
-.kk-mess:hover .pw-r2 {
-  background: #E2ECFB !important;
-}
-.kk-mess:hover .pw-c2 {
-  background: #3D8BE6 !important;
-}
-.kk-mess:hover .pw-r3 {
-  background: #D6E4FA !important;
-}
-.kk-mess:hover .pw-c3 {
-  background: #0A4FAF !important;
-}
-@media (max-width: 620px) {
-  .kk-mess {
-    height: 300px !important;
-  }
-  .kk-mess > div {
-    scale: 0.66;
-    transform-origin: 50% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pbx .pbx-strike {
-    transform: none !important;
-    opacity: 1 !important;
-    animation: none !important;
-  }
-  .pbx .pbx-old {
-    color: #8592A8 !important;
-    animation: none !important;
-  }
-  .pbx .pbx-arr, .pbx .pbx-new {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-  }
-}
-</style>
-
-<script>
-  // "De → para": anima uma vez quando a tabela fica toda visível; repete ao clicar.
-  const tabela = document.querySelector('[data-de-para]');
-  if (tabela) {
-    let espera: ReturnType<typeof setTimeout> | undefined;
-    const animar = () => tabela.classList.add('go');
-    if (!('IntersectionObserver' in window)) {
-      animar();
-    } else {
-      const io = new IntersectionObserver(
-        (entradas) => {
-          if (entradas.some((e) => e.isIntersecting && e.intersectionRatio >= 0.99)) {
-            animar();
-            io.disconnect();
-          }
-        },
-        { threshold: [0.99] },
-      );
-      io.observe(tabela);
-    }
-    tabela.addEventListener('click', () => {
-      tabela.classList.remove('go');
-      clearTimeout(espera);
-      espera = setTimeout(animar, 60);
-    });
-  }
-</script>

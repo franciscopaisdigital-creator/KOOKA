@@ -1,58 +1,24 @@
----
-// "Quem somos": faixa clicável com as duas folhas de desenho.
----
-<section id="sobre" style="padding: clamp(88px, 9vw, 128px) 0; background: #FFFFFF">
-<div class="kk-wrap">
-<a class="kk-team" href="#sobre" style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 56px; padding: 44px 48px; border-radius: 36px; background: linear-gradient(112deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.8) 42%, rgba(255,255,255,0.8) 52%, rgba(255,255,255,0) 64%), #E9EEF6; color: #0A1B3D; text-decoration: none; overflow: hidden">
-
-<div aria-hidden="true" style="position: relative; width: 330px; height: 250px; flex: none">
-<div class="kk-sheet kk-s1" style="position: absolute; left: 6px; top: 12px; width: 164px; height: 222px; box-sizing: border-box; padding: 10px 10px 12px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 10px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 26px 44px -20px rgba(12,19,34,0.4)">
-<svg viewBox="0 0 144 150" fill="none" stroke="#8D9BB1" stroke-width="1.3" stroke-linecap="round" style="display: block; width: 100%; flex: 1; border-radius: 6px; background: #F6F7F9"><path d="M72 6v138M10 62h124" stroke="#CBD4E1" stroke-dasharray="3 5"></path><ellipse cx="72" cy="54" rx="25" ry="31"></ellipse><path d="M47 54h50M72 23v62" stroke="#CBD4E1" stroke-width="1"></path><path d="M62 83v9M82 83v9M14 150c2-32 20-50 44-56M130 150c-2-32-20-50-44-56"></path></svg>
-<span style="margin-top: 10px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -0.02em; color: #0A1B3D">Francisco Pais</span>
-<span style="font-size: 11px; color: #44546B">Designer autodidata</span>
+<section id="quem-somos" data-sec="08-sobre" class="sb sbs v-duo" aria-label="Quem somos" style="position: relative; height: 800px; overflow: hidden; background: #EEF2F8">
+<div class="sb-ph sb-d" data-on-click="sbPickD"><img src="/img/diogo.jpg" alt="Diogo" style="display: block; width: 600px; height: 800px; object-fit: cover"><span class="sb-fr" aria-hidden="true" style="position: absolute; top: 16px; bottom: 16px; left: 316px; width: 246px; border: 1.5px solid #006ADC; pointer-events: none"><span style="position: absolute; left: -5px; top: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; right: -5px; top: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; left: -5px; bottom: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; right: -5px; bottom: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span></span><span class="sb-cap2" style="position: absolute; left: 316px; bottom: 24px; display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: #FFFFFF; pointer-events: none"><svg class="sb-ar sb-ar-l" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>Diogo</span></div>
+<div class="sb-ph sb-f" data-on-click="sbPickF"><img src="/img/francisco.jpg" alt="Francisco Pais" style="display: block; width: 600px; height: 800px; object-fit: cover"><span class="sb-fr" aria-hidden="true" style="position: absolute; top: 16px; bottom: 16px; right: 316px; width: 246px; border: 1.5px solid #006ADC; pointer-events: none"><span style="position: absolute; left: -5px; top: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; right: -5px; top: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; left: -5px; bottom: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; right: -5px; bottom: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span></span><span class="sb-cap2" style="position: absolute; right: 316px; bottom: 24px; display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: #FFFFFF; pointer-events: none">Francisco<svg class="sb-ar sb-ar-r" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></div>
+<div class="sb-t sb-t-duo" style="left: 300px; right: 300px; bottom: 104px; align-items: center; padding: 0 max(130px, calc(50% - 590px)); box-sizing: border-box; text-align: center">
+<span class="kk-mono" style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #006ADC; white-space: nowrap; ">Quem faz a KOOKA</span>
+<h2 class="kk-h" style="margin-top: 20px; font-size: clamp(36px, 4.2vw, 58px); color: #0A1B3D">Um designer e um engenheiro.</h2>
+<p style="margin: 24px 0 0; font-size: 18px; line-height: 1.6; color: #44546B">O Francisco gere os projetos e trata do design. O Diogo trabalha a parte técnica: estrutura e constrói tudo o que está por trás. Somos amigos e sócios, e falas sempre com um de nós, sem intermediários.</p>
 </div>
-<div class="kk-sheet kk-s2" style="position: absolute; left: 158px; top: 20px; width: 164px; height: 222px; box-sizing: border-box; padding: 10px 10px 12px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 10px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 26px 44px -20px rgba(12,19,34,0.4)">
-<svg viewBox="0 0 144 150" fill="none" stroke="#8D9BB1" stroke-width="1.3" stroke-linecap="round" style="display: block; width: 100%; flex: 1; border-radius: 6px; background: #F6F7F9"><path d="M72 6v138M10 62h124" stroke="#CBD4E1" stroke-dasharray="3 5"></path><ellipse cx="72" cy="52" rx="24" ry="30"></ellipse><path d="M48 52h48M72 22v60" stroke="#CBD4E1" stroke-width="1"></path><path d="M62 80v10M82 80v10M10 150c3-34 22-52 48-58M134 150c-3-34-22-52-48-58"></path></svg>
-<span style="margin-top: 10px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -0.02em; color: #0A1B3D">Diogo</span>
-<span style="font-size: 11px; color: #44546B">Engenheiro informático, mestrado</span>
+<div class="sb-bar" style="position: absolute; left: 50%; margin-left: -262px; bottom: 0; width: 524px; height: 104px; display: grid; grid-template-columns: 1fr 1fr"><span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(to right, rgba(10,27,61,0) 0%, rgba(10,27,61,0.16) 30%, rgba(10,27,61,0.16) 70%, rgba(10,27,61,0) 100%); pointer-events: none"></span><button class="sb-c sb-c-d" data-on-click="sbPickD" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; height: 100%; padding: 0 28px; box-sizing: border-box; "><span style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; letter-spacing: -0.02em"><svg class="sb-ar sb-ar-l" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>Diogo</span><span class="kk-mono" style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7A92; white-space: nowrap; ">Engenheiro</span></button><button class="sb-c sb-c-f" data-on-click="sbPickF" style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; height: 100%; padding: 0 28px; box-sizing: border-box; "><span style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; letter-spacing: -0.02em">Francisco<svg class="sb-ar sb-ar-r" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span><span class="kk-mono" style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7A92; white-space: nowrap; ">Project manager e designer</span></button><span aria-hidden="true" style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, rgba(10,27,61,0.16), rgba(10,27,61,0)); pointer-events: none"></span></div>
+<div class="sb-t sb-t-f" style="left: 255px; width: 480px">
+<button class="sb-back" data-on-click="sbDuo" style="position: absolute; left: 0; top: 48px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #44546B"><svg class="sb-ar sb-ar-l" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>Os dois</button>
+<span class="kk-mono" style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #006ADC; white-space: nowrap; ">Project manager e designer</span>
+<h3 class="kk-h" style="margin-top: 16px; font-size: 56px; color: #0A1B3D">Francisco Pais</h3>
+<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: #44546B">Tirei o curso de Full Stack Development na ETIC, mas foi no front-end que brilhei, e daí à parte visual foi um passo natural, que dei por conta própria. Cresci numa casa sueca, onde o design nos corre no sangue, e o bom gosto, herdei-o da minha mãe: quem o tem, leva-o para tudo o que faz. Na KOOKA, sou eu que guio cada projeto e trato do design, desde o primeiro contacto até à versão final.</p>
+<div style="margin-top: 32px"><div style="display: flex; gap: 24px"><a class="sb-ln" href="#" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #006ADC; text-decoration: none">Instagram<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 8.500l5-5M4.500 3.500h4v4"></path></svg></a><a class="sb-ln" href="#" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #006ADC; text-decoration: none">GitHub<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 8.500l5-5M4.500 3.500h4v4"></path></svg></a></div></div>
 </div>
-<span style="position: absolute; left: 50%; top: 0; margin-left: -62px; padding: 4px 9px; border-radius: 6px; background: #0A1B3D; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: #FFFFFF; white-space: nowrap">[DESENHOS POR INSERIR]</span>
-</div>
-
-<div style="flex: 1 1 380px; min-width: 0">
-<p class="kk-eye">Quem somos</p>
-<h2 class="kk-h" style="font-size: clamp(30px, 3.2vw, 44px)">Um designer e um engenheiro.</h2>
-<p style="margin: 16px 0 0; max-width: 480px; font-size: 17px; line-height: 1.55; color: #44546B">O Francisco trata do design e das palavras. O Diogo trata do código e do SEO. Falas sempre com um de nós, sem intermediários.</p>
-</div>
-
-<span style="display: inline-flex; align-items: center; gap: 14px; flex: none; font-size: 16px; font-weight: 500; color: #006ADC">Conhecer a equipa<span class="kk-go" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: #006ADC; box-shadow: 0 16px 28px -12px rgba(0,82,180,0.6)"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h16M11 1l6 6-6 6"></path></svg></span></span>
-
-</a>
+<div class="sb-t sb-t-d" style="left: 705px; width: 480px">
+<button class="sb-back" data-on-click="sbDuo" style="position: absolute; left: 0; top: 48px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #44546B">Os dois<svg class="sb-ar sb-ar-r" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button>
+<span class="kk-mono" style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #006ADC; white-space: nowrap; ">Engenheiro</span>
+<h3 class="kk-h" style="margin-top: 16px; font-size: 56px; color: #0A1B3D">Diogo</h3>
+<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: #44546B">Sou engenheiro de computação gráfica, com mestrado em engenharia informática: interessa-me perceber, ao detalhe, como funciona tudo o que vemos num ecrã. Hoje trabalho como full-stack, da estrutura de dados à interface. Na KOOKA trato da arquitetura e do desenvolvimento: estruturo e construo cada projeto de raiz, para ser rápido, seguro e fácil de encontrar.</p>
+<div style="margin-top: 32px"><div style="display: flex; gap: 24px"><a class="sb-ln" href="#" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #006ADC; text-decoration: none">LinkedIn<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 8.500l5-5M4.500 3.500h4v4"></path></svg></a><a class="sb-ln" href="#" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #006ADC; text-decoration: none">GitHub<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 8.500l5-5M4.500 3.500h4v4"></path></svg></a></div></div>
 </div>
 </section>
-
-<style is:global>
-.kk-sheet {
-  transition: rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.kk-s1 {
-  rotate: -5deg;
-}
-.kk-s2 {
-  rotate: 4deg;
-}
-.kk-team:hover .kk-s1 {
-  rotate: -9deg;
-  translate: -12px -6px;
-}
-.kk-team:hover .kk-s2 {
-  rotate: 8deg;
-  translate: 12px -8px;
-}
-.kk-go {
-  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.kk-team:hover .kk-go {
-  transform: translateX(6px);
-}
-</style>

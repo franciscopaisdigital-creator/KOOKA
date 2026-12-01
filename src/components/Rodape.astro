@@ -1,58 +1,50 @@
 ---
-// Rodapé (#diagnostico): painel azul-noite com as ligações e "KOOKA" gigante em contorno.
-// Contactos, redes e páginas legais vêm de src/config.ts; enquanto estiverem vazios,
-// aparece o marcador do design entre parênteses retos.
-import { SITE, NAV, LINKS, CONTACTOS, LEGAL } from '../config';
-
-const ano = new Date().getFullYear();
-const contactos = [
-  { texto: CONTACTOS.email || '[EMAIL]', href: CONTACTOS.email ? `mailto:${CONTACTOS.email}` : LINKS.diagnostico },
-  { texto: CONTACTOS.whatsapp ? 'WhatsApp' : '[WHATSAPP]', href: CONTACTOS.whatsapp ? `https://wa.me/${CONTACTOS.whatsapp}` : LINKS.diagnostico },
-];
-const redes = [
-  { texto: CONTACTOS.instagram ? 'Instagram' : '[INSTAGRAM]', href: CONTACTOS.instagram || LINKS.diagnostico },
-  { texto: CONTACTOS.linkedin ? 'LinkedIn' : '[LINKEDIN]', href: CONTACTOS.linkedin || LINKS.diagnostico },
-];
-const legais = [
-  { texto: 'Política de Privacidade', href: LEGAL.privacidade || LINKS.diagnostico },
-  { texto: 'Política de Cookies', href: LEGAL.cookies || LINKS.diagnostico },
-  { texto: LEGAL.livroReclamacoes ? 'Livro de Reclamações' : 'Livro de Reclamações [CONFIRMAR]', href: LEGAL.livroReclamacoes || LINKS.diagnostico },
-];
-const externo = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
-const titulo = 'margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9DB0D6';
-const ligacao = 'display: flex; align-items: center; min-height: 32px; font-size: 15px';
+// Rodapé. Os contactos, as redes e as páginas legais vêm de src/config.ts:
+// enquanto um campo estiver vazio, a ligação não aparece (em vez de mostrar um marcador).
+import { CONTACTOS, LEGAL, RODAPE } from '../config';
+interface Props { pagina: 'inicio' | 'outra' }
+const { pagina } = Astro.props;
+const inicio = pagina === 'inicio';
+const base = inicio ? '' : '/';
+const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTACTOS.github);
 ---
-<footer id="diagnostico" style="background: #071330">
-<div style="position: relative; overflow: hidden; background: #071330; color: #FFFFFF">
+<footer data-sec="11-rodape" style={`position: relative; padding: ${inicio ? "clamp(96px, 10vw, 144px)" : "72px"} 0 0`}>
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 48px">
+<div style="max-width: 340px">
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; color: #FFFFFF">KOOKA</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 14px">Websites completos para negócios ambiciosos. Design, copy, código, Google e IA, tudo na mesma equipa.</p>
+<a class="k-tl k-fw k-fl" data-cta="rodape" href="/diagnostico/" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; text-decoration: none; margin-top: 8px; font-size: 15px; color: #94C0F5">Pedir diagnóstico<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+<nav aria-label="Rodapé" style="display: flex; flex-direction: column; min-width: 130px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Navegação</p>
+<a class="k-fl" href={base + "#projetos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Projetos</a>
+<a class="k-fl" href={base + "#servicos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Serviços</a>
+<a class="k-fl" href={base + "#ia"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">IA</a>
+<a class="k-fl" href={base + "#quem-somos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Quem somos</a>
+</nav>
+<div style="display: flex; flex-direction: column; min-width: 130px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Contactos</p>
+<a class="k-fl" href={`mailto:${CONTACTOS.email}`} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">{CONTACTOS.email}</a>
+{CONTACTOS.whatsapp && <a class="k-fl" href={`https://wa.me/${CONTACTOS.whatsapp}`} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none" target="_blank" rel="noopener">WhatsApp</a>}
+</div>
+{temRedes && (<div style="display: flex; flex-direction: column; min-width: 130px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Redes</p>
+{CONTACTOS.instagram && <a class="k-fl" href={CONTACTOS.instagram} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Instagram</a>}
+{CONTACTOS.linkedinDiogo && <a class="k-fl" href={CONTACTOS.linkedinDiogo} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">LinkedIn do Diogo</a>}
+{CONTACTOS.github && <a class="k-fl" href={CONTACTOS.github} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">GitHub</a>}
+</div>)}
+</div>
 
-<div class="kk-foot" style="position: relative; padding: 88px 56px 0">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px 48px">
-<div style="flex: 1 1 280px; max-width: 340px">
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; color: #FFFFFF">{SITE.nome}</span>
-<p style="margin: 14px 0 0; font-size: 15px; line-height: 1.55; color: #C9D5EC">Websites completos para negócios ambiciosos. Design, copy, código, Google e IA, tudo na mesma equipa.</p>
-<a href={LINKS.diagnostico} style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; font-size: 15px; font-weight: 500; color: #A9CCFF">Pedir diagnóstico<svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"></path></svg></a>
-</div>
-<nav aria-label="Rodapé" style="display: flex; flex-direction: column; gap: 4px; min-width: 130px"><span style={titulo}>Navegação</span>{NAV.map((item) => <a href={item.href} style={ligacao}>{item.texto}</a>)}<a href={LINKS.diagnostico} style={ligacao}>Pedir diagnóstico</a></nav>
-<div style="display: flex; flex-direction: column; gap: 4px; min-width: 150px"><span style={titulo}>Contactos</span>{contactos.map((c) => <a href={c.href} style={ligacao} {...externo(c.href)}>{c.texto}</a>)}</div>
-<div style="display: flex; flex-direction: column; gap: 4px; min-width: 130px"><span style={titulo}>Redes</span>{redes.map((r) => <a href={r.href} style={ligacao} {...externo(r.href)}>{r.texto}</a>)}</div>
-</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; margin-top: 64px; padding: 20px 0; border-top: 1px solid rgba(255,255,255,0.12); font-size: 13px; color: #C9D5EC">
-<span>© {ano} {SITE.nome}</span>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 24px">{legais.map((l) => <a href={l.href} style="display: flex; align-items: center; min-height: 32px; color: #C9D5EC" {...externo(l.href)}>{l.texto}</a>)}</div>
+{RODAPE.medicao && (<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 64px; padding: 18px 0; border-top: 1px solid rgba(148,192,245,0.16)">
+<span aria-hidden="true" style="flex: none; width: 7px; height: 7px; background: #071330; border: 1.5px solid #5A9DEE"></span>
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: normal; color: #A3AEC0">Esta página passa no nosso próprio diagnóstico: {RODAPE.medicao} · sem cookies de terceiros</p>
+<a class="k-tl k-fl" href="https://pagespeed.web.dev/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #94C0F5; text-decoration: none">Mede tu<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 11l6-6M6 5h5v5"></path></svg></a>
+</div>)}
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 14px 0 20px; border-top: 1px solid rgba(148,192,245,0.16); font-size: 13px; color: #C9D5EC">
+<span>© {new Date().getFullYear()} KOOKA</span>
+<div style="display: flex; flex-wrap: wrap; gap: 0 24px">{LEGAL.privacidade && <a class="k-fl" href={LEGAL.privacidade} style="display: flex; align-items: center; min-height: 36px; color: #C9D5EC; text-decoration: none">Política de Privacidade</a>}{LEGAL.cookies && <a class="k-fl" href={LEGAL.cookies} style="display: flex; align-items: center; min-height: 36px; color: #C9D5EC; text-decoration: none">Política de Cookies</a>}</div>
 </div>
 </div>
-
-<div aria-hidden="true" style="position: relative; margin-bottom: -0.3em; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(110px, 23.4vw, 338px); font-weight: 600; letter-spacing: 0.02em; line-height: 0.86; text-align: center; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgba(127,178,238,0.4)">{SITE.nome}</div>
-
-</div>
+<div class="k-kooka" aria-hidden="true" style="margin-bottom: -0.3em; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(110px, 23.4vw, 338px); font-weight: 600; letter-spacing: 0.02em; line-height: 0.86; text-align: center; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgba(127,178,238,0.4)">KOOKA</div>
 </footer>
-
-<style is:global>
-.kk-foot a {
-  color: #FFFFFF;
-  text-decoration: none;
-}
-.kk-foot a:hover {
-  color: #A9CCFF;
-}
-</style>

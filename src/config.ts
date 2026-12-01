@@ -1,45 +1,33 @@
-// Dados gerais do site, num só sítio.
-// Os campos marcados com TODO ainda estão por preencher (no design aparecem entre parênteses retos).
+// Dados gerais do site, num só sítio. Os campos com TODO ainda estão por preencher.
 
 export const SITE = {
   nome: 'KOOKA',
-  // Title e meta description provisórios (confirmar as palavras-chave com o Diogo).
-  titulo: 'KOOKA — Websites à medida, SEO e GEO em Portugal',
+  titulo: 'KOOKA — Websites completos para negócios ambiciosos',
   descricao:
-    'Websites completos para negócios ambiciosos. Design, copy, código, Google e IA, tudo na mesma equipa.',
+    'Websites completos para negócios ambiciosos. Design, copy, código, Google e IA, tudo na mesma equipa. Pede o teu diagnóstico gratuito.',
   idioma: 'pt-PT',
   locale: 'pt_PT',
-  corTema: '#006ADC',
+  corTema: '#FFFFFF',
 };
 
-// Ligações internas. Todos os botões "Pedir diagnóstico" usam `diagnostico`.
-// `sobre` aponta para a faixa da home até existir o modal / a página /sobre.
-export const LINKS = {
-  topo: '/#topo',
-  projetos: '/#projetos',
-  ia: '/#ia',
-  sobre: '/#sobre',
-  diagnostico: '/diagnostico/',
-};
-
-export const NAV = [
-  { texto: 'Projetos', href: LINKS.projetos },
-  { texto: 'IA', href: LINKS.ia },
-  { texto: 'Sobre', href: LINKS.sobre },
-];
-
-// TODO: preencher. Enquanto estiverem vazios, o rodapé mostra o marcador do design ([EMAIL], etc.).
+// Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {
-  email: '', // ex.: 'ola@dominio.pt'
-  whatsapp: '', // só algarismos, com indicativo. ex.: '351912345678'
-  instagram: '', // URL completo do perfil
-  linkedin: '', // URL completo da página
+  email: 'franciscopais.digital@gmail.com', // TODO: trocar pelo email do domínio (ex.: ola@kookaconsulting.pt)
+  whatsapp: '', // TODO: só algarismos, com indicativo. Ex.: '351912345678'
+  instagram: '', // TODO: URL completo do perfil, depois do 1.º post
+  linkedinDiogo: '', // TODO: URL completo do perfil do Diogo
+  github: '', // TODO: URL completo
 };
 
-// TODO: criar as páginas legais e pôr aqui os caminhos (ex.: '/privacidade').
+// Páginas legais. Enquanto estiverem vazias, as ligações do rodapé não aparecem
+// e a do formulário fica sem destino. TODO: criar antes de lançar.
 export const LEGAL = {
-  privacidade: '',
-  cookies: '',
-  // Confirmar se o Livro de Reclamações Eletrónico se aplica; se sim: 'https://www.livroreclamacoes.pt/'
-  livroReclamacoes: '',
+  privacidade: '', // ex.: '/privacidade/'
+  cookies: '', // ex.: '/cookies/'
+};
+
+export const RODAPE = {
+  // TODO: medir depois de publicar (pagespeed.web.dev) e preencher, ex.: '180 kB · abre em 0,8 s · 99 / 100'.
+  // Vazio: a linha "Esta página passa no nosso próprio diagnóstico" não aparece.
+  medicao: '',
 };

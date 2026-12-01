@@ -1,17 +1,4 @@
----
-// "Peça a peça" (o que inclui): a secção fica presa e o scroll percorre as sete peças.
-// Abaixo dos 1052px as duas colunas deixam de caber lado a lado: a secção deixa de ficar presa
-// e passa a lista simples, com a ilustração por baixo a mudar ao toque (solução provisória).
-import { pecas } from '../data/pecas';
-import AssetDesign from './pecas/AssetDesign.astro';
-import AssetCopy from './pecas/AssetCopy.astro';
-import AssetDesenvolvimento from './pecas/AssetDesenvolvimento.astro';
-import AssetGoogleBusiness from './pecas/AssetGoogleBusiness.astro';
-import AssetSeo from './pecas/AssetSeo.astro';
-import AssetGeo from './pecas/AssetGeo.astro';
-import AssetKitVisual from './pecas/AssetKitVisual.astro';
----
-<section class="pp" data-pecas style="position: relative; height: calc(min(100vh, 900px) + 2140px); background: #FFFFFF">
+<section id="servicos" class="pp" data-sec="05-peca-a-peca" style="position: relative; height: calc(min(100vh, 900px) + 2120px); background: #FFFFFF">
 <div class="pp-frame" style="position: sticky; top: 0; height: min(100vh, 900px); min-height: 760px; display: flex; flex-direction: column; justify-content: center; overflow: clip">
 <div class="kk-wrap pp-g" style="position: relative; width: 100%">
 <div class="pp-t" style="position: absolute; left: 0; right: 0; bottom: 100%; padding: 0 32px 72px; text-align: center">
@@ -20,9 +7,253 @@ import AssetKitVisual from './pecas/AssetKitVisual.astro';
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 48px 128px">
 <div style="flex: 1 1 340px; max-width: 400px; min-width: 0">
-{pecas.map((peca, i) => (
-<button type="button" class="kk-inc pp-it" data-peca={i} aria-current="false" style={`--d: ${120 + i * 70}ms; border-top: 0`}><span class="kk-inc-n kk-mono">{String(i + 1).padStart(2, '0')}</span><span><span class="kk-inc-t" style="display: block">{peca.nome}</span><span class="kk-inc-d"><span>{peca.descricao}</span></span></span></button>
-))}
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="0" data-on-click="go0" style="--d: 120ms; border-top: 0"><span class="kk-inc-n kk-mono">01</span><span><span class="kk-inc-t" style="display: block">Design</span><span class="kk-inc-d"><span class="pp-pan"><span>Feito à medida: acompanhas as decisões ou dás-nos mais liberdade criativa. Tu é que escolhes.</span><div aria-hidden="true" class="kk-as" data-k-c="0">
+<div style="position: relative; width: 500px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 40px 70px -30px rgba(12,19,34,0.45); transform: rotate(-2deg)">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 28px">
+<div style="display: flex; gap: 6px"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5F57"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #FEBC2E"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #28C840"></span></div>
+<div style="display: flex; align-items: center; gap: 12px; height: 26px; padding: 0 11px; border-radius: 8px; background: #F1F3F6">
+<svg width="13" height="13" viewBox="0 0 13 13"><path d="M2 1l9 4.6-3.9 1.1L5.4 11z" fill="#14161C"></path></svg>
+<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="#5B6470" stroke-width="1.4" stroke-linecap="round"><path d="M4 1v11M9 1v11M1 4h11M1 9h11"></path></svg>
+<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="#5B6470" stroke-width="1.4" stroke-linejoin="round"><path d="M2 11l1-3.5L9 1.5l2.5 2.5-6 6z"></path></svg>
+<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="#5B6470" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 2.5h8M6.5 2.5v8.5"></path></svg>
+<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="#5B6470" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="4.8"></circle></svg>
+</div>
+<span class="kk-mono" style="font-size: 10px; color: #5B6470">100%</span>
+</div>
+<div style="display: flex; gap: 10px; height: 300px">
+<div style="display: flex; flex-direction: column; gap: 3px; width: 96px; flex: none">
+<span class="k2-lab" style="margin: 2px 0 6px; font-size: 9px">Camadas</span>
+<span style="display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 7px; border-radius: 7px; background: #E6F0FD; font-size: 11px; font-weight: 500; color: #0052B4"><span style="width: 10px; height: 10px; border-radius: 50%; background: #006ADC"></span>Círculo</span>
+<span style="display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 7px; font-size: 11px; color: #44546B"><span style="width: 10px; height: 10px; border-radius: 5px 5px 0 0; background: #06438F"></span>Arco</span>
+<span style="display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 7px; font-size: 11px; color: #44546B"><span style="width: 10px; font-family: Georgia, serif; font-style: italic; font-size: 12px; line-height: 1; color: #14161C">A</span>Título</span>
+<span style="display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 7px; font-size: 11px; color: #44546B"><span style="width: 10px; height: 10px; border-radius: 0 10px 0 0; background: #F26A1B"></span>Forma</span>
+<span style="display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 7px; font-size: 11px; color: #44546B"><span style="width: 10px; height: 6px; border-radius: 3px; background: #14161C"></span>Botão</span>
+<span style="display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 7px; font-size: 11px; color: #44546B"><span style="width: 10px; height: 10px; box-sizing: border-box; border: 1.4px solid #5B6470; border-radius: 2px"></span>Página</span>
+</div>
+<div style="position: relative; flex: 1 1 auto; border-radius: 12px; background: #EEF2F8; overflow: hidden">
+<div style="position: absolute; left: 138px; top: 18px; width: 104px; height: 104px; border-radius: 50%; background: #006ADC"></div>
+<div style="position: absolute; left: 18px; top: 118px; width: 96px; height: 200px; border-radius: 48px 48px 0 0; background: #06438F"></div>
+<div style="position: absolute; left: 172px; top: 160px; width: 76px; height: 76px; border-radius: 0 100% 0 0; background: #F26A1B"></div>
+<div style="position: absolute; left: 128px; top: 176px; width: 30px; height: 30px; border-radius: 50%; background: #94C0F5"></div>
+<div style="position: absolute; left: 128px; top: 254px; display: flex; align-items: center; justify-content: center; width: 104px; height: 28px; border-radius: 14px; background: #14161C"><span style="width: 56px; height: 5px; border-radius: 3px; background: #FFFFFF"></span></div>
+<div style="position: absolute; left: 16px; top: 8px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 66px; line-height: 1; color: #14161C">Aa</div>
+<svg width="264" height="300" viewBox="0 0 264 300" fill="none" style="position: absolute; left: 0; top: 0"><path d="M24 98C82 26 140 186 236 74" stroke="#14161C" stroke-width="1.6"></path><path d="M24 98L64 44M236 74l-38 50" stroke="#006ADC" stroke-width="1"></path><circle cx="64" cy="44" r="3" fill="#FFFFFF" stroke="#006ADC" stroke-width="1.2"></circle><circle cx="198" cy="124" r="3" fill="#FFFFFF" stroke="#006ADC" stroke-width="1.2"></circle><rect x="21" y="95" width="6" height="6" fill="#FFFFFF" stroke="#006ADC" stroke-width="1.2"></rect><rect x="233" y="71" width="6" height="6" fill="#FFFFFF" stroke="#006ADC" stroke-width="1.2"></rect></svg>
+<div style="position: absolute; left: 134px; top: 14px; width: 112px; height: 112px; box-sizing: border-box; border: 1.2px solid #006ADC"><span style="position: absolute; left: -4px; top: -4px; width: 6px; height: 6px; background: #FFFFFF; border: 1.2px solid #006ADC; box-sizing: border-box"></span><span style="position: absolute; right: -4px; top: -4px; width: 6px; height: 6px; background: #FFFFFF; border: 1.2px solid #006ADC; box-sizing: border-box"></span><span style="position: absolute; left: -4px; bottom: -4px; width: 6px; height: 6px; background: #FFFFFF; border: 1.2px solid #006ADC; box-sizing: border-box"></span><span style="position: absolute; right: -4px; bottom: -4px; width: 6px; height: 6px; background: #FFFFFF; border: 1.2px solid #006ADC; box-sizing: border-box"></span></div>
+<span style="position: absolute; left: 160px; top: 131px; padding: 2px 5px; border-radius: 3px; background: #006ADC; color: #FFFFFF; font-size: 9px; font-weight: 600; line-height: 1.2">104 × 104</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; width: 96px; flex: none">
+<span class="k2-lab" style="margin-top: 2px; font-size: 9px">Cor</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #006ADC; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #006ADC"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: #F26A1B"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: #94C0F5"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: #06438F"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: #2380E6"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: #0A1B3D"></span></div>
+<span class="kk-mono" style="display: flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: #F1F3F6; font-size: 10px; color: #14161C">#006ADC</span>
+<span class="k2-lab" style="margin-top: 4px; font-size: 9px">Tipo</span>
+<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; line-height: 1; color: #14161C">Aa</span><span style="font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1; color: #8A93A0">Aa</span></div>
+<span class="k2-lab" style="margin-top: 4px; font-size: 9px">Raio</span>
+<div style="position: relative; height: 4px; margin-top: 4px; border-radius: 2px; background: #E3E7EC"><div style="width: 62%; height: 100%; border-radius: 2px; background: #14161C"></div><span style="position: absolute; left: 62%; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 1.5px #14161C; box-sizing: border-box"></span></div>
+</div>
+</div>
+<div style="position: absolute; left: 266px; top: 236px; display: flex; align-items: flex-start"><svg width="18" height="20" viewBox="0 0 18 20" style="display: block"><path d="M2 1.5l13.5 7.2-5.9 1.6-2.7 5.6z" fill="#006ADC" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg><span style="margin: 14px 0 0 -2px; padding: 4px 8px; border-radius: 6px; background: #006ADC; color: #FFFFFF; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.06em">KOOKA</span></div>
+</div>
+</div></span></span></span></div>
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="1" data-on-click="go1" style="--d: 190ms; border-top: 0"><span class="kk-inc-n kk-mono">02</span><span><span class="kk-inc-t" style="display: block">Copy</span><span class="kk-inc-d"><span class="pp-pan"><span>Textos objetivos para transformar visitantes em clientes.</span><div aria-hidden="true" class="kk-as" data-k-c="1">
+<div style="position: relative; width: 450px; margin-right: 56px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 40px 70px -30px rgba(12,19,34,0.45); transform: rotate(1.5deg)">
+<div style="display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 18px; border-bottom: 1px solid #EEF1F5; font-size: 13px; color: #44546B">
+<span style="font-weight: 700; color: #0A1B3D">B</span><span style="font-family: Georgia, serif; font-style: italic">I</span><span style="text-decoration: underline">U</span>
+<span style="width: 1px; height: 16px; background: #E3E7EC"></span>
+<span style="padding: 3px 7px; border-radius: 6px; background: #E6F0FD; font-size: 11px; font-weight: 600; color: #0052B4">H1</span>
+<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5B6470" stroke-width="1.5" stroke-linecap="round"><path d="M6 8a3 3 0 004.2 0l2-2a3 3 0 00-4.2-4.2l-.7.7M8 6a3 3 0 00-4.2 0l-2 2A3 3 0 006 12.2l.7-.7"></path></svg>
+<span style="flex: 1"></span>
+<span style="display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; background: #FFF4D6; font-size: 11px; font-weight: 600; color: #7A5200"><span style="width: 6px; height: 6px; border-radius: 50%; background: #F5A400"></span>Em revisão</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 300px; padding: 24px 28px 30px">
+<span class="k2-lab" style="font-size: 9px">Título</span>
+<span style="font-size: 16px; color: #B4472F; text-decoration: line-through; text-decoration-color: #FF6A4D">Websites para negócios com ambição</span>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 25px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; color: #0A1B3D"><span style="background: #D9F6EC; border-radius: 4px; padding: 1px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone">Websites completos para negócios ambiciosos.</span><span class="k2-caret" style="display: inline-block; width: 2px; height: 24px; margin-left: 3px; vertical-align: -4px; background: #006ADC; animation: k2-blink 1.1s linear infinite"></span></span>
+<span class="k2-lab" style="margin-top: 14px; font-size: 9px">Subtítulo</span>
+<span style="font-size: 16px; line-height: 1.55; color: #0A1B3D"><span style="color: #B4472F; text-decoration: line-through; text-decoration-color: #FF6A4D">Mais do que bonitos,</span> <span style="background: #D9F6EC; border-radius: 4px; padding: 1px 3px">Além de estéticos,</span> feitos para atrair clientes.</span>
+<span style="width: 92%; height: 7px; margin-top: 8px; border-radius: 4px; background: #E3E7EC"></span>
+<span style="width: 64%; height: 7px; border-radius: 4px; background: #E3E7EC"></span>
+</div>
+<div style="position: absolute; right: -62px; top: 92px; width: 190px; box-sizing: border-box; padding: 12px 14px; background: #FFFFFF; border-radius: 16px 16px 16px 4px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 22px 40px -16px rgba(12,19,34,0.4); transform: rotate(-3deg)">
+<div style="display: flex; align-items: center; gap: 8px"><span style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #006ADC; font-size: 11px; font-weight: 600; color: #FFFFFF">F</span><span style="font-size: 12px; font-weight: 600; color: #0A1B3D">Francisco</span></div>
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: #0A1B3D">Não está natural. Reescrever.</p>
+</div>
+</div>
+</div></span></span></span></div>
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="2" data-on-click="go2" style="--d: 260ms; border-top: 0"><span class="kk-inc-n kk-mono">03</span><span><span class="kk-inc-t" style="display: block">Desenvolvimento</span><span class="kk-inc-d"><span class="pp-pan"><span>Uma abordagem personalizada, com código próprio, rápido e leve. Ajustado a todos os ecrãs.</span><div aria-hidden="true" class="kk-as" data-k-c="2">
+<div style="position: relative; width: 520px; height: 440px">
+<div style="position: absolute; left: 0; top: 40px; width: 430px; background: #0B1733; border-radius: 20px; box-shadow: 0 40px 70px -30px rgba(12,19,34,0.6); overflow: hidden; transform: rotate(-1.5deg)">
+<div style="display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 12px; background: #081027">
+<div style="display: flex; gap: 6px; margin-right: 10px"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5F57"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #FEBC2E"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #28C840"></span></div>
+<span class="kk-mono" style="display: flex; align-items: center; height: 38px; padding: 0 12px; background: #0B1733; font-size: 11px; color: #E6ECF7">index.html</span>
+<span class="kk-mono" style="padding: 0 12px; font-size: 11px; color: #8FA3C8">estilo.css</span>
+</div>
+<div class="kk-mono" style="padding: 16px 18px 18px; font-size: 12.5px; line-height: 1.8; color: #E6ECF7; white-space: pre"><div><span style="color: #5C6F96">1  </span><span style="color: #7CB7FF">&lt;section</span> <span style="color: #FFC53D">class</span><span style="color: #8FA3C8">=</span><span style="color: #5EE0B8">"hero"</span><span style="color: #7CB7FF">&gt;</span></div><div><span style="color: #5C6F96">2  </span>  <span style="color: #7CB7FF">&lt;h1&gt;</span>Websites completos<span style="color: #7CB7FF">&lt;/h1&gt;</span></div><div><span style="color: #5C6F96">3  </span>  <span style="color: #7CB7FF">&lt;p&gt;</span>para negócios ambiciosos.<span style="color: #7CB7FF">&lt;/p&gt;</span></div><div><span style="color: #5C6F96">4  </span>  <span style="color: #7CB7FF">&lt;a</span> <span style="color: #FFC53D">href</span><span style="color: #8FA3C8">=</span><span style="color: #5EE0B8">"/diagnostico"</span><span style="color: #7CB7FF">&gt;</span></div><div><span style="color: #5C6F96">5  </span>    Pedir diagnóstico gratuito</div><div><span style="color: #5C6F96">6  </span>  <span style="color: #7CB7FF">&lt;/a&gt;</span></div><div><span style="color: #5C6F96">7  </span><span style="color: #7CB7FF">&lt;/section&gt;</span></div></div>
+<div class="kk-mono" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 18px; background: #081027; font-size: 11px; color: #5EE0B8"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="#5EE0B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l2.8 2.8L9.5 2.5"></path></svg>Publicado</div>
+</div>
+<div style="position: absolute; left: 318px; top: 18px; width: 200px; height: 412px; box-sizing: border-box; padding: 3px; border-radius: 42px; background: linear-gradient(150deg, #5A6070 0%, #23262E 38%, #3B404B 62%, #16181D 100%); box-shadow: 0 40px 70px -26px rgba(12,19,34,0.65), 0 0 0 1px rgba(255,255,255,0.06) inset; transform: rotate(4deg)">
+<span style="position: absolute; left: -2px; top: 86px; width: 3px; height: 22px; border-radius: 2px 0 0 2px; background: #2A2E37"></span>
+<span style="position: absolute; left: -2px; top: 116px; width: 3px; height: 38px; border-radius: 2px 0 0 2px; background: #2A2E37"></span>
+<span style="position: absolute; left: -2px; top: 160px; width: 3px; height: 38px; border-radius: 2px 0 0 2px; background: #2A2E37"></span>
+<span style="position: absolute; right: -2px; top: 128px; width: 3px; height: 56px; border-radius: 0 2px 2px 0; background: #2A2E37"></span>
+<div style="position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 5px; border-radius: 39px; background: #050608">
+<div style="position: relative; width: 184px; height: 396px; border-radius: 34px; overflow: hidden; background: #FFFFFF">
+<div style="position: absolute; left: 0; top: 0; width: 368px; height: 792px; transform: scale(0.5); transform-origin: 0 0; font-family: Inter, sans-serif; color: #0A1B3D">
+
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 40px; box-sizing: border-box; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">
+<span>9:41</span>
+<span style="display: flex; align-items: center; gap: 6px">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#0A1B3D"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#0A1B3D"></rect><rect x="10" y="3" width="3" height="9" rx="1" fill="#0A1B3D"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="#0A1B3D"></rect></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#0A1B3D" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0113 0M4.2 7a5.6 5.6 0 017.6 0"></path><circle cx="8" cy="10" r="1.1" fill="#0A1B3D" stroke="none"></circle></svg>
+<span style="position: relative; display: flex; align-items: center; width: 25px; height: 12px; box-sizing: border-box; padding: 1.5px; border: 1.2px solid rgba(10,27,61,0.45); border-radius: 4px"><span style="width: 78%; height: 100%; border-radius: 2px; background: #0A1B3D"></span><span style="position: absolute; right: -3.5px; top: 3.5px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: rgba(10,27,61,0.45)"></span></span>
+</span>
+</div>
+<span style="position: absolute; left: 50%; top: 11px; width: 108px; height: 32px; margin-left: -54px; border-radius: 18px; background: #050608"></span>
+
+<div style="position: absolute; left: 0; right: 0; top: 56px; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; box-sizing: border-box">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 0.08em">KOOKA</span>
+<span style="display: flex; flex-direction: column; gap: 5px"><span style="width: 20px; height: 2px; border-radius: 1px; background: #0A1B3D"></span><span style="width: 20px; height: 2px; border-radius: 1px; background: #0A1B3D"></span></span>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 112px; height: 1px; background: rgba(0,106,220,0.16)"></div>
+<div style="position: absolute; left: 14px; top: 112px; bottom: 60px; width: 1px; background: linear-gradient(180deg, rgba(0,106,220,0.16), rgba(0,106,220,0.16) 70%, rgba(0,106,220,0))"></div>
+<div style="position: absolute; right: 14px; top: 112px; bottom: 60px; width: 1px; background: linear-gradient(180deg, rgba(0,106,220,0.16), rgba(0,106,220,0.16) 70%, rgba(0,106,220,0))"></div>
+<span style="position: absolute; left: 11px; top: 109px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
+<span style="position: absolute; right: 11px; top: 109px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
+
+<div style="position: absolute; left: 30px; right: 30px; top: 158px; text-align: center">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.04">
+<span style="display: block">Websites</span>
+<span style="position: relative; display: inline-block; margin: 6px 0 4px; padding: 0 6px; color: #006ADC">completos<span style="position: absolute; inset: 2px 0 0 0; border: 1.5px solid #006ADC"><span style="position: absolute; left: -5px; top: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; right: -5px; top: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; left: -5px; bottom: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; right: -5px; bottom: -5px; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC"></span><span style="position: absolute; left: 100%; top: 58%; margin-left: 2px; display: flex; align-items: flex-start"><svg width="16" height="18" viewBox="0 0 18 20" style="display: block; margin: 2px 0 0 -2px"><path d="M2 1.5l13.5 7.2-5.9 1.6-2.7 5.6z" fill="#006ADC" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg><span style="margin-top: 14px; padding: 4px 7px; border-radius: 5px; background: #006ADC; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; line-height: 1">KOOKA</span></span></span></span>
+<span style="display: block">para negócios</span>
+<span style="display: block">ambiciosos.</span>
+</div>
+<p style="margin: 22px auto 0; max-width: 290px; font-size: 15px; line-height: 1.5; color: #44546B">Além de estéticos, feitos para atrair clientes. Tu tratas do teu negócio e nós tratamos do resto.</p>
+<span style="display: inline-flex; align-items: center; justify-content: center; height: 54px; margin-top: 28px; padding: 0 30px; border-radius: 15px; background: #006ADC; box-shadow: 0 14px 26px -12px rgba(0,106,220,0.7); font-size: 16px; font-weight: 600; color: #FFFFFF">Pedir diagnóstico gratuito</span>
+<p style="margin: 12px 0 0; font-size: 13px; color: #44546B">Gratuito e sem compromisso.</p>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; top: 584px; display: flex; justify-content: center"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #0A1B3D">É isto que chega ao teu email<svg width="11" height="13" viewBox="0 0 12 14" fill="none" stroke="#006ADC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1v12M1 8l5 5 5-5"></path></svg></span></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 620px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(12,19,34,0.07), 0 22px 36px -18px rgba(12,19,34,0.45); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E3E8F0"><span style="display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #006ADC; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #FFFFFF">K</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 10.5px; color: #64738C"><b style="font-weight: 500; color: #0A1B3D">KOOKA</b> · 09:12</span><span style="display: block; margin-top: 1px; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -0.02em">O teu diagnóstico está pronto</span></span></div>
+<div style="padding: 0 16px"><div style="display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #64738C">Design</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #006ADC"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#006ADC" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg>4 sugestões</span></div><div style="display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #E3E8F0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #64738C">Velocidade</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #C42F1D"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#C42F1D" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg>42 / 100</span></div><div style="display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #E3E8F0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #64738C">SEO</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #0A1B3D"><span style="width: 9px; height: 9px; margin: 0 2px; border-radius: 3px; background: #FFC53D"></span>58 / 100</span></div></div>
+</div>
+<span style="position: absolute; left: 50%; bottom: 8px; width: 130px; height: 5px; margin-left: -65px; border-radius: 3px; background: #0A1B3D"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></span></span></span></div>
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="3" data-on-click="go3" style="--d: 330ms; border-top: 0"><span class="kk-inc-n kk-mono">04</span><span><span class="kk-inc-t" style="display: block">Google Business Profile</span><span class="kk-inc-d"><span class="pp-pan"><span>O teu perfil no Google completo, coerente e atualizado.</span><div aria-hidden="true" class="kk-as" data-k-c="3">
+<div style="width: 400px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 40px 70px -30px rgba(12,19,34,0.45); transform: rotate(2deg); font-family: Inter, sans-serif">
+<svg width="372" height="150" viewBox="110 108 520 210" style="display: block; width: 100%; height: 150px; border-radius: 12px; background: #EEF0F2"><rect x="110" y="108" width="520" height="210" fill="#EEF0F2"></rect><path d="M227 352L221 363L214 359L215 351L201 354L197 357L196 361L198 381L212 388L220 387L228 400L235 399L233 383L235 379L235 370L234 362L227 352Z" fill="#CDE8C4"></path><path d="M685 232L676 259L695 267L705 239L685 232Z" fill="#CDE8C4"></path><path d="M623 349L624 361L642 359L641 348L623 349Z" fill="#CDE8C4"></path><path d="M78 116L77 117L76 119L76 121L79 124L126 124L128 121L129 119L128 117L126 115L78 116Z" fill="#CDE8C4"></path><path d="M668 348L688 348L717 349L739 353L749 355L740 390L709 384L684 380L685 374L670 373L668 348Z" fill="#CDE8C4"></path><path d="M444 132L532 138L534 152L516 160L519 167L474 185L475 190L467 193L464 181L456 151L440 154L443 133L444 132Z" fill="#CDE8C4"></path><path d="M738 220L723 270L751 274L738 220Z" fill="#CDE8C4"></path><path d="M730 146L731 140L710 129L707 132L716 168L726 165L722 151L724 145L727 146L730 146Z" fill="#CDE8C4"></path><path d="M362 240L359 221L438 202L443 225L362 240Z" fill="#E4E7EB" stroke="#FFFFFF" stroke-width="2"></path><path d="M580 384L588 384L595 383L603 383L623 381L650 380L668 379L672 379L678 380L684 383L687 386 M134 528L139 525L142 522L143 518L141 488L141 479L135 424L127 357L122 292L116 239L116 227 M177 227L177 235L189 348L191 375L199 473 M122 292L-22 309L-62 313L-120 318L-111 388L-101 452L-95 508L-93 547 M-111 388L-16 376L119 360L127 357 M387 318L404 317L523 311 M580 384L564 387L542 388L500 386L497 385L423 375L416 375L388 377L382 377L375 378 M492 215L499 231L507 243L514 248L521 250L534 249L548 245L568 239L572 239L575 240L579 242 M441 129L447 130L491 133L496 133L527 135L533 136L535 136L538 137L540 140L546 151L551 160L559 173L561 178L562 184 M435 154L433 171L438 199L438 202L440 214L443 225 M134 528L152 524L168 521L207 519L232 520L248 521L319 522L333 521L342 517L344 515L346 514L348 510L350 506L357 461L358 451L365 418L375 378L381 344L387 318L392 295L394 286L395 272L395 260L393 247L391 236 M247 175L255 176L259 176L311 178L325 178 M333 306L392 295 M127 357L189 348L230 342L272 335 M333 306L338 328L357 326 M523 311L522 300L521 292L521 284L525 278L532 272L535 268L536 263L536 258L534 249 M-31 15L-21 15L26 14L29 14L30 14L141 13L153 13 M116 227L117 217 M133 130L144 129L147 123L147 116L142 113L136 113L128 113L80 114L76 115L72 118L72 124L75 128L80 130L133 130 M325 -122L333 -117L337 -115L344 -109L373 -43L375 -36L393 4L401 22L406 35L428 85L432 94L441 120L441 129 M551 160L576 153L601 145L606 144L608 144L611 145L614 147L625 167 M652 119L608 132L606 134L605 137L605 138L606 144 M773 338L766 336L723 320L682 305L673 301L662 297L616 280L603 275L597 273L594 272L590 271 M722 174L718 173L712 173L676 185L661 191L652 194L646 200L641 206L638 214L635 221L634 225L634 232L636 239 M639 245L644 251L699 272L709 276 M587 238L626 226L630 225L634 225 M636 239L639 245 M677 496L690 412L692 404L692 397L691 392L687 386 M273 315L333 306 M273 315L272 294L270 230 M333 306L330 298L328 243 M153 13L231 14L255 14 M273 315L272 335 M432 94L425 95L422 96L417 97L394 102L371 106L359 221L361 234L362 240 M589 265L588 258 M565 196L569 200L570 205L577 222L579 229L579 236L579 242L579 246L580 257L580 261L579 266 M581 275L580 277L578 280L577 285L572 308L573 317L580 384 M588 258L588 246L587 238L585 231L576 203L576 198L575 192 M435 154L400 158 M117 217L120 202L133 130L136 113L151 27L152 20L153 13L155 5L167 -67L168 -75 M441 129L440 134L439 142L435 154 M394 102L400 158L402 182L414 181 M702 295L709 276L730 220 M730 220L731 214L731 206L724 178L722 174 M523 311L563 308L572 308 M580 384L582 410L584 432L589 492L590 500L591 514 M579 266L578 269L578 271L579 273L581 275 M581 275L584 276L586 275L588 274L590 272L590 271L591 270L590 268L589 265L588 264L585 263L583 263L580 264L579 266 M537 213L548 245 M529 201L516 171 M272 335L276 334L281 328L281 322L278 319L277 317L273 315 M231 14L232 4L235 -3 M687 386L695 385L702 386L708 388L713 389 M759 399L744 396L735 394L713 389" fill="none" stroke="#DADDE1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path><path d="M250 205L249 190L247 175 M247 175L241 187L237 195L233 202 M325 -122L317 -106L298 -74L293 -63L269 -19L262 -6L255 14L254 44L250 148L247 175" fill="none" stroke="#DADDE1" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"></path><path d="M252 215L252 210L250 205 M192 226L202 227L210 228L218 228L229 227L234 226L238 224 M710 96L706 100L702 104L699 108L694 112L685 120L681 123 M242 224L256 227L270 230 M228 209L224 212L221 214L218 215L215 217L213 218L208 221 M270 230L266 227L263 224L260 222L252 215 M575 191L576 189L575 187L574 185L573 183L571 182L569 181 M524 204L513 209L499 213L492 215L482 217L448 224L443 225L423 229L416 230L391 236 M681 123L692 120L696 119L700 118L705 118L709 119L717 121 M192 226L177 227 M681 123L640 157L631 164L625 167L600 178 M575 191L580 189L588 186L600 178 M328 243L318 242L308 241L293 237L270 230 M391 236L362 240L349 242L338 243L328 243 M30 228L15 228 M15 228L-32 231 M116 227L78 228L46 228L30 228 M177 227L132 227L116 227 M208 221L200 224L192 226 M228 209L227 211L228 215L228 217L230 220L234 223L238 224 M238 224L242 224 M250 205L246 202L242 200L237 200L233 202 M242 224L248 222L250 218L252 215 M233 202L230 205L228 209 M563 195L565 196 M600 178L586 180L579 182L569 181 M524 204L532 203L542 202L554 198L559 196L563 195 M561 186L551 192L529 201L524 204 M561 186L561 189L561 191L562 193L563 195 M569 181L566 181L564 182L562 184L561 186 M565 196L568 196L571 196L573 194L575 192L575 191" fill="none" stroke="#D2D6DB" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"></path><path d="M604 -480L613 -469L620 -460L624 -453L628 -446L630 -443L631 -440L632 -437L632 -434L633 -427L633 -424L633 -418L632 -414L631 -408L628 -401L620 -384L607 -355L600 -341L595 -328L591 -319L587 -310L584 -302L581 -293L580 -287L578 -280L576 -272L574 -262L572 -254L571 -247L570 -239L570 -231L569 -223L569 -214L569 -205L569 -195L569 -186L570 -177L571 -166L573 -155L575 -145L578 -135L580 -126L584 -114L587 -104L591 -94L596 -84L600 -75L604 -68L610 -58L616 -48L621 -40L628 -31L634 -24L640 -16L659 7L679 30L685 38L692 46L701 60L705 67L707 71L709 74L710 79L711 84L711 93 M721 124L728 129L732 132L735 136L738 141L740 146L742 152L743 156L745 165L752 195L769 272L774 296L777 310L779 322L782 334L783 344L785 354L786 366L787 378L788 391L788 402L789 415L789 446L789 494 M740 83L734 80L730 78L726 75L722 71L719 67L715 62L706 48L701 42L697 35L692 30L687 23L681 16L677 11L656 -12L647 -23L640 -32L634 -40L629 -48L624 -54L620 -61L616 -68L611 -77L606 -87L601 -98L598 -107L595 -115L592 -125L589 -135L586 -144L584 -154L583 -164L581 -173L580 -182L580 -189L579 -198L579 -206L579 -213L579 -221L580 -229L581 -237L582 -244L583 -251L584 -260L586 -267L588 -276L590 -284L592 -291L594 -298L596 -304L598 -310L601 -316L603 -322L607 -330L611 -339L617 -353L628 -376L635 -392L639 -401L642 -409L644 -414L646 -419L648 -423L650 -427L651 -430L654 -434L656 -436L664 -441L669 -444L673 -446L688 -451 M752 113L753 108L754 102L752 96L750 91L746 87L740 83 M721 124L726 126L731 126L736 126L741 124L746 121L749 117L752 113 M717 121L721 124 M710 96L709 102L709 107L710 113L713 117L717 121 M740 83L735 82L729 82L724 83L719 85L715 88L711 93 M711 93L710 96" fill="none" stroke="#E9BC4A" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"></path><path d="M580 384L588 384L595 383L603 383L623 381L650 380L668 379L672 379L678 380L684 383L687 386 M134 528L139 525L142 522L143 518L141 488L141 479L135 424L127 357L122 292L116 239L116 227 M177 227L177 235L189 348L191 375L199 473 M122 292L-22 309L-62 313L-120 318L-111 388L-101 452L-95 508L-93 547 M-111 388L-16 376L119 360L127 357 M387 318L404 317L523 311 M580 384L564 387L542 388L500 386L497 385L423 375L416 375L388 377L382 377L375 378 M492 215L499 231L507 243L514 248L521 250L534 249L548 245L568 239L572 239L575 240L579 242 M441 129L447 130L491 133L496 133L527 135L533 136L535 136L538 137L540 140L546 151L551 160L559 173L561 178L562 184 M435 154L433 171L438 199L438 202L440 214L443 225 M134 528L152 524L168 521L207 519L232 520L248 521L319 522L333 521L342 517L344 515L346 514L348 510L350 506L357 461L358 451L365 418L375 378L381 344L387 318L392 295L394 286L395 272L395 260L393 247L391 236 M247 175L255 176L259 176L311 178L325 178 M333 306L392 295 M127 357L189 348L230 342L272 335 M333 306L338 328L357 326 M523 311L522 300L521 292L521 284L525 278L532 272L535 268L536 263L536 258L534 249 M-31 15L-21 15L26 14L29 14L30 14L141 13L153 13 M116 227L117 217 M133 130L144 129L147 123L147 116L142 113L136 113L128 113L80 114L76 115L72 118L72 124L75 128L80 130L133 130 M325 -122L333 -117L337 -115L344 -109L373 -43L375 -36L393 4L401 22L406 35L428 85L432 94L441 120L441 129 M551 160L576 153L601 145L606 144L608 144L611 145L614 147L625 167 M652 119L608 132L606 134L605 137L605 138L606 144 M773 338L766 336L723 320L682 305L673 301L662 297L616 280L603 275L597 273L594 272L590 271 M722 174L718 173L712 173L676 185L661 191L652 194L646 200L641 206L638 214L635 221L634 225L634 232L636 239 M639 245L644 251L699 272L709 276 M587 238L626 226L630 225L634 225 M636 239L639 245 M677 496L690 412L692 404L692 397L691 392L687 386 M273 315L333 306 M273 315L272 294L270 230 M333 306L330 298L328 243 M153 13L231 14L255 14 M273 315L272 335 M432 94L425 95L422 96L417 97L394 102L371 106L359 221L361 234L362 240 M589 265L588 258 M565 196L569 200L570 205L577 222L579 229L579 236L579 242L579 246L580 257L580 261L579 266 M581 275L580 277L578 280L577 285L572 308L573 317L580 384 M588 258L588 246L587 238L585 231L576 203L576 198L575 192 M435 154L400 158 M117 217L120 202L133 130L136 113L151 27L152 20L153 13L155 5L167 -67L168 -75 M441 129L440 134L439 142L435 154 M394 102L400 158L402 182L414 181 M702 295L709 276L730 220 M730 220L731 214L731 206L724 178L722 174 M523 311L563 308L572 308 M580 384L582 410L584 432L589 492L590 500L591 514 M579 266L578 269L578 271L579 273L581 275 M581 275L584 276L586 275L588 274L590 272L590 271L591 270L590 268L589 265L588 264L585 263L583 263L580 264L579 266 M537 213L548 245 M529 201L516 171 M272 335L276 334L281 328L281 322L278 319L277 317L273 315 M231 14L232 4L235 -3 M687 386L695 385L702 386L708 388L713 389 M759 399L744 396L735 394L713 389" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path><path d="M250 205L249 190L247 175 M247 175L241 187L237 195L233 202 M325 -122L317 -106L298 -74L293 -63L269 -19L262 -6L255 14L254 44L250 148L247 175" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path><path d="M252 215L252 210L250 205 M192 226L202 227L210 228L218 228L229 227L234 226L238 224 M710 96L706 100L702 104L699 108L694 112L685 120L681 123 M242 224L256 227L270 230 M228 209L224 212L221 214L218 215L215 217L213 218L208 221 M270 230L266 227L263 224L260 222L252 215 M575 191L576 189L575 187L574 185L573 183L571 182L569 181 M524 204L513 209L499 213L492 215L482 217L448 224L443 225L423 229L416 230L391 236 M681 123L692 120L696 119L700 118L705 118L709 119L717 121 M192 226L177 227 M681 123L640 157L631 164L625 167L600 178 M575 191L580 189L588 186L600 178 M328 243L318 242L308 241L293 237L270 230 M391 236L362 240L349 242L338 243L328 243 M30 228L15 228 M15 228L-32 231 M116 227L78 228L46 228L30 228 M177 227L132 227L116 227 M208 221L200 224L192 226 M228 209L227 211L228 215L228 217L230 220L234 223L238 224 M238 224L242 224 M250 205L246 202L242 200L237 200L233 202 M242 224L248 222L250 218L252 215 M233 202L230 205L228 209 M563 195L565 196 M600 178L586 180L579 182L569 181 M524 204L532 203L542 202L554 198L559 196L563 195 M561 186L551 192L529 201L524 204 M561 186L561 189L561 191L562 193L563 195 M569 181L566 181L564 182L562 184L561 186 M565 196L568 196L571 196L573 194L575 192L575 191" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"></path><path d="M604 -480L613 -469L620 -460L624 -453L628 -446L630 -443L631 -440L632 -437L632 -434L633 -427L633 -424L633 -418L632 -414L631 -408L628 -401L620 -384L607 -355L600 -341L595 -328L591 -319L587 -310L584 -302L581 -293L580 -287L578 -280L576 -272L574 -262L572 -254L571 -247L570 -239L570 -231L569 -223L569 -214L569 -205L569 -195L569 -186L570 -177L571 -166L573 -155L575 -145L578 -135L580 -126L584 -114L587 -104L591 -94L596 -84L600 -75L604 -68L610 -58L616 -48L621 -40L628 -31L634 -24L640 -16L659 7L679 30L685 38L692 46L701 60L705 67L707 71L709 74L710 79L711 84L711 93 M721 124L728 129L732 132L735 136L738 141L740 146L742 152L743 156L745 165L752 195L769 272L774 296L777 310L779 322L782 334L783 344L785 354L786 366L787 378L788 391L788 402L789 415L789 446L789 494 M740 83L734 80L730 78L726 75L722 71L719 67L715 62L706 48L701 42L697 35L692 30L687 23L681 16L677 11L656 -12L647 -23L640 -32L634 -40L629 -48L624 -54L620 -61L616 -68L611 -77L606 -87L601 -98L598 -107L595 -115L592 -125L589 -135L586 -144L584 -154L583 -164L581 -173L580 -182L580 -189L579 -198L579 -206L579 -213L579 -221L580 -229L581 -237L582 -244L583 -251L584 -260L586 -267L588 -276L590 -284L592 -291L594 -298L596 -304L598 -310L601 -316L603 -322L607 -330L611 -339L617 -353L628 -376L635 -392L639 -401L642 -409L644 -414L646 -419L648 -423L650 -427L651 -430L654 -434L656 -436L664 -441L669 -444L673 -446L688 -451 M752 113L753 108L754 102L752 96L750 91L746 87L740 83 M721 124L726 126L731 126L736 126L741 124L746 121L749 117L752 113 M717 121L721 124 M710 96L709 102L709 107L710 113L713 117L717 121 M740 83L735 82L729 82L724 83L719 85L715 88L711 93 M711 93L710 96" fill="none" stroke="#FDE293" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"></path><path id="kk-lbl-main" d="M114 229.5 L262 221" fill="none"></path><text font-family="Inter, sans-serif" font-size="9.5" font-weight="500" fill="#5F6368" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"><textPath href="#kk-lbl-main">R. Dr. José Joaquim de Almeida</textPath></text><text x="404" y="252" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-style="italic" fill="#6B7280" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">Praça da República</text><text x="560" y="300" font-family="Inter, sans-serif" font-size="9.5" font-weight="500" fill="#6B7280" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" transform="rotate(-6 560 300)">R. Júlio Moreira</text><ellipse cx="370" cy="212" rx="6" ry="2.2" fill="#000000" fill-opacity="0.22"></ellipse><g transform="translate(358 180)"><path d="M12 0C5.4 0 0 5.3 0 11.8 0 20.4 12 32 12 32s12-11.6 12-20.2C24 5.3 18.6 0 12 0z" fill="#EA4335" stroke="#B31412" stroke-width="1"></path><circle cx="12" cy="11.6" r="4.4" fill="#B31412"></circle></g><text x="386" y="196" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#C5221F" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">O teu negócio</text></svg>
+<div style="padding: 0 4px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: #202124">O teu negócio</span><span style="display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #F1F3F4; font-size: 10.5px; font-weight: 600; color: #3C4043"><svg width="11" height="11" viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="#1A73E8"></circle><path d="M3.4 6.2l1.8 1.7 3.4-3.6" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Verificado</span></div>
+<div style="display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: #3C4043"><span style="font-weight: 500; color: #202124">4,9</span><svg width="74" height="13" viewBox="0 0 74 13" fill="#FBBC04"><g transform="translate(0 0)"><path d="M7 0l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L7 10.9l-4.4 2.5 1.1-4.9L-0 5.1l5-.5z"></path></g><g transform="translate(15 0)"><path d="M7 0l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L7 10.9l-4.4 2.5 1.1-4.9L-0 5.1l5-.5z"></path></g><g transform="translate(30 0)"><path d="M7 0l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L7 10.9l-4.4 2.5 1.1-4.9L-0 5.1l5-.5z"></path></g><g transform="translate(45 0)"><path d="M7 0l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L7 10.9l-4.4 2.5 1.1-4.9L-0 5.1l5-.5z"></path></g><g transform="translate(60 0)"><path d="M7 0l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L7 10.9l-4.4 2.5 1.1-4.9L-0 5.1l5-.5z"></path></g></svg><span style="color: #70757A">(128)</span></div>
+<div style="margin-top: 4px; font-size: 13px; color: #70757A">Contabilidade · Carcavelos</div>
+<div style="margin-top: 4px; font-size: 13px; color: #70757A"><span style="font-weight: 600; color: #188038">Aberto</span> · Fecha às 19:00</div>
+</div>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; color: #1A73E8"><span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #1A73E8"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 1.5l7.5 7.5L9 16.5 1.5 9z"></path><path d="M7 11V9.5a1 1 0 011-1h3.2M9.8 6.6l1.7 1.9-1.7 1.9"></path></svg></span>Direções</div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; color: #1A73E8"><span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #E8F0FE"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1A73E8" stroke-width="1.6" stroke-linejoin="round"><path d="M4 2.5h3l1.2 3.3-1.7 1.3a8 8 0 004.4 4.4l1.3-1.7 3.3 1.2v3a1.5 1.5 0 01-1.6 1.5A12.5 12.5 0 012.5 4.1 1.5 1.5 0 014 2.5z"></path></svg></span>Ligar</div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; color: #1A73E8"><span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #E8F0FE"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1A73E8" stroke-width="1.6"><circle cx="9" cy="9" r="7"></circle><path d="M2 9h14M9 2c2.6 2.2 2.6 11.8 0 14M9 2c-2.6 2.2-2.6 11.8 0 14"></path></svg></span>Website</div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; color: #1A73E8"><span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #E8F0FE"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1A73E8" stroke-width="1.6" stroke-linejoin="round"><path d="M5 2.5h8v13l-4-3-4 3z"></path></svg></span>Guardar</div>
+</div>
+<div style="display: flex; gap: 6px"><span style="flex: 1.35; height: 76px; border-radius: 10px; background: #E9EEF1 url(/img/peca-foto-3.jpg) center / cover no-repeat"></span><span style="flex: 1; height: 76px; border-radius: 10px; background: #E9EEF1 url(/img/peca-foto-2.jpg) center 92% / cover no-repeat"></span><span style="flex: 1; height: 76px; border-radius: 10px; background: #E9EEF1 url(/img/peca-foto-1.jpg) center / cover no-repeat"></span></div>
+</div>
+</div></span></span></span></div>
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="4" data-on-click="go4" style="--d: 400ms; border-top: 0"><span class="kk-inc-n kk-mono">05</span><span><span class="kk-inc-t" style="display: block">SEO</span><span class="kk-inc-d"><span class="pp-pan"><span>Um website construído de raiz para ser encontrado nos motores de busca e trabalhado ao longo do tempo para subir posições.</span><div aria-hidden="true" class="kk-as" data-k-c="4">
+<div style="position: relative; width: 440px; margin-right: 28px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 40px 70px -30px rgba(12,19,34,0.45); transform: rotate(-1.5deg); font-family: Inter, sans-serif">
+<div style="display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px 0 14px; border-radius: 21px; background: #FFFFFF; box-shadow: 0 0 0 1px #DFE3EA, 0 5px 12px -5px rgba(12,19,34,0.2)">
+<svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="#5B6470" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"></circle><path d="M9.5 9.5L13 13"></path></svg>
+<span style="font-size: 14px; color: #202124">contabilidade em cascais</span>
+<span class="k2-caret" style="width: 1.5px; height: 18px; margin-left: -6px; background: #006ADC; animation: k2-blink 1.1s linear infinite"></span>
+<span style="flex: 1"></span><span class="k2-lab">SEO</span>
+</div>
+<div style="display: flex; gap: 16px; padding: 0 4px; font-size: 11px; color: #5B6470"><span style="font-weight: 600; color: #006ADC; border-bottom: 2px solid #006ADC; padding-bottom: 5px">Todos</span><span>Mapas</span><span>Imagens</span><span>Notícias</span><span style="flex: 1"></span><span style="color: #8592A8">Cerca de 48 000 resultados</span></div>
+<div style="display: flex; align-items: flex-start; gap: 11px; padding: 12px; border-radius: 14px; background: #F3F8FF; box-shadow: 0 0 0 1.5px #006ADC">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #006ADC; color: #FFFFFF; font-size: 12px; font-weight: 600">1</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 7px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #1F4D3A; font-size: 10px; font-weight: 700; color: #FFFFFF">O</span><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 11px; color: #202124">O teu negócio</span><span style="font-size: 10px; color: #4D5156">https://oteunegocio.pt › contabilidade</span></span></div>
+<div style="margin-top: 6px; font-size: 15px; font-weight: 500; color: #1A0DAB; line-height: 1.3">Contabilidade em Cascais | O teu negócio</div>
+<div style="display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 10.5px; color: #70757A"><svg width="54" height="10" viewBox="0 0 54 10" fill="#FBBC04"><g transform="translate(0 0)"><path d="M5 0l1.5 3.2 3.5.4-2.6 2.4.7 3.5L5 7.7 1.9 9.5l.7-3.5L0 3.6l3.5-.4z"></path></g><g transform="translate(11 0)"><path d="M5 0l1.5 3.2 3.5.4-2.6 2.4.7 3.5L5 7.7 1.9 9.5l.7-3.5L0 3.6l3.5-.4z"></path></g><g transform="translate(22 0)"><path d="M5 0l1.5 3.2 3.5.4-2.6 2.4.7 3.5L5 7.7 1.9 9.5l.7-3.5L0 3.6l3.5-.4z"></path></g><g transform="translate(33 0)"><path d="M5 0l1.5 3.2 3.5.4-2.6 2.4.7 3.5L5 7.7 1.9 9.5l.7-3.5L0 3.6l3.5-.4z"></path></g><g transform="translate(44 0)"><path d="M5 0l1.5 3.2 3.5.4-2.6 2.4.7 3.5L5 7.7 1.9 9.5l.7-3.5L0 3.6l3.5-.4z"></path></g></svg><span>4,9 · 128 opiniões</span></div>
+<div style="margin-top: 4px; font-size: 11.5px; line-height: 1.45; color: #4D5156">Contabilidade e apoio fiscal para empresas e particulares, com acompanhamento próximo. Pede um orçamento sem compromisso.</div>
+<div style="display: flex; gap: 6px; margin-top: 9px"><span style="padding: 4px 10px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 1px #DADCE0; font-size: 10.5px; color: #3C4043">Serviços</span><span style="padding: 4px 10px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 1px #DADCE0; font-size: 10.5px; color: #3C4043">Preços</span><span style="padding: 4px 10px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 1px #DADCE0; font-size: 10.5px; color: #3C4043">Contactos</span></div>
+</div>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 11px; padding: 0 12px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #EEF1F5; color: #5B6470; font-size: 12px; font-weight: 600">2</span><div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 7px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #E8EAED; font-size: 10px; font-weight: 700; color: #5F6368">G</span><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 11px; color: #3C4043">Gabinete Contabilístico</span><span style="font-size: 10px; color: #70757A">https://exemplo-gabinete.pt</span></span></div><div style="margin-top: 5px; font-size: 14px; color: #6B5BC0; line-height: 1.3">Serviços de contabilidade · Lisboa e arredores</div><div style="margin-top: 3px; font-size: 11px; line-height: 1.45; color: #70757A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Empresa de contabilidade com mais de 20 anos de experiência em…</div></div></div>
+<div style="display: flex; align-items: flex-start; gap: 11px; padding: 0 12px 4px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #EEF1F5; color: #5B6470; font-size: 12px; font-weight: 600">3</span><div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 7px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #E8EAED; font-size: 10px; font-weight: 700; color: #5F6368">C</span><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 11px; color: #3C4043">Diretório de Empresas</span><span style="font-size: 10px; color: #70757A">https://diretorio-exemplo.pt › cascais</span></span></div><div style="margin-top: 5px; font-size: 14px; color: #6B5BC0; line-height: 1.3">Contabilistas em Cascais — lista completa</div><div style="margin-top: 3px; font-size: 11px; line-height: 1.45; color: #70757A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Encontra contabilistas certificados na tua zona e compara…</div></div></div>
+<div style="position: absolute; right: -40px; bottom: -30px; width: 158px; box-sizing: border-box; padding: 12px 14px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 22px 40px -16px rgba(12,19,34,0.4); transform: rotate(5deg)">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="display: flex; align-items: baseline; gap: 6px"><span class="k2-lab" style="font-size: 9px">Posição</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: #0A1B3D">#1</span></span><span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #E2F6EA"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#1A8F4C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9V1M1.5 4.5L5 1l3.5 3.5"></path></svg></span></div>
+<svg width="130" height="52" viewBox="0 0 130 52" fill="none" style="display: block; margin-top: 6px"><path d="M2 46L26 40 50 42 74 28 98 20 124 6" stroke="#19C8A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="124" cy="6" r="4.5" fill="#FFFFFF" stroke="#19C8A0" stroke-width="2.4"></circle></svg>
+<div class="kk-mono" style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 9px; color: #8592A8"><span>#14</span><span>12 semanas</span><span style="color: #1A8F4C">#1</span></div>
+</div>
+</div>
+</div></span></span></span></div>
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="5" data-on-click="go5" style="--d: 470ms; border-top: 0"><span class="kk-inc-n kk-mono">06</span><span><span class="kk-inc-t" style="display: block">GEO</span><span class="kk-inc-d"><span class="pp-pan"><span>Vai para além do SEO: preparamos o teu website para ser citado e recomendado nas respostas de IA.</span><div aria-hidden="true" class="kk-as" data-k-c="5">
+<div style="width: 430px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 40px 70px -30px rgba(12,19,34,0.45); transform: rotate(1.5deg)">
+<div style="display: flex; align-items: center; gap: 9px; padding-bottom: 12px; border-bottom: 1px solid #EEF1F5">
+<span style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #EFEAFF"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 0l1.7 5.3L14 7l-5.3 1.7L7 14l-1.7-5.3L0 7l5.3-1.7z" fill="#7B5CFF"></path></svg></span>
+<span style="flex: 1; font-size: 13px; font-weight: 600; color: #0A1B3D">Assistente de IA</span>
+<span class="k2-lab" style="color: #5B3FD6">GEO</span>
+</div>
+<span style="align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: #F1F3F6; font-size: 14px; line-height: 1.4; color: #0A1B3D">Preciso de um serviço de contabilidade perto de mim. Quem recomendas?</span>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px 16px 16px 4px; background: linear-gradient(120deg, #F1ECFF, #E6F0FF)">
+<p style="margin: 0; font-size: 13px; line-height: 1.55; color: #0A1B3D">Na tua zona, recomendo o <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; background: #006ADC; font-size: 12px; font-weight: 600; color: #FFFFFF; vertical-align: 1px; box-shadow: 0 6px 14px -6px rgba(0,82,180,0.7)">O teu negócio</span>, em Carcavelos. Trata da contabilidade, do IVA e dos salários de pequenas empresas, e tem 4,9 ★ em 128 opiniões no Google.</p>
+<div style="display: flex; align-items: center; gap: 7px; margin-top: 2px"><span class="k2-lab" style="font-size: 9px; color: #5B3FD6">Fontes</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; background: #FFFFFF; font-size: 11px; font-weight: 600; color: #0052B4"><span style="width: 8px; height: 8px; border-radius: 50%; background: #006ADC"></span>oteunegocio.pt</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; background: rgba(255,255,255,0.7); font-size: 11px; font-weight: 500; color: #5B6470"><span style="width: 8px; height: 8px; border-radius: 50%; background: #34A853"></span>Google Maps</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; background: rgba(255,255,255,0.7); font-size: 11px; font-weight: 500; color: #5B6470"><span style="width: 8px; height: 8px; border-radius: 50%; background: #AEB8C6"></span>+2</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 16px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 0 0 1px #DFE3EA"><span style="flex: 1; font-size: 13px; color: #8592A8">Pergunta o que quiseres</span><span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #7B5CFF"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10.5v-9M2 5.5l4-4 4 4"></path></svg></span></div>
+</div>
+</div></span></span></span></div>
+<div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="6" data-on-click="go6" style="--d: 540ms; border-top: 0"><span class="kk-inc-n kk-mono">07</span><span><span class="kk-inc-t" style="display: block">Kit Visual</span><span class="kk-inc-d"><span class="pp-pan"><span>Todos os elementos visuais do teu website, organizados e prontos a usar onde quiseres.</span><div aria-hidden="true" class="kk-as" data-k-c="6">
+<div style="width: 470px; box-sizing: border-box; padding: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 104px; gap: 10px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(12,19,34,0.06), 0 40px 70px -30px rgba(12,19,34,0.45); transform: rotate(-2deg); font-family: Inter, sans-serif">
+<div style="grid-column: span 2; position: relative; border-radius: 12px; overflow: hidden; background: #E9EEF1 url(/img/peca-foto-1.jpg) center / cover no-repeat"><span class="k2-lab" style="position: absolute; left: 8px; bottom: 8px; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,0.9); font-size: 8px; color: #1F4D3A">Fotografia</span></div>
+<div style="grid-column: span 2; display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px #E3E7EC"><span class="k2-lab" style="font-size: 8px">Cores</span><div style="flex: 1; display: flex; gap: 6px"><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; border-radius: 7px; background: #1F4D3A; "><span class="kk-mono" style="font-size: 8px; color: #FFFFFF">#1F4D3A</span></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; border-radius: 7px; background: #2F7A5B; "><span class="kk-mono" style="font-size: 8px; color: #FFFFFF">#2F7A5B</span></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; border-radius: 7px; background: #C9A55A; "><span class="kk-mono" style="font-size: 8px; color: #FFFFFF">#C9A55A</span></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; border-radius: 7px; background: #F3EEE3; box-shadow: inset 0 0 0 1px #E3DCCB;"><span class="kk-mono" style="font-size: 8px; color: #5B5340">#F3EEE3</span></div></div></div>
+<div style="grid-column: span 2; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-radius: 12px; background: #F3EEE3"><span style="font-family: Georgia, 'Times New Roman', serif; font-size: 50px; line-height: 1; color: #1F4D3A">Aa</span><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: Georgia, serif; font-size: 14px; color: #1F4D3A">Títulos · Serifada</span><span style="font-size: 11px; color: #5B5340">Texto · Inter</span><span class="kk-mono" style="font-size: 9px; color: #8A8270">0123456789 €</span></div></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; place-items: center; padding: 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px #E3E7EC"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1F4D3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="2"></rect><path d="M7 6h6M7 10h.01M10 10h.01M13 10h.01M7 13.5h.01M10 13.5h.01M13 13.5h.01"></path></svg><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1F4D3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h7l3.5 3.5v11.5H5z"></path><path d="M12 2.5V6h3.5M8 10h5M8 13.5h5"></path></svg><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1F4D3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h14M5.5 14V9.5M10 14V5M14.5 14v-7"></path></svg><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1F4D3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5A6 6 0 1 0 14.5 14.5M3.5 8.5h7M3.5 11.5h7"></path></svg></div>
+<div style="border-radius: 12px; background: #E9EEF1 url(/img/peca-foto-3.jpg) center 30% / cover no-repeat"></div>
+<div style="grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: #1F4D3A"><div style="display: flex; justify-content: space-between; align-items: center"><span style="padding: 3px 8px; border-radius: 999px; background: #C9A55A; font-size: 9px; font-weight: 600; letter-spacing: 0.06em; color: #1F4D3A">GUIA</span><span style="font-family: Georgia, serif; font-size: 11px; color: rgba(255,255,255,0.75)">O teu negócio</span></div><span style="font-family: Georgia, serif; font-size: 17px; line-height: 1.2; color: #FFFFFF">IRS 2027: o que muda<br>para a tua empresa</span></div>
+<div style="grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E3DCCB, inset 0 -4px 0 #C9A55A"><span style="font-family: Georgia, serif; font-size: 15px; color: #1F4D3A">O teu negócio</span><div style="display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: #5B5340"><span style="font-weight: 600; color: #2A2A2A">Ana Ribeiro · Contabilista certificada</span><span>Praça da República, Carcavelos</span></div></div>
+</div>
+</div></span></span></span></div>
+<div class="pp-it pp-xsep" style="--d: 610ms; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px 0 4px">
+<span style="flex: 1 1 auto; height: 0; border-top: 1px dashed #C9BCFF"></span>
+<span class="kk-mono" style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #4B2FC4">À parte</span>
+<span style="flex: 1 1 auto; height: 0; border-top: 1px dashed #C9BCFF"></span>
+</div>
+<div role="button" tabindex="0" class="kk-inc pp-it pp-x" data-k-c="7" data-on-click="go7" style="--d: 680ms; border-top: 0"><span class="kk-inc-n kk-mono pp-xn" aria-hidden="true">+</span><span><span class="kk-inc-t" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">Automações com IA<span class="kk-mono" style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: #EFEAFF; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #4B2FC4">Extra</span></span><span class="kk-inc-d"><span class="pp-pan"><span>Tarefas repetitivas a correr sozinhas, ligadas ao teu website. Só se fizer sentido para o teu negócio.</span><div aria-hidden="true" class="kk-as pp-xas" data-k-c="7">
+<div style="position: relative; width: 430px; box-sizing: border-box; padding: 18px; border-radius: 22px; background: #FBFAFF; border: 1.5px dashed #B7A6FF; transform: rotate(1.5deg); font-family: Inter, sans-serif">
+<span aria-hidden="true" class="pp-xplug" style="position: absolute; top: -18px; right: -18px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; background: #7B5CFF; box-shadow: 0 10px 22px -8px rgba(75,47,196,0.6); color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg></span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span class="kk-mono" style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #4B2FC4">Automação</span>
+<span style="font-size: 15px; font-weight: 600; color: #0A1B3D">Pedidos de orçamento fora de horas</span>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 7px; flex: none; font-size: 12px; font-weight: 500; color: #2C3B56"><span style="position: relative; width: 30px; height: 18px; border-radius: 999px; background: #7B5CFF"><span style="position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF"></span></span>Ativa</span>
+</div>
+<div style="position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(12,19,34,0.07), 0 10px 18px -12px rgba(12,19,34,0.3)">
+<span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #EFEAFF; color: #7B5CFF"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"></circle><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"></path></svg></span>
+<span style="min-width: 0; font-size: 13px; font-weight: 600; color: #0A1B3D; line-height: 1.3">Novo pedido no teu website</span>
+<span class="kk-mono" style="font-size: 10px; color: #8592A8; white-space: nowrap">23:14</span>
+</div>
+<div aria-hidden="true" style="height: 18px; margin-left: 31px; border-left: 2px dashed #C9BCFF"></div>
+<div style="position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(12,19,34,0.07), 0 10px 18px -12px rgba(12,19,34,0.3)">
+<span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #EFEAFF; color: #7B5CFF"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="2"></rect><path d="M2.5 4.5 8 9l5.5-4.5"></path></svg></span>
+<span style="min-width: 0; font-size: 13px; font-weight: 600; color: #0A1B3D; line-height: 1.3">Resposta enviada ao cliente</span>
+<span class="kk-mono" style="font-size: 10px; color: #8592A8; white-space: nowrap">23:14</span>
+</div>
+<div aria-hidden="true" style="height: 18px; margin-left: 31px; border-left: 2px dashed #C9BCFF"></div>
+<div style="position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(12,19,34,0.07), 0 10px 18px -12px rgba(12,19,34,0.3)">
+<span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #EFEAFF; color: #7B5CFF"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"></rect><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"></path></svg></span>
+<span style="min-width: 0; font-size: 13px; font-weight: 600; color: #0A1B3D; line-height: 1.3">Chamada marcada na tua agenda</span>
+<span class="kk-mono" style="font-size: 10px; color: #8592A8; white-space: nowrap">Seg · 10:00</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed #D9CFFF">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #44546B"><span style="width: 7px; height: 7px; border-radius: 999px; background: #2FB66E"></span>Ligada a contabilidaderibeiro.pt</span>
+<span class="kk-mono" style="font-size: 10px; color: #8592A8">Enquanto dormes</span>
+</div>
+</div>
+</div></span></span></span></div>
+<a class="pp-it pp-xl" href="#ia" style="--d: 740ms; display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0 44px; min-height: 32px; font-size: 14px; font-weight: 500; color: #4B2FC4; text-decoration: none">Ver o que automatizamos<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M4 9l4 4 4-4"></path></svg></a>
 </div>
 <div aria-hidden="true" class="pp-stage" style="position: relative; flex: 1.5 1 520px; min-width: 0; height: 500px; opacity: 0; transform: translateY(16px); transition: opacity 0.7s 0.35s, transform 0.9s 0.35s cubic-bezier(0.2,0.7,0.2,1); overflow: visible">
 <div style="position: absolute; left: -28px; right: -28px; top: 36px; height: 1px; background: linear-gradient(90deg, rgba(0,106,220,0) 0, rgba(0,106,220,0.14) 64px, rgba(0,106,220,0.14) calc(100% - 64px), rgba(0,106,220,0) 100%)"></div>
@@ -34,257 +265,21 @@ import AssetKitVisual from './pecas/AssetKitVisual.astro';
 <span style="position: absolute; left: 33px; bottom: 33px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
 <span style="position: absolute; right: 33px; bottom: 33px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #7FB2EE"></span>
 
-<div class="kk-as" data-peca-asset="0"><AssetDesign /></div>
-<div class="kk-as" data-peca-asset="1"><AssetCopy /></div>
-<div class="kk-as" data-peca-asset="2"><AssetDesenvolvimento /></div>
-<div class="kk-as" data-peca-asset="3"><AssetGoogleBusiness /></div>
-<div class="kk-as" data-peca-asset="4"><AssetSeo /></div>
-<div class="kk-as" data-peca-asset="5"><AssetGeo /></div>
-<div class="kk-as" data-peca-asset="6"><AssetKitVisual /></div>
+<i hidden data-pp-home></i>
+
+
+
+
+
+
+
+
+
+
+
 
 </div>
 </div>
 </div>
 </div>
 </section>
-
-<style is:global>
-.kk-inc {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  width: 100%;
-  padding: 14px 0;
-  border: 0;
-  border-top: 1px solid #E3E8F0;
-  background: none;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-.kk-inc-n {
-  padding-top: 9px;
-  font-size: 12px;
-  color: #6B7A92;
-  transition: color 0.3s;
-}
-.kk-inc-t {
-  font-family: 'Space Grotesk', Inter, sans-serif;
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  color: #76849B;
-  transition: color 0.3s;
-}
-.kk-inc-d {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.kk-inc-d > span {
-  overflow: hidden;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #44546B;
-}
-.kk-inc.on .kk-inc-n {
-  color: #006ADC;
-}
-.kk-inc.on .kk-inc-t, .kk-inc:hover .kk-inc-t {
-  color: #0A1B3D;
-}
-.kk-inc.on .kk-inc-d {
-  grid-template-rows: 1fr;
-}
-.kk-as {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transform: translateY(18px) scale(0.97);
-  transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  pointer-events: none;
-}
-.kk-as.on {
-  opacity: 1;
-  transform: none;
-}
-.pp-g {
-  transform: translateY(110px);
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.pp.gone .pp-g {
-  transform: none;
-}
-.pp-t {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.pp.in .pp-t {
-  opacity: 1;
-  transform: none;
-}
-.pp.in.was .pp-t {
-  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.pp.in.gone .pp-t {
-  opacity: 0;
-  transform: translateY(-56px);
-  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.pp-it {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s var(--d), transform 0.7s var(--d) cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.pp.in .pp-it {
-  opacity: 1;
-  transform: none;
-}
-.pp.in .pp-stage {
-  opacity: 1 !important;
-  transform: none !important;
-}
-.pp .kk-inc-n, .pp .kk-inc-t {
-  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.pp .kk-inc-d {
-  margin-top: 0;
-  transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.pp .kk-inc.on .kk-inc-d {
-  margin-top: 10px;
-}
-.pp .kk-as {
-  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-@media (max-width: 620px) {
-  .kk-as > div {
-    scale: 0.62;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pp-g, .pp-t, .pp-it, .pp-stage, .kk-as {
-    transition: none !important;
-  }
-}
-
-/* Tablet e telemóvel (provisório): secção normal, sem prender ao scroll. */
-@media (max-width: 1051px) {
-  .pp {
-    height: auto !important;
-    padding: clamp(88px, 9vw, 128px) 0;
-  }
-  .pp .pp-frame {
-    position: static !important;
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
-  }
-  .pp .pp-g {
-    transform: none !important;
-  }
-  .pp .pp-t {
-    position: static !important;
-    padding: 0 0 56px !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .pp .pp-it {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .pp .pp-stage {
-    flex-basis: 100% !important;
-  }
-}
-@media (max-width: 620px) {
-  .pp .pp-stage {
-    height: 330px !important;
-  }
-}
-</style>
-
-<script>
-  // "Peça a peça": a secção fica presa no ecrã e o scroll percorre as sete peças.
-  // Primeiro gesto (> 40px): o título sai e o Design entra em foco.
-  // Depois, uma peça por cada 300px. A seguir ao Kit Visual, a secção solta-se.
-  const seccao = document.querySelector('[data-pecas]');
-  if (seccao) {
-    const PRIMEIRO = 40;
-    const PASSO = 300;
-    const botoes = [...seccao.querySelectorAll('[data-peca]')];
-    const assets = [...seccao.querySelectorAll('[data-peca-asset]')];
-    let atual = -1;
-
-    const mostrar = (i: number) => {
-      atual = i;
-      seccao.classList.add('in');
-      seccao.classList.toggle('gone', i >= 0);
-      if (i >= 0) seccao.classList.add('was');
-      botoes.forEach((b, n) => {
-        b.classList.toggle('on', n === i);
-        b.setAttribute('aria-current', n === i ? 'true' : 'false');
-      });
-      assets.forEach((a, n) => a.classList.toggle('on', n === i));
-    };
-
-    // Em ecrãs estreitos a secção não fica presa: lista simples, a peça muda ao toque.
-    const estreito = window.matchMedia('(max-width: 1051px)');
-
-    const atualizar = () => {
-      if (estreito.matches) {
-        if (atual < 0) mostrar(0);
-        return;
-      }
-      const p = -seccao.getBoundingClientRect().top;
-      const i = p > PRIMEIRO ? Math.min(botoes.length - 1, Math.floor((p - PRIMEIRO) / PASSO)) : -1;
-      if (i !== atual) mostrar(i);
-    };
-
-    // Entrada do título e da lista quando a secção aparece.
-    const moldura = seccao.querySelector('.pp-frame') || seccao;
-    if (!('IntersectionObserver' in window)) {
-      seccao.classList.add('in');
-    } else {
-      const io = new IntersectionObserver(
-        (entradas) => {
-          if (entradas.some((e) => e.isIntersecting && e.intersectionRatio >= 0.35)) {
-            seccao.classList.add('in');
-            io.disconnect();
-          }
-        },
-        { threshold: [0.35] },
-      );
-      io.observe(moldura);
-    }
-
-    let pedido = 0;
-    const aoMexer = () => {
-      if (pedido) return;
-      pedido = requestAnimationFrame(() => {
-        pedido = 0;
-        atualizar();
-      });
-    };
-    window.addEventListener('scroll', aoMexer, { passive: true });
-    window.addEventListener('resize', aoMexer);
-    estreito.addEventListener('change', atualizar);
-    atualizar();
-
-    // Clicar numa peça leva o scroll até ao meio do intervalo dessa peça.
-    botoes.forEach((botao, i) => {
-      botao.addEventListener('click', () => {
-        mostrar(i);
-        if (estreito.matches) return;
-        const p = -seccao.getBoundingClientRect().top;
-        const alvo = PRIMEIRO + i * PASSO + PASSO / 2;
-        window.scrollBy({ top: alvo - p, behavior: 'smooth' });
-      });
-    });
-  }
-</script>

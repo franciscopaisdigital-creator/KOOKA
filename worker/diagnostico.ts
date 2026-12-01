@@ -5,6 +5,10 @@
 //   2. guarda o pedido na base de dados do Notion;
 //   3. avisa-nos por email (Resend);
 //   4. envia a confirmação a quem preencheu (só com domínio verificado no Resend).
+//
+// Campos que chegam do formulário (src/components/Formulario.astro):
+//   negocio, website | sem_site=sim + atividade, objetivos[], tarefa, nome, email,
+//   ligar=sim|nao, telemovel (obrigatório com ligar=sim), empresa_site (armadilha para robôs).
 // O pedido conta como recebido se ficar guardado no Notion OU se o aviso por email seguir;
 // se nenhum dos dois funcionar, quem preencheu vê um erro e não fica a pensar que enviou.
 //
@@ -32,21 +36,28 @@ export interface Contexto {
   waitUntil(promessa: Promise<unknown>): void;
 }
 
-const INTERESSES = ['Website', 'IA', 'Ambos'] as const;
-const MELHORIAS = ['Website novo', 'Ser encontrado', 'Redes sociais', 'Automatizar tarefas', 'Outro'] as const;
+const OBJETIVOS = [
+  'Ter mais clientes',
+  'Aparecer no Google',
+  'Aparecer nas respostas da IA',
+  'Um design mais atual',
+  'Poupar tempo com IA',
+  'Ainda não sei',
+] as const;
 const REMETENTE_DE_TESTE = 'KOOKA <onboarding@resend.dev>';
 const VERSAO_NOTION = '2026-03-11';
 
 interface Pedido {
-  interesse: (typeof INTERESSES)[number];
+  negocio: string;
+  semSite: boolean;
+  website: string;
+  atividade: string;
+  objetivos: string[];
+  tarefa: string;
   nome: string;
   email: string;
-  telefone: string;
-  negocio: string;
-  website: string;
-  redes: string;
-  melhorar: string[];
-  mensagem: string;
+  ligar: boolean;
+  telemovel: string;
 }
 
 type Erros = Record<string, string>;
@@ -63,13 +74,15 @@ async function lerCampos(request: Request): Promise<Record<string, unknown>> {
   const campos: Record<string, unknown> = {};
   for (const chave of new Set(dados.keys())) {
     const valores = dados.getAll(chave).filter((v): v is string => typeof v === 'string');
-    campos[chave] = chave === 'melhorar' ? valores : (valores[0] ?? '');
+    campos[chave] = chave === 'objetivos' ? valores : (valores[0] ?? '');
   }
   return campos;
 }
 
 const texto = (valor: unknown, maximo: number) =>
   (typeof valor === 'string' ? valor : '').trim().slice(0, maximo);
+
+const sim = (valor: unknown) => valor === true || valor === 'sim' || valor === 'on' || valor === 'true';
 
 function normalizarUrl(valor: string): string | null {
   if (!valor) return '';
@@ -84,8 +97,24 @@ function normalizarUrl(valor: string): string | null {
 function validar(campos: Record<string, unknown>): { pedido?: Pedido; erros: Erros } {
   const erros: Erros = {};
 
-  const interesse = texto(campos.interesse, 20);
-  if (!(INTERESSES as readonly string[]).includes(interesse)) erros.interesse = 'Escolhe uma opção.';
+  const negocio = texto(campos.negocio, 160);
+  if (negocio.length < 2) erros.negocio = 'Diz-nos o nome do negócio.';
+
+  // Com website, precisamos do endereço; sem website, do que faz o negócio e onde.
+  const semSite = sim(campos.sem_site);
+  let website = '';
+  let atividade = '';
+  if (semSite) {
+    atividade = texto(campos.atividade, 300);
+    if (atividade.length < 2) erros.atividade = 'Diz-nos o que faz o teu negócio, e onde.';
+  } else {
+    const url = normalizarUrl(texto(campos.website, 300));
+    if (!url) erros.website = 'Confirma o endereço do website.';
+    website = url ?? '';
+  }
+
+  const lista = Array.isArray(campos.objetivos) ? campos.objetivos : campos.objetivos ? [campos.objetivos] : [];
+  const objetivos = lista.filter((o): o is string => (OBJETIVOS as readonly string[]).includes(o as string));
 
   const nome = texto(campos.nome, 120);
   if (nome.length < 2) erros.nome = 'Diz-nos o teu nome.';
@@ -93,33 +122,27 @@ function validar(campos: Record<string, unknown>): { pedido?: Pedido; erros: Err
   const email = texto(campos.email, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = 'Confirma o email.';
 
-  const negocio = texto(campos.negocio, 160);
-  if (negocio.length < 2) erros.negocio = 'Diz-nos o nome do negócio.';
-
-  const website = normalizarUrl(texto(campos.website, 300));
-  if (website === null) erros.website = 'Confirma o endereço do website.';
-
-  const lista = Array.isArray(campos.melhorar) ? campos.melhorar : campos.melhorar ? [campos.melhorar] : [];
-  const melhorar = lista.filter((m): m is string => (MELHORIAS as readonly string[]).includes(m as string));
-
-  const consentimento = campos.consentimento;
-  if (!(consentimento === true || consentimento === 'on' || consentimento === 'true')) {
-    erros.consentimento = 'Precisamos da tua autorização para tratar o pedido.';
+  // A chamada vem ligada por omissão: com ela, o telemóvel é obrigatório.
+  const ligar = sim(campos.ligar);
+  const telemovel = texto(campos.telemovel, 40);
+  if (ligar && telemovel.replace(/\D/g, '').length < 9) {
+    erros.telemovel = 'Falta o teu número. Se preferires só o email, desliga a opção da chamada.';
   }
 
   if (Object.keys(erros).length > 0) return { erros };
   return {
     erros,
     pedido: {
-      interesse: interesse as Pedido['interesse'],
+      negocio,
+      semSite,
+      website,
+      atividade,
+      objetivos: [...new Set(objetivos)],
+      tarefa: texto(campos.tarefa, 4000),
       nome,
       email,
-      telefone: texto(campos.telefone, 40),
-      negocio,
-      website: website ?? '',
-      redes: texto(campos.redes, 600),
-      melhorar: [...new Set(melhorar)],
-      mensagem: texto(campos.mensagem, 4000),
+      ligar,
+      telemovel: ligar ? telemovel : texto(campos.telemovel, 40),
     },
   };
 }
@@ -133,19 +156,19 @@ const richText = (valor: string) =>
 async function guardarNoNotion(pedido: Pedido, env: Env): Promise<boolean> {
   if (!env.NOTION_TOKEN || !env.NOTION_DATA_SOURCE_ID) return false;
 
+  // Nomes das colunas da base de dados "KOOKA — Pedidos de diagnóstico".
   const propriedades: Record<string, unknown> = {
     Nome: { title: richText(pedido.nome) },
     Estado: { select: { name: 'Novo' } },
-    Interesse: { select: { name: pedido.interesse } },
     Email: { email: pedido.email },
     'Negócio': { rich_text: richText(pedido.negocio) },
-    'Quer melhorar': { multi_select: pedido.melhorar.map((name) => ({ name })) },
-    'Consentimento RGPD': { checkbox: true },
+    'Quer melhorar': { multi_select: pedido.objetivos.map((name) => ({ name })) },
+    Ligar: { checkbox: pedido.ligar },
   };
-  if (pedido.telefone) propriedades.Telefone = { phone_number: pedido.telefone };
+  if (pedido.telemovel) propriedades.Telefone = { phone_number: pedido.telemovel };
   if (pedido.website) propriedades['Website atual'] = { url: pedido.website };
-  if (pedido.redes) propriedades['Redes e Google Business'] = { rich_text: richText(pedido.redes) };
-  if (pedido.mensagem) propriedades.Mensagem = { rich_text: richText(pedido.mensagem) };
+  if (pedido.atividade) propriedades['O que faz e onde'] = { rich_text: richText(pedido.atividade) };
+  if (pedido.tarefa) propriedades['Tarefa que rouba tempo'] = { rich_text: richText(pedido.tarefa) };
 
   const resposta = await fetch('https://api.notion.com/v1/pages', {
     method: 'POST',
@@ -187,18 +210,18 @@ async function enviarEmail(
 
 function avisoInterno(pedido: Pedido) {
   const linhas: [string, string][] = [
-    ['Interesse', pedido.interesse],
+    ['Negócio', pedido.negocio],
+    ['Website atual', pedido.semSite ? 'Ainda não tem website' : pedido.website],
+    ...(pedido.semSite ? [['O que faz e onde', pedido.atividade] as [string, string]] : []),
+    ['Quer melhorar', pedido.objetivos.join(', ') || '—'],
+    ['Tarefa que rouba tempo', pedido.tarefa || '—'],
     ['Nome', pedido.nome],
     ['Email', pedido.email],
-    ['Telefone', pedido.telefone || '—'],
-    ['Negócio', pedido.negocio],
-    ['Website atual', pedido.website || '—'],
-    ['Redes e Google Business', pedido.redes || '—'],
-    ['Quer melhorar', pedido.melhorar.join(', ') || '—'],
-    ['Mensagem', pedido.mensagem || '—'],
+    ['Ligar para explicar', pedido.ligar ? 'Sim' : 'Não, só email'],
+    ['Telemóvel', pedido.telemovel || '—'],
   ];
   return {
-    subject: `Pedido de diagnóstico: ${pedido.negocio} (${pedido.interesse})`,
+    subject: `Pedido de diagnóstico: ${pedido.negocio}${pedido.ligar ? ' (ligar)' : ''}`,
     text: linhas.map(([campo, valor]) => `${campo}: ${valor}`).join('\n'),
     html:
       '<table cellpadding="6" style="font-family:Arial,sans-serif;font-size:15px;border-collapse:collapse">' +
@@ -213,13 +236,14 @@ function avisoInterno(pedido: Pedido) {
   };
 }
 
-// Copy provisório: rever com o resto do copy do site.
+// Confirmação para quem preencheu (só sai com domínio verificado no Resend).
 function confirmacao(pedido: Pedido) {
   const primeiroNome = pedido.nome.split(/\s+/)[0];
   const paragrafos = [
     `Olá, ${primeiroNome}.`,
     `Recebemos o teu pedido de diagnóstico para ${pedido.negocio}.`,
-    'Vamos analisar o que nos enviaste e respondemos para este email com o diagnóstico: o que encontrámos e o que faríamos a seguir. É gratuito e não te compromete a nada.',
+    'O diagnóstico chega a este email em até 2 dias úteis: o que encontrámos e o que faríamos a seguir. É gratuito e fica contigo, avances ou não.' +
+      (pedido.ligar ? ' Depois, ligamos-te para o explicar.' : ''),
     'Se quiseres acrescentar alguma coisa, basta responderes a este email.',
     'Francisco e Diogo\nKOOKA',
   ];

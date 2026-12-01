@@ -1,31 +1,34 @@
 ---
-// Home (página de venda). Ordem das secções: ver o sitemap do projeto.
+// Página inicial. A ordem das secções é a do design final (Claude Design, "KOOKA — v2").
+// O rodapé fica dentro do CTA final porque partilham a mesma faixa escura.
 import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
+import Diagnostico from '../components/Diagnostico.astro';
 import Projetos from '../components/Projetos.astro';
 import EmSintonia from '../components/EmSintonia.astro';
 import PecaAPeca from '../components/PecaAPeca.astro';
-import PorqueNos from '../components/PorqueNos.astro';
 import IA from '../components/IA.astro';
 import Processo from '../components/Processo.astro';
-import Acompanhamento from '../components/Acompanhamento.astro';
 import QuemSomos from '../components/QuemSomos.astro';
-import FAQ from '../components/FAQ.astro';
+import Perguntas from '../components/Perguntas.astro';
+import CTAFinal from '../components/CTAFinal.astro';
 import Rodape from '../components/Rodape.astro';
 ---
 <Base>
+<Nav pagina="inicio" />
 <main>
 <Hero />
+<Diagnostico />
 <Projetos />
 <EmSintonia />
 <PecaAPeca />
-<PorqueNos />
 <IA />
 <Processo />
-<Acompanhamento />
 <QuemSomos />
-<!-- Testemunhos: fora da v1 (entra quando houver pelo menos dois). -->
-<FAQ />
+<Perguntas />
+<CTAFinal>
+<Rodape pagina="inicio" />
+</CTAFinal>
 </main>
-<Rodape />
 </Base>

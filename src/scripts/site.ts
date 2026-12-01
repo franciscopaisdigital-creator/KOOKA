@@ -1,0 +1,306 @@
+// Interações do site, sem bibliotecas.
+//
+// O HTML marca o que é interativo com atributos:
+//   data-on-click / data-on-enter / data-on-focus = "nomeDaAcao"   → chama ACOES[nomeDaAcao]
+//   data-k-pj / data-k-c / data-k-s / data-k-ex / data-k-g = "n"   → elementos ligados ao índice n
+// Cada secção tem a sua função init… mais abaixo.
+
+type Acao = (el: HTMLElement, ev: Event) => void;
+
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+const telemovel = window.matchMedia('(max-width: 699px)');
+const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const ACOES: Record<string, Acao> = {};
+
+// ------------------------------------------------------------------ menu (telemóvel)
+const nav = $('.k-nav');
+function menu(aberto: boolean) {
+  if (!nav) return;
+  nav.classList.toggle('mopen', aberto);
+  $('.k-mb', nav)?.setAttribute('aria-expanded', String(aberto));
+}
+ACOES.toggleMenu = () => menu(!nav?.classList.contains('mopen'));
+ACOES.closeMenu = () => menu(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
+telemovel.addEventListener('change', () => menu(false));
+
+// ------------------------------------------------------------------ projetos: o painel ativo
+for (let i = 0; i < 3; i++) {
+  ACOES['pickPj' + i] = (el) => {
+    const sec = el.closest('section') ?? document;
+    $$('.pb[data-k-pj]', sec).forEach((p) => p.classList.toggle('on', p.dataset.kPj === String(i)));
+  };
+}
+
+// ------------------------------------------------------------------ em sintonia
+// A lista "hoje → com a KOOKA" risca-se uma vez, quando a secção inteira está à vista
+// (ou, se for mais alta que o ecrã, quando a lista inteira está à vista). As janelas só
+// mudam quando se carrega no interruptor.
+function initSintonia() {
+  const lista = $('.k-dp');
+  if (!lista) return;
+  const sec = lista.closest('section') ?? lista;
+  lista.classList.add('arm');
+  const verificar = () => {
+    const vh = window.innerHeight;
+    const topo = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+    const espaco = vh - topo;
+    const r0 = sec.getBoundingClientRect();
+    const r = r0.height <= espaco ? r0 : lista.getBoundingClientRect();
+    const visto = Math.min(r.bottom, vh) - Math.max(r.top, topo);
+    if (visto >= Math.min(r.height, espaco) - 2) {
+      lista.classList.add('on');
+      document.removeEventListener('scroll', verificar);
+      window.removeEventListener('resize', verificar);
+    }
+  };
+  document.addEventListener('scroll', verificar, { passive: true });
+  window.addEventListener('resize', verificar);
+  verificar();
+}
+function janelas(kooka: boolean, el: HTMLElement) {
+  const sec = el.closest('section') ?? document;
+  $('.k-mess', sec)?.classList.toggle('tidy', kooka);
+  const [a, k] = $$('.k-seg', sec);
+  a?.classList.toggle('on', !kooka);
+  k?.classList.toggle('on', kooka);
+  a?.setAttribute('aria-pressed', String(!kooka));
+  k?.setAttribute('aria-pressed', String(kooka));
+}
+ACOES.pickAntes = (el) => janelas(false, el);
+ACOES.pickKooka = (el) => janelas(true, el);
+
+// ------------------------------------------------------------------ peça a peça
+// A secção fica presa ao topo enquanto se faz scroll por ela. Primeiro gesto (>40px): o título
+// sai e o Design entra em foco. Depois, uma peça por cada 260px; oito estados (sete peças e o
+// extra das automações). No computador os desenhos ficam no palco à direita; no telemóvel,
+// cada desenho vai para dentro do seu item.
+const PP_PRIMEIRO = 40;
+const PP_PASSO = 260;
+function initPecas() {
+  const pp = $('.pp');
+  if (!pp) return;
+  const casa = $('[data-pp-home]', pp);
+  const desenhos = $$('.kk-as[data-k-c]', pp).sort((a, b) => Number(a.dataset.kC) - Number(b.dataset.kC));
+  const itens = $$('.pp-it[data-k-c]', pp);
+  const arrumar = () => {
+    desenhos.forEach((d) => {
+      if (telemovel.matches) {
+        const pan = $('.pp-pan', itens.find((it) => it.dataset.kC === d.dataset.kC) ?? pp);
+        if (pan && d.parentElement !== pan) pan.appendChild(d);
+      } else if (casa) {
+        casa.before(d);
+      }
+    });
+  };
+  arrumar();
+  telemovel.addEventListener('change', arrumar);
+
+  let atual = -2;
+  let jaSaiu = false;
+  const mostrar = (i: number) => {
+    if (i === atual) return;
+    atual = i;
+    pp.classList.add('in');
+    pp.classList.toggle('gone', i >= 0);
+    if (i >= 0) jaSaiu = true;
+    pp.classList.toggle('was', jaSaiu);
+    $$('[data-k-c]', pp).forEach((el) => el.classList.toggle('on', el.dataset.kC === String(i)));
+  };
+  const posicao = () => -pp.getBoundingClientRect().top;
+  const atualizar = () => {
+    const p = posicao();
+    mostrar(p > PP_PRIMEIRO ? Math.min(7, Math.floor((p - PP_PRIMEIRO) / PP_PASSO)) : -1);
+  };
+  let raf = 0;
+  const pedir = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; atualizar(); }); };
+  document.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', pedir);
+
+  // o título entra quando a moldura chega ao ecrã
+  const moldura = $('.pp-frame', pp) ?? pp;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((e) => {
+      if (e.some((x) => x.isIntersecting && x.intersectionRatio >= 0.35)) { pp.classList.add('in'); io.disconnect(); }
+    }, { threshold: [0.35] });
+    io.observe(moldura);
+  } else pp.classList.add('in');
+  atualizar();
+
+  for (let i = 0; i < 8; i++) {
+    ACOES['go' + i] = () => {
+      mostrar(i);
+      const alvo = PP_PRIMEIRO + i * PP_PASSO + PP_PASSO / 2;
+      window.scrollBy({ top: alvo - posicao(), behavior: semAnimacao.matches ? 'auto' : 'smooth' });
+    };
+  }
+  // os itens são div role="button": Enter e espaço também os ativam
+  itens.forEach((it) => it.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.click(); }
+  }));
+}
+
+// ------------------------------------------------------------------ IA: cada linha corre uma vez
+// quando chega à altura dos olhos (o centro da linha passa ~45% do ecrã, a contar de cima).
+function initIA() {
+  const linhas = $$('article.k-ex');
+  if (!linhas.length) return;
+  const verificar = () => {
+    let faltam = 0;
+    linhas.forEach((l) => {
+      if (l.classList.contains('go')) return;
+      const b = l.getBoundingClientRect();
+      if (b.top + b.height / 2 <= window.innerHeight * 0.45) l.classList.add('go');
+      else faltam++;
+    });
+    if (!faltam) { document.removeEventListener('scroll', verificar); window.removeEventListener('resize', verificar); }
+  };
+  document.addEventListener('scroll', verificar, { passive: true });
+  window.addEventListener('resize', verificar);
+  verificar();
+}
+
+// ------------------------------------------------------------------ cinco passos
+for (let i = 0; i < 5; i++) {
+  ACOES['pickStep' + i] = (el) => {
+    const sec = el.closest('section') ?? document;
+    $$('[data-k-s]', sec).forEach((x) => {
+      const n = Number(x.dataset.kS);
+      x.classList.toggle('on', n === i);
+      x.classList.toggle('done', n < i);
+    });
+    const wrap = $('.pr-wrap', sec);
+    if (wrap) wrap.className = wrap.className.replace(/\bp\d\b/, 'p' + i);
+  };
+}
+
+// ------------------------------------------------------------------ quem somos
+const vista = (v: 'duo' | 'd' | 'f'): Acao => (el) => {
+  const sb = el.closest<HTMLElement>('.sb');
+  if (sb) sb.className = sb.className.replace(/\bv-(duo|d|f)\b/, 'v-' + v);
+};
+ACOES.sbDuo = vista('duo');
+ACOES.sbPickD = vista('d');
+ACOES.sbPickF = vista('f');
+
+// ------------------------------------------------------------------ formulário do diagnóstico
+function initFormulario() {
+  const caixa = $('.fd');
+  const form = $<HTMLFormElement>('form[data-form="diagnostico"]');
+  if (!caixa || !form) return;
+  form.noValidate = true;
+  const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const erro = $('.fd-err', form);
+  let passo = 0;
+
+  const irPara = (n: number) => {
+    passo = n;
+    caixa.className = caixa.className.replace(/\bfs\d\b/, 'fs' + n);
+    caixa.scrollIntoView({ block: 'start', behavior: semAnimacao.matches ? 'auto' : 'smooth' });
+    $<HTMLElement>('.fd-s' + n + ' .fd-in', form)?.focus({ preventScroll: true });
+  };
+  // valida só os campos visíveis do passo atual
+  const passoValido = () => {
+    const campos = $$<HTMLInputElement | HTMLTextAreaElement>('.fd-s' + passo + ' .fd-in', form)
+      .filter((c) => c.offsetParent !== null);
+    for (const c of campos) {
+      c.value = c.value.trim();
+      if (c.name === 'telemovel' && caixa.classList.contains('call') && !c.value) {
+        c.focus(); // primeiro o foco (ao focar, o erro limpa-se), depois o erro
+        caixa.classList.add('telerr');
+        return false;
+      }
+      if (!c.checkValidity()) { c.reportValidity(); return false; }
+    }
+    return true;
+  };
+
+  ACOES.next = () => { if (passoValido()) irPara(Math.min(2, passo + 1)); };
+  ACOES.back = () => irPara(Math.max(0, passo - 1));
+
+  ACOES.toggleSite = (el) => {
+    const sem = !caixa.classList.contains('nosite');
+    caixa.classList.toggle('nosite', sem);
+    el.setAttribute('aria-checked', String(sem));
+    campo('sem_site').value = sem ? 'sim' : 'nao';
+    campo('website').required = !sem;
+    campo('atividade').required = sem;
+  };
+  ACOES.toggleCall = (el) => {
+    const ligar = !caixa.classList.contains('call');
+    caixa.classList.toggle('call', ligar);
+    caixa.classList.remove('telerr');
+    el.setAttribute('aria-checked', String(ligar));
+    campo('ligar').value = ligar ? 'sim' : 'nao';
+    campo('telemovel').required = ligar;
+  };
+  ACOES.telFocus = () => caixa.classList.remove('telerr');
+  campo('telemovel').addEventListener('input', () => caixa.classList.remove('telerr'));
+  for (let i = 0; i < 6; i++) {
+    ACOES['tg' + i] = (el) => {
+      const on = !el.classList.contains('on');
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', String(on));
+    };
+  }
+  ACOES.again = () => {
+    form.reset();
+    $$('.fd-chip', form).forEach((c) => { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); });
+    caixa.classList.remove('sent', 'telerr', 'senderr', 'nosite');
+    caixa.classList.add('call');
+    $('.fd-ck', form)?.setAttribute('aria-checked', 'false');
+    $('.fd-call', form)?.setAttribute('aria-checked', 'true');
+    campo('website').required = true;
+    campo('atividade').required = false;
+    campo('telemovel').required = true;
+    irPara(0);
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (caixa.classList.contains('busy') || !passoValido()) return;
+    const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
+    dados.objetivos = $$<HTMLButtonElement>('.fd-chip.on', form).map((c) => c.value);
+    caixa.classList.add('busy');
+    caixa.classList.remove('senderr');
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(dados),
+      });
+      const corpo = await r.json().catch(() => ({}));
+      if (!r.ok || !corpo.ok) {
+        const msgs = [corpo.mensagem, ...Object.values(corpo.erros ?? {})].filter(Boolean);
+        throw new Error(msgs.join(' ') || 'Não conseguimos enviar o pedido. Tenta outra vez daqui a pouco.');
+      }
+      caixa.classList.add('sent');
+      caixa.scrollIntoView({ block: 'start', behavior: semAnimacao.matches ? 'auto' : 'smooth' });
+    } catch (err) {
+      if (erro) erro.textContent = err instanceof TypeError
+        ? 'Sem ligação à internet? Não conseguimos enviar o pedido. Tenta outra vez.'
+        : (err as Error).message;
+      caixa.classList.add('senderr');
+    } finally {
+      caixa.classList.remove('busy');
+    }
+  });
+}
+
+// ------------------------------------------------------------------ ligar as ações ao HTML
+document.addEventListener('click', (e) => {
+  const el = (e.target as Element).closest<HTMLElement>('[data-on-click]');
+  if (el) ACOES[el.dataset.onClick!]?.(el, e);
+});
+document.addEventListener('focusin', (e) => {
+  const el = (e.target as Element).closest<HTMLElement>('[data-on-focus]');
+  if (el && el === e.target) ACOES[el.dataset.onFocus!]?.(el, e);
+});
+$$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => ACOES[el.dataset.onEnter!]?.(el, e)));
+
+initSintonia();
+initPecas();
+initIA();
+initFormulario();

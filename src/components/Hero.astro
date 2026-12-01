@@ -1,143 +1,21 @@
----
-// Hero: título, subtítulo e CTA. Design: "2A · Azul, botões revistos".
-// A palavra "completos" está em contorno e preenche-se com um cursor KOOKA (animação em loop).
-import Navbar from './Navbar.astro';
-import HeroAssets from './hero/HeroAssets.astro';
-import FaixaServicos from './FaixaServicos.astro';
-import { LINKS } from '../config';
----
-<div class="k2-hero" style="position: relative; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #0A1B3D; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; overflow: hidden">
+<section id="topo" data-sec="01-hero" style="position: relative; padding: clamp(40px, 4.4vw, 60px) 0 150px; background: #FFFFFF; text-align: center">
+<div aria-hidden="true" class="k-rails" style="position: absolute; top: 0; bottom: 0; left: 50%; width: min(1200px, calc(100% - 64px)); transform: translateX(-50%); border-left: 1px solid rgba(0,106,220,0.14); border-right: 1px solid rgba(0,106,220,0.14); pointer-events: none"><span style="position: absolute; left: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span><span style="position: absolute; right: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span></div>
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center">
 
-<div class="k2-guides" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
-<div style="position: absolute; left: 0; right: 0; top: 72px; height: 1px; background: rgba(0,106,220,0.16)"></div>
-<div style="position: absolute; top: 0; bottom: 57px; left: 50%; width: min(1200px, calc(100% - 64px)); transform: translateX(-50%); border-left: 1px solid rgba(0,106,220,0.16); border-right: 1px solid rgba(0,106,220,0.16)">
-<span style="position: absolute; left: -4px; top: 68px; width: 7px; height: 7px; background: #FFFFFF; border: 1px solid #7FB2EE; box-sizing: border-box"></span>
-<span style="position: absolute; right: -4px; top: 68px; width: 7px; height: 7px; background: #FFFFFF; border: 1px solid #7FB2EE; box-sizing: border-box"></span>
-</div>
-</div>
+<p class="k-eye k-eyeh" style="display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: #006ADC; justify-content: center; margin: 0 0 20px">PEQUENAS E MÉDIAS EMPRESAS</p>
 
-<Navbar />
-
-<div id="topo" style="position: relative; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px 24px 250px; box-sizing: border-box; text-align: center">
-<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(38px, 5.8vw, 84px); font-weight: 500; line-height: 1.06; letter-spacing: -0.045em; text-wrap: balance; color: #0A1B3D">
-<span style="display: block"><span>Websites</span> <span style="position: relative; display: inline-block; padding: 0 0.16em"><span style="color: transparent; -webkit-text-stroke: 1.5px #006ADC">completos</span><span class="k2-fill" aria-hidden="true" data-texto="completos" style="position: absolute; left: 0.16em; top: 0; color: #006ADC; animation: k2-fill 9s cubic-bezier(0.6, 0, 0.3, 1) infinite"></span><span aria-hidden="true" style="position: absolute; inset: 0.1em 0 0.04em 0; border: 1.5px solid #006ADC; pointer-events: none"><span style="position: absolute; left: -5px; top: -5px; width: 8px; height: 8px; background: #FFFFFF; border: 1.5px solid #006ADC; box-sizing: border-box"></span><span style="position: absolute; right: -5px; top: -5px; width: 8px; height: 8px; background: #FFFFFF; border: 1.5px solid #006ADC; box-sizing: border-box"></span><span style="position: absolute; left: -5px; bottom: -5px; width: 8px; height: 8px; background: #FFFFFF; border: 1.5px solid #006ADC; box-sizing: border-box"></span><span style="position: absolute; right: -5px; bottom: -5px; width: 8px; height: 8px; background: #FFFFFF; border: 1.5px solid #006ADC; box-sizing: border-box"></span><span class="k2-cursor" style="position: absolute; top: 100%; left: 0%; display: flex; align-items: flex-start; animation: k2-cursor 9s cubic-bezier(0.6, 0, 0.3, 1) infinite"><svg width="18" height="20" viewBox="0 0 18 20" style="display: block; margin: 2px 0 0 -2px"><path d="M2 1.5l13.5 7.2-5.9 1.6-2.7 5.6z" fill="#006ADC" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="k2-tag" data-texto="KOOKA" style="margin-top: 16px; padding: 4px 8px; border-radius: 6px; background: #006ADC; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.06em; white-space: nowrap"></span></span></span></span></span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(40px, 5.8vw, 84px); font-weight: 500; line-height: 1.06; letter-spacing: -0.045em; color: #0A1B3D; text-wrap: balance">
+<span style="display: block"><span>Websites</span> <span style="position: relative; display: inline-block; padding: 0 0.16em"><span style="color: transparent; -webkit-text-stroke: 1.5px #006ADC">completos</span><span class="k-wipe" aria-hidden="true" style="position: absolute; left: 0.16em; top: -0.2em; padding: 0.2em 0; overflow: hidden; white-space: nowrap"><span style="display: block; color: #006ADC">completos</span></span><span aria-hidden="true" style="position: absolute; inset: 0.1em 0 0.04em 0; border: 1.5px solid #006ADC; pointer-events: none"><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; left: -5px; top: -5px"></span><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; right: -5px; top: -5px"></span><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; left: -5px; bottom: -5px"></span><span aria-hidden="true" style="position: absolute; width: 8px; height: 8px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC; right: -5px; bottom: -5px"></span><span class="k-cur" style="position: absolute; left: 0; right: 0; top: 100%; height: 0"><span style="position: absolute; left: 100%; top: 0; display: flex; align-items: flex-start"><svg width="18" height="20" viewBox="0 0 18 20" style="display: block; flex: none; margin: 2px 0 0 -2px"><path d="M2 1.5l13.5 7.2-5.9 1.6-2.7 5.6z" fill="#006ADC" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg><span style="margin: 4px 0 0 3px; padding: 4px 8px; border-radius: 6px; background: #006ADC; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.06em; white-space: nowrap">KOOKA</span></span></span></span></span></span>
 <span style="display: block">para negócios ambiciosos.</span>
 </h1>
-<p style="margin: 0; max-width: 620px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #44546B; text-wrap: pretty">
-<span style="display: block">Para além de estéticos, feitos para atrair clientes.</span>
-<span style="display: block">Tu tratas do teu negócio e nós tratamos do resto.</span>
-</p>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 28px">
-<a href={LINKS.diagnostico} style="display: inline-flex; align-items: center; height: 56px; padding: 0 40px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font-size: 17px; font-weight: 500; color: #FFFFFF; text-decoration: none">Pedir diagnóstico gratuito</a>
 
-<p style="margin: 0; font-size: 14px; color: #44546B; text-align: center">Gratuito e sem compromisso.</p>
-</div>
-</div>
+<p class="k-sub" style="font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #44546B; text-wrap: pretty; margin: 24px 0 0; max-width: 620px"><span style="display: block">Além de estéticos, feitos para atrair clientes.</span> <span style="display: block">Tu tratas do teu negócio e nós tratamos do resto.</span></p>
 
-<div style="position: absolute; left: 0; right: 0; bottom: 80px; z-index: 2; display: flex; justify-content: center; pointer-events: none">
-<a href="#projetos" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 500; color: #44546B; pointer-events: auto; text-decoration: none">Ver projetos
-<svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1v12M1 8l5 5 5-5"></path></svg>
-</a>
-</div>
+<a class="k-btn" data-cta="hero" href="/diagnostico/" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 40px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap; margin-top: 64px">Pedir diagnóstico gratuito</a>
 
-<HeroAssets />
+<p class="k-by" style="margin: 18px 0 0; font-size: 15px; line-height: 1.5; color: #2C3B56; text-align: center; text-wrap: pretty; max-width: 600px"><span style="font-weight: 600; color: #0A1B3D">Gratuito e sem compromisso.</span> Analisamos o teu caso e enviamos-te tudo por email</p>
 
-<FaixaServicos />
+<p style="display: inline-flex; align-items: center; gap: 8px; margin: 104px 0 18px; font-size: 15px; font-weight: 500; line-height: 1.4; color: #0A1B3D">É isto que chega ao teu email<span aria-hidden="true" style="display: flex; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M4 9l4 4 4-4"></path></svg></span></p>
 
 </div>
-
-<style is:global>
-/* A palavra que se preenche e a etiqueta do cursor são desenhadas por CSS,
-   para o texto do <h1> ser só "Websites completos para negócios ambiciosos." */
-.k2-fill::before,
-.k2-tag::before {
-  content: attr(data-texto);
-}
-@keyframes k2-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes k2-fill {
-  0%, 8% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 1;
-  }
-  38%, 90% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  96% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-  96.01% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-  }
-  100% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 1;
-  }
-}
-@keyframes k2-cursor {
-  0%, 8% {
-    left: 0%;
-    opacity: 1;
-  }
-  38%, 90% {
-    left: 100%;
-    opacity: 1;
-  }
-  96% {
-    left: 100%;
-    opacity: 0;
-  }
-  96.01% {
-    left: 0%;
-    opacity: 0;
-  }
-  100% {
-    left: 0%;
-    opacity: 1;
-  }
-}
-.k2-track {
-  animation: k2-marquee 60s linear infinite;
-  will-change: transform;
-}
-.k2-band:hover .k2-track {
-  animation-play-state: paused;
-}
-.k2-piece {
-  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.k2-piece:hover {
-  translate: 0 -16px;
-}
-/* Entre 981px e 1199px os quatro cartões não cabem sem se sobreporem ao "Ver projetos":
-   ficam só os dois dos cantos (ajuste feito no código, não vem do canvas). */
-@media (max-width: 1199px) {
-  .k2-pieces > .k2-piece:nth-child(2),
-  .k2-pieces > .k2-piece:nth-child(3) {
-    display: none !important;
-  }
-}
-@media (max-width: 980px) {
-  .k2-pieces, .k2-guides {
-    display: none !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .k2-track, .k2-cursor {
-    animation: none !important;
-  }
-  .k2-fill {
-    animation: none !important;
-    clip-path: none !important;
-  }
-}
-</style>
+</section>
