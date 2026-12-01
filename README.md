@@ -1,7 +1,7 @@
 # KOOKA — website
 
-Site estático em [Astro](https://astro.build), servido por um Worker da Cloudflare.
-Cada push para `main` no GitHub publica o site automaticamente.
+Site estático em [Astro](https://astro.build), servido por um Worker da Cloudflare em **kookadigital.com**.
+Cada push para `main` corre os testes e, se passarem todos, publica o site automaticamente.
 
 O design de origem é o ficheiro "KOOKA — v2 (10x)" no Claude Design (página inicial em computador e telemóvel, e a página do pedido de diagnóstico). Daqui para a frente, as alterações fazem-se aqui no código.
 
@@ -37,31 +37,49 @@ Precisa de Node 22 ou mais recente.
 
 ```
 npm install
-npm run dev        # site em http://localhost:4321 (sem o formulário)
-npm run cf:dev     # site + formulário, como na Cloudflare, em http://localhost:8787
-npm run build      # gera a pasta dist/
+npm run dev           # site em http://localhost:4321 (sem o formulário)
+npm run cf:dev        # site + formulário, como na Cloudflare, em http://localhost:8787
+npm run build         # gera a pasta dist/
+npm test              # testes rápidos (depois do build)
+npm run test:browser  # testes no browser (1.ª vez: npx playwright install chromium)
+npm run verificar     # tudo o que o GitHub corre antes de publicar
 ```
 
 Para testar o envio do formulário no computador, copia `.dev.vars.example` para `.dev.vars` e preenche (este ficheiro nunca vai para o GitHub).
 
-## Publicar (uma vez)
+## Testes
 
-1. **GitHub.** Cria um repositório (ou esvazia o antigo) e faz push desta pasta para `main`.
-2. **Cloudflare.** Workers & Pages → Create → Import a repository → escolhe o repositório.
-   - Build command: `npm run build`
-   - Deploy command: `npx wrangler deploy`
-   - O nome do Worker tem de ser `kooka` (é o que está em `wrangler.jsonc`).
-3. **Variáveis do formulário.** No Worker → Settings → Variables and Secrets (ver `.dev.vars.example`):
-   `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`.
-   Na base de dados do Notion, a integração tem de estar ligada (••• → Connections).
-4. **Domínio.** Depois de comprado (ex.: no dominios.pt):
-   - Cloudflare → Add a domain → plano Free. A Cloudflare dá dois nameservers.
-   - No dominios.pt, troca os servidores DNS do domínio por esses dois. Um .pt só fica ativo com pelo menos dois servidores de nomes configurados, por isso faz o passo anterior primeiro.
-   - Quando a Cloudflare disser que o domínio está ativo: Worker → Settings → Domains & Routes → Add → Custom domain → `dominio.pt` (e `www.dominio.pt`).
-   - Em `astro.config.mjs`, troca `SITE_URL` pelo domínio final e faz push.
-5. **Email.** No Resend, verifica o domínio (os registos DNS vão para a Cloudflare) e preenche `EMAIL_FROM`, ex.: `KOOKA <ola@dominio.pt>`. Só depois disso sai o email de confirmação para o cliente.
+- `tests/formulario.test.ts`: o worker do formulário com o Notion e o Resend simulados (pedido válido, sem website, sem chamada, campos em falta, robôs, outro site, serviços em baixo).
+- `tests/worker.test.ts`: www → domínio principal, páginas e `/api/diagnostico`.
+- `tests/site.test.ts`: o site gerado — âncoras e ligações sem destino, imagens em falta, texto alternativo, ids repetidos, marcadores por preencher, title/description/canonical, sitemap e robots, formulário alinhado com o worker.
+- `e2e/site.spec.ts`: no Chromium, em computador (1440px) e telemóvel (Pixel 7): erros na consola, scroll horizontal, menu, interações das secções, formulário passo a passo e página 404.
 
-A partir daí: cada push para `main` publica sozinho. Os pushes para outros ramos geram uma versão de pré-visualização, sem mexer no site principal.
+## Publicação automática
+
+`.github/workflows/publicar.yml`, no GitHub Actions:
+
+1. Em cada push e pull request: `astro check` → build → testes rápidos → testes no browser.
+2. Só num push para `main` e só se tudo passar: `wrangler deploy` do mesmo site que foi testado.
+
+Se um teste falhar, o site que está online não muda; o GitHub mostra o erro (e guarda o relatório em Actions → o run → Artifacts).
+
+O domínio está declarado em `wrangler.jsonc` (`kookadigital.com` e `www.kookadigital.com`): a Cloudflare cria o DNS e os certificados no deploy. O worker redireciona o www para o domínio principal.
+
+## Configuração (uma vez)
+
+1. **Domínio na Cloudflare.** Cloudflare → Add a domain → `kookadigital.com` → plano Free. A Cloudflare dá dois nameservers.
+2. **Nameservers no dominios.pt.** No domínio, troca os servidores DNS pelos dois da Cloudflare. Espera até a Cloudflare dizer que o domínio está **Active** (minutos a algumas horas).
+3. **Token da Cloudflare.** My Profile → API Tokens → Create Token → modelo **Edit Cloudflare Workers** → Account Resources: a vossa conta; Zone Resources: `kookadigital.com` → Create. Copia o token (só aparece uma vez).
+4. **Segredos no GitHub.** Repositório → Settings → Secrets and variables → Actions → New repository secret:
+   - `CLOUDFLARE_API_TOKEN`: o token do passo 3
+   - `CLOUDFLARE_ACCOUNT_ID`: o Account ID (Cloudflare → Workers & Pages, na coluna da direita)
+5. **Primeira publicação.** GitHub → Actions → "Testar e publicar" → Run workflow (ou faz qualquer push para `main`).
+6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`. Na base de dados do Notion, liga a integração (••• → Connections).
+7. **Email.** No Resend, verifica `kookadigital.com` (os registos DNS vão para a Cloudflare) e preenche `EMAIL_FROM`, ex.: `KOOKA <ola@kookadigital.com>`.
+
+Não ligues o repositório também em Workers & Pages → Builds: o site seria publicado duas vezes, e a segunda sem passar pelos testes.
+
+Opcional: em GitHub → Settings → Branches, proteger o `main` e exigir o check "Testes" — assim só entra no `main` o que passou nos testes (o trabalho passa a fazer-se por pull request).
 
 ## Antes de lançar
 

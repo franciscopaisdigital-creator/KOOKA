@@ -1,0 +1,119 @@
+# Testa e publica o site.
+#
+# Em cada push e pull request: verificação de tipos, build, testes rápidos (worker e site gerado)
+# e testes no browser (computador e telemóvel).
+# Só num push para o main, e só se TODOS os testes passarem, publica na Cloudflare.
+#
+# Precisa de dois segredos no GitHub (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   token da Cloudflare com o modelo "Edit Cloudflare Workers"
+#   CLOUDFLARE_ACCOUNT_ID  ID da conta (Cloudflare → Workers & Pages, coluna da direita)
+# Enquanto não existirem, os testes correm na mesma e a publicação é saltada com um aviso.
+
+name: Testar e publicar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Um push novo cancela os testes do anterior no mesmo ramo; publicações nunca correm em paralelo.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar tipos (astro check)
+        run: npm run check
+
+      - name: Construir o site
+        run: npm run build
+
+      - name: Testes rápidos (formulário e site gerado)
+        run: npm test
+
+      - name: Instalar o Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Testes no browser (computador e telemóvel)
+        run: npm run test:browser
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Guardar o relatório se algo falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes
+          path: test-results/
+          retention-days: 7
+
+      - name: Guardar o site construído
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 3
+
+  publicar:
+    name: Publicar na Cloudflare
+    needs: testes
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: producao
+      url: https://kookadigital.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # Publica exatamente o site que passou nos testes.
+      - name: Buscar o site construído
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Confirmar que os segredos existem
+        id: segredos
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CONTA" ]; then
+            echo "::warning::Faltam os segredos CLOUDFLARE_API_TOKEN e/ou CLOUDFLARE_ACCOUNT_ID no GitHub. Os testes passaram, mas o site não foi publicado."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar (wrangler deploy)
+        if: steps.segredos.outputs.ok == 'true'
+        run: npx wrangler deploy --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'

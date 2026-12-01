@@ -12,7 +12,7 @@ export const SITE = {
 
 // Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {
-  email: 'franciscopais.digital@gmail.com', // TODO: trocar pelo email do domínio (ex.: ola@kookaconsulting.pt)
+  email: 'franciscopais.digital@gmail.com', // TODO: trocar pelo email do domínio (ex.: ola@kookadigital.com)
   whatsapp: '', // TODO: só algarismos, com indicativo. Ex.: '351912345678'
   instagram: '', // TODO: URL completo do perfil, depois do 1.º post
   linkedinDiogo: '', // TODO: URL completo do perfil do Diogo

@@ -11,6 +11,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "verificar": "astro check && astro build && vitest run && playwright test",
     "cf:dev": "astro build && wrangler dev",
     "deploy": "astro build && wrangler deploy",
     "astro": "astro"
@@ -24,7 +27,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.1",
     "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.169.1"
   }
 }

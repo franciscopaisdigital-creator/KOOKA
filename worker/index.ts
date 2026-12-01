@@ -16,7 +16,14 @@ interface Execucao {
 
 export default {
   async fetch(request: Request, env: Env, ctx: Execucao): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+
+    // www.kookadigital.com → kookadigital.com (um só endereço para o Google)
+    if (url.hostname.startsWith('www.')) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
 
     if (pathname === '/api/diagnostico') {
       if (request.method !== 'POST') {

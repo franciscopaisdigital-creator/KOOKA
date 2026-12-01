@@ -20,3 +20,7 @@ Thumbs.db
 # segredos locais da função do formulário
 .dev.vars
 .wrangler/
+
+# testes
+test-results/
+playwright-report/

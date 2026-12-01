@@ -2,10 +2,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// TODO (antes de publicar): trocar pelo domínio final, ex.: 'https://kookaconsulting.pt'.
+// Domínio do site.
 // É usado no canonical, nas meta tags Open Graph, no sitemap e no robots.txt.
-// Também pode vir do ambiente: SITE_URL=https://kookaconsulting.pt npm run build
-const SITE_URL = process.env.SITE_URL ?? 'https://kooka.example';
+// Também pode vir do ambiente: SITE_URL=https://kookadigital.com npm run build
+const SITE_URL = process.env.SITE_URL ?? 'https://kookadigital.com';
 
 export default defineConfig({
   site: SITE_URL,
