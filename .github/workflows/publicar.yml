@@ -2,7 +2,7 @@
 #
 # Em cada push e pull request: verificação de tipos, build, testes rápidos (worker e site gerado)
 # e testes no browser (computador e telemóvel).
-# Só num push para o main, e só se TODOS os testes passarem, publica na Cloudflare.
+# Só no main (push ou Run workflow), e só se TODOS os testes passarem, publica na Cloudflare.
 #
 # Precisa de dois segredos no GitHub (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN   token da Cloudflare com o modelo "Edit Cloudflare Workers"
@@ -73,7 +73,7 @@ jobs:
   publicar:
     name: Publicar na Cloudflare
     needs: testes
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
