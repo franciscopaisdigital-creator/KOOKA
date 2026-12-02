@@ -38,10 +38,10 @@ export const EQUIPA = {
   },
 };
 
-// Páginas legais. Enquanto estiverem vazias, as ligações do rodapé não aparecem
-// e a do formulário fica sem destino. TODO: criar antes de lançar.
+// Páginas legais. Enquanto estiverem vazias, as ligações do rodapé não aparecem.
+// Sem cookies de análise nem de publicidade, não é preciso página de cookies (está explicado na de privacidade).
 export const LEGAL = {
-  privacidade: '', // ex.: '/privacidade/'
+  privacidade: '/privacidade/',
   cookies: '', // ex.: '/cookies/'
 };
 

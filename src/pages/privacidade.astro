@@ -1,0 +1,118 @@
+---
+// Política de Privacidade (/privacidade/). Ligada no formulário de diagnóstico e no rodapé (LEGAL.privacidade em src/config.ts).
+// Quando mudar alguma coisa, atualizar ATUALIZADA (e a data no histórico do repositório fica como versão antiga).
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Rodape from '../components/Rodape.astro';
+import { CONTACTOS, SITE } from '../config';
+
+const ATUALIZADA = { iso: '2026-12-02', texto: '2 de dezembro de 2026' };
+const email = CONTACTOS.email;
+---
+<Base
+  titulo={`Política de Privacidade — ${SITE.nome}`}
+  descricao="Que dados recolhemos quando pedes um diagnóstico à KOOKA, para que os usamos, quanto tempo os guardamos e como pedir para os apagar."
+>
+<Nav pagina="outra" />
+<main class="lg">
+<header class="lg-top">
+<p class="lg-over">Os teus dados</p>
+<h1>Política de Privacidade</h1>
+<p class="lg-lead">Quando pedes um diagnóstico, partilhas connosco alguns dados teus e do teu negócio. Aqui explicamos, sem letra miudinha, o que fazemos com eles.</p>
+<p class="lg-data">Última atualização: <time datetime={ATUALIZADA.iso}>{ATUALIZADA.texto}</time></p>
+</header>
+
+<section>
+<h2>Quem trata os teus dados</h2>
+<p>A KOOKA é o nome com que trabalham Francisco Pais e Diogo Barbosa dos Santos, profissionais independentes. Os dois são responsáveis, em conjunto, pelos dados que nos envias através deste site.</p>
+<p>Para qualquer questão sobre os teus dados, escreve para <a href={`mailto:${email}`}>{email}</a>.</p>
+</section>
+
+<section>
+<h2>Que dados recolhemos</h2>
+<ul>
+<li><strong>No formulário de diagnóstico:</strong> o nome do negócio, o website (ou, se ainda não tens, o que faz o negócio e onde), o que gostavas de melhorar, a tarefa que te rouba tempo (se a quiseres partilhar), o teu nome, o teu email e o teu telemóvel, se pedires que te liguemos.</li>
+<li><strong>Quando nos contactas</strong> por email ou WhatsApp: o que decidires enviar-nos.</li>
+<li><strong>Dados técnicos:</strong> para proteger o site e o formulário contra spam, o nosso alojamento (Cloudflare) trata o teu endereço IP e dados do navegador. Guardamos também quanto tempo demoraste a preencher o formulário, só para distinguir pessoas de robôs.</li>
+</ul>
+<p>Não precisamos de dados sensíveis (saúde, religião, opiniões políticas, etc.). Por favor, não os escrevas nos campos de texto livre.</p>
+</section>
+
+<section>
+<h2>Para que os usamos</h2>
+<ul>
+<li><strong>Preparar e enviar o teu diagnóstico</strong> e, se o pediste, ligar-te para o explicar. Fazemo-lo a teu pedido, antes de qualquer contrato (artigo 6.º, n.º 1, alínea b) do RGPD).</li>
+<li><strong>Responder às tuas mensagens</strong>, com a mesma base.</li>
+<li><strong>Dar seguimento ao teu pedido</strong> com um ou dois emails sobre esse mesmo diagnóstico. É do nosso interesse legítimo (alínea f)) e podes pedir-nos que paremos a qualquer momento.</li>
+<li><strong>Proteger o site e o formulário</strong> contra spam e abusos, também por interesse legítimo.</li>
+</ul>
+<p>Não vendemos os teus dados, não os usamos para publicidade e não te inscrevemos em newsletters. Nenhuma decisão sobre ti é tomada só por meios automáticos: o diagnóstico é sempre revisto por uma pessoa.</p>
+</section>
+
+<section>
+<h2>Quanto tempo os guardamos</h2>
+<ul>
+<li><strong>Pedidos de diagnóstico:</strong> até 12 meses depois do último contacto, se não avançarmos juntos. Depois apagamos.</li>
+<li><strong>Se te tornares cliente:</strong> enquanto durar o projeto e o acompanhamento. Os dados que constam das faturas ficam pelo prazo que a lei fiscal obriga.</li>
+<li><strong>Dados técnicos de segurança:</strong> poucos dias, nos registos do alojamento.</li>
+</ul>
+<p>Se nos pedires para apagar os teus dados mais cedo, apagamos, salvo o que a lei nos obrigue a guardar.</p>
+</section>
+
+<section>
+<h2>Quem trata os dados por nós</h2>
+<p>Usamos serviços de confiança que tratam os dados apenas para nos prestarem o serviço:</p>
+<ul>
+<li><strong>Cloudflare:</strong> alojamento do site, email do domínio e proteção contra spam.</li>
+<li><strong>Notion:</strong> onde guardamos os pedidos de diagnóstico.</li>
+<li><strong>Resend:</strong> envio dos emails de confirmação e dos avisos internos.</li>
+<li><strong>Google (Gmail):</strong> onde recebemos e respondemos aos emails.</li>
+<li><strong>WhatsApp (Meta):</strong> só se nos escreveres por lá.</li>
+</ul>
+<p>Alguns destes serviços podem tratar dados fora da União Europeia, nomeadamente nos Estados Unidos. Quando isso acontece, é com as garantias previstas no RGPD, como o Quadro de Privacidade de Dados UE-EUA ou as cláusulas contratuais-tipo aprovadas pela Comissão Europeia.</p>
+</section>
+
+<section>
+<h2>Os teus direitos</h2>
+<p>Podes, a qualquer momento e sem custos, pedir-nos para:</p>
+<ul>
+<li>saber que dados temos sobre ti e receber uma cópia;</li>
+<li>corrigir dados errados ou incompletos;</li>
+<li>apagar os teus dados;</li>
+<li>limitar ou opor-te ao uso que lhes damos (por exemplo, aos emails de seguimento);</li>
+<li>receber os dados que nos deste num formato que possas levar para outro lado.</li>
+</ul>
+<p>Basta escreveres para <a href={`mailto:${email}`}>{email}</a>. Respondemos no prazo máximo de um mês. Se achares que não tratámos bem os teus dados, podes apresentar queixa à Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">cnpd.pt</a>).</p>
+</section>
+
+<section>
+<h2>Cookies</h2>
+<p>Este site não usa cookies de publicidade nem de análise, e as fontes são servidas pelo próprio site. A verificação anti-spam da Cloudflare só corre na página do diagnóstico e serve apenas para confirmar que não és um robô. Se um dia passarmos a usar cookies que precisem da tua autorização, atualizamos esta página e pedimos-ta antes.</p>
+</section>
+
+<section>
+<h2>Alterações a esta política</h2>
+<p>Se mudarmos esta política, atualizamos a data no topo da página. Se a mudança for importante e tivermos um pedido teu em curso, avisamos-te por email.</p>
+</section>
+</main>
+<Rodape pagina="outra" />
+</Base>
+
+<style>
+.lg{max-width:760px;margin:0 auto;padding:clamp(112px,12vw,168px) 32px clamp(96px,10vw,144px);box-sizing:border-box;color:#0A1B3D}
+.lg-top{padding-bottom:clamp(40px,5vw,56px);margin-bottom:clamp(40px,5vw,56px);border-bottom:1px solid #E3E8F0}
+.lg .lg-over{margin:0 0 20px;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#006ADC}
+.lg h1{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-weight:500;letter-spacing:-.04em;line-height:1.06;font-size:clamp(38px,5vw,64px)}
+.lg .lg-lead{margin:28px 0 0;font-size:clamp(18px,1.6vw,20px);line-height:1.55;color:#44546B;text-wrap:pretty}
+.lg .lg-data{margin:24px 0 0;font-size:14px;color:#64738C}
+.lg section+section{margin-top:clamp(48px,5vw,64px)}
+.lg h2{margin:0 0 18px;font-family:'Space Grotesk',Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.2;font-size:clamp(24px,2.4vw,30px)}
+.lg p,.lg li{font-size:17px;line-height:1.65;color:#44546B;text-wrap:pretty}
+.lg p{margin:0}
+.lg p+p,.lg ul+p,.lg p+ul{margin-top:16px}
+.lg ul{margin:0;padding-left:22px}
+.lg li+li{margin-top:10px}
+.lg li::marker{color:#006ADC}
+.lg strong{font-weight:600;color:#0A1B3D}
+.lg a{color:#006ADC;text-underline-offset:3px}
+</style>

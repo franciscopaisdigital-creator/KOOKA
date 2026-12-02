@@ -35,7 +35,7 @@ beforeAll(() => {
 
 describe('páginas', () => {
   it('existem as páginas principais', () => {
-    for (const p of ['/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/404.html']) {
+    for (const p of ['/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
     }
   });
@@ -117,6 +117,13 @@ describe('ligações e ficheiros', () => {
     const ctas = [...html.matchAll(/<a [^>]*data-cta="([^"]+)"[^>]*href="([^"]+)"|<a [^>]*href="([^"]+)"[^>]*data-cta="([^"]+)"/g)];
     expect(ctas.length).toBeGreaterThan(3);
     for (const m of ctas) expect(m[2] ?? m[3]).toBe('/diagnostico/');
+  });
+
+  it('a Política de Privacidade está ligada no formulário e no rodapé de todas as páginas', () => {
+    expect(HTML['/diagnostico/index.html']).toMatch(/<a href="\/privacidade\/" target="_blank"[^>]*>Política de Privacidade<\/a>/);
+    for (const [p, html] of Object.entries(HTML)) {
+      expect(html, p).toMatch(/<footer[\s\S]*href="\/privacidade\/"[\s\S]*<\/footer>/);
+    }
   });
 
   it('o sitemap e o robots.txt usam o domínio e deixam de fora a página de agradecimento', () => {
