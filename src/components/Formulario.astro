@@ -1,7 +1,7 @@
 ---
 // Formulário do pedido de diagnóstico: três passos (negócio → o que melhorar → contacto).
 // A lógica está em src/scripts/site.ts; o envio vai para /api/diagnostico (worker/diagnostico.ts).
-import { LEGAL } from '../config';
+import { LEGAL, TURNSTILE } from '../config';
 ---
 <section id="pedido" data-sec="f1-formulario" style="position: relative; padding: clamp(56px, 6vw, 88px) 0 clamp(72px, 7vw, 104px); background: #FFFFFF; border-bottom: 1px solid #E3E8F0">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
@@ -14,7 +14,7 @@ import { LEGAL } from '../config';
 <div class="fd-pg" aria-hidden="true" style="display: flex; align-items: center; gap: 16px"><span class="fd-p0" style="display: flex; align-items: center; gap: 12px"><span class="fd-pn">01</span><span class="fd-pt">O teu negócio</span></span><span class="fd-pl fd-l0"></span><span class="fd-p1" style="display: flex; align-items: center; gap: 12px"><span class="fd-pn">02</span><span class="fd-pt">O que melhorar</span></span><span class="fd-pl fd-l1"></span><span class="fd-p2" style="display: flex; align-items: center; gap: 12px"><span class="fd-pn">03</span><span class="fd-pt">Contacto</span></span></div>
 
 <form class="fd-fields" method="post" action="/api/diagnostico" data-form="diagnostico" style="margin-top: 64px">
-<input type="hidden" name="sem_site" value="nao"><input type="hidden" name="ligar" value="sim"><label class="fd-hp" aria-hidden="true">Não preenchas este campo<input type="text" name="empresa_site" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="sem_site" value="nao"><input type="hidden" name="ligar" value="sim"><input type="hidden" name="tempo" value=""><label class="fd-hp" aria-hidden="true">Não preenchas este campo<input type="text" name="empresa_site" tabindex="-1" autocomplete="off"></label>
 
 <div class="fd-step fd-s0">
 <h2 class="fd-q" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.035em; color: #0A1B3D; text-wrap: balance">Qual é o teu negócio?</h2><p style="margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: #44546B; text-wrap: pretty">Começamos pelo básico: quem és e onde te encontramos hoje.</p>
@@ -44,6 +44,7 @@ import { LEGAL } from '../config';
 <div><button type="button" class="fd-call" role="switch" aria-checked="true" data-on-click="toggleCall"><span class="fd-sw" aria-hidden="true"></span><span style="display: block; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 500; line-height: 1.35; color: #0A1B3D">Liguem-me para explicar o diagnóstico</span><span style="display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: #64738C"><span class="fd-tel">Uma chamada curta, sem compromisso.</span><span class="fd-notel">Combinado: recebes só o email.</span></span></span></button><div class="fd-telw" style="margin-top: 16px"><label class="" style="display: block"><span class="fd-lab"><span>Telemóvel</span></span><input class="fd-in" type="tel" name="telemovel" inputmode="tel" autocomplete="tel" placeholder="912 345 678" required aria-required="true" data-on-focus="telFocus"></label><p class="fd-hint fd-telh">Só para esta chamada. Não partilhamos o teu número.</p><p class="fd-hint fd-tele" role="alert">Falta o teu número. Se preferires só o email, desliga a opção acima.</p></div></div>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64738C; text-wrap: pretty">Usamos os teus dados só para preparar o diagnóstico. Ao enviares, aceitas a <a href={LEGAL.privacidade || "#"} style="color: #44546B">Política de Privacidade</a>.</p>
 </div>
+{TURNSTILE.siteKey && <div class="cf-turnstile fd-ts" data-sitekey={TURNSTILE.siteKey} data-appearance="interaction-only" data-size="flexible" data-language="pt"></div>}
 <p class="fd-err" role="alert"></p>
 <div class="fd-acts" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 40px"><button type="button" class="fd-quiet" data-on-click="back"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>Voltar</button><button type="submit" class="k-btn" data-cta="formulario" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 32px; border: 0; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font: inherit; font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; white-space: nowrap; cursor: pointer">Pedir diagnóstico gratuito</button></div>
 </div>
@@ -55,3 +56,4 @@ import { LEGAL } from '../config';
 </div>
 </div>
 </section>
+{TURNSTILE.siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}

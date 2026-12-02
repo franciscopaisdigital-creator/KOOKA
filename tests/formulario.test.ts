@@ -153,3 +153,77 @@ describe('quando os serviços falham', () => {
     expect(estado).toBe(502);
   });
 });
+
+describe('anti-robôs: tempo e Turnstile', () => {
+  const ENV_TS: Env = { ...ENV, TURNSTILE_SECRET: 'segredo-teste' };
+
+  // Notion e Resend respondem 200; o Turnstile responde com `sucesso` (ou falha a rede).
+  function simularComTurnstile(sucesso: boolean | 'sem-rede') {
+    const chamadas: Chamada[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      chamadas.push({ url, corpo: JSON.parse(String(init.body)) });
+      if (url.includes('challenges.cloudflare.com')) {
+        if (sucesso === 'sem-rede') throw new TypeError('fetch failed');
+        return new Response(JSON.stringify({ success: sucesso, 'error-codes': sucesso ? [] : ['invalid-input-response'] }));
+      }
+      return new Response('{}', { status: 200 });
+    }));
+    return chamadas;
+  }
+
+  it('enviado em menos de 3 segundos: responde ok mas não guarda nem envia nada', async () => {
+    const chamadas = simularServicos();
+    const { estado, corpo } = await enviar({ ...VALIDO, tempo: 1200 });
+    expect(estado).toBe(200);
+    expect(corpo.ok).toBe(true);
+    expect(chamadas).toHaveLength(0);
+  });
+
+  it('com tempo normal (ou sem tempo, sem JavaScript) segue como sempre', async () => {
+    let chamadas = simularServicos();
+    expect((await enviar({ ...VALIDO, tempo: 45000 })).estado).toBe(200);
+    expect(chamadas.some((c) => c.url.includes('notion'))).toBe(true);
+    vi.unstubAllGlobals();
+    chamadas = simularServicos();
+    expect((await enviar(VALIDO)).estado).toBe(200);
+    expect(chamadas.some((c) => c.url.includes('notion'))).toBe(true);
+  });
+
+  it('sem TURNSTILE_SECRET, o Turnstile não é exigido', async () => {
+    const chamadas = simularServicos();
+    const { estado } = await enviar(VALIDO);
+    expect(estado).toBe(200);
+    expect(chamadas.some((c) => c.url.includes('challenges.cloudflare.com'))).toBe(false);
+  });
+
+  it('com TURNSTILE_SECRET e sem token: recusa sem guardar nada', async () => {
+    const chamadas = simularComTurnstile(true);
+    const { estado, corpo } = await enviar(VALIDO, ENV_TS);
+    expect(estado).toBe(403);
+    expect(corpo.mensagem).toContain('robô');
+    expect(chamadas).toHaveLength(0);
+  });
+
+  it('com token válido: confirma na Cloudflare (com o IP) e guarda', async () => {
+    const chamadas = simularComTurnstile(true);
+    const { estado } = await enviar({ ...VALIDO, 'cf-turnstile-response': 'token-bom' }, ENV_TS, { 'CF-Connecting-IP': '203.0.113.7' });
+    expect(estado).toBe(200);
+    const ts = chamadas.find((c) => c.url.includes('challenges.cloudflare.com'))!;
+    expect(ts.corpo).toEqual({ secret: 'segredo-teste', response: 'token-bom', remoteip: '203.0.113.7' });
+    expect(chamadas.some((c) => c.url.includes('notion'))).toBe(true);
+  });
+
+  it('com token recusado pela Cloudflare: 403 e nada guardado', async () => {
+    const chamadas = simularComTurnstile(false);
+    const { estado } = await enviar({ ...VALIDO, 'cf-turnstile-response': 'token-mau' }, ENV_TS);
+    expect(estado).toBe(403);
+    expect(chamadas.some((c) => c.url.includes('notion') || c.url.includes('resend'))).toBe(false);
+  });
+
+  it('se a Cloudflare não responder, o pedido verdadeiro não se perde', async () => {
+    const chamadas = simularComTurnstile('sem-rede');
+    const { estado } = await enviar({ ...VALIDO, 'cf-turnstile-response': 'token' }, ENV_TS);
+    expect(estado).toBe(200);
+    expect(chamadas.some((c) => c.url.includes('notion'))).toBe(true);
+  });
+});

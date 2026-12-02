@@ -74,8 +74,9 @@ O domínio está declarado em `wrangler.jsonc` (`kookadigital.com` e `www.kookad
    - `CLOUDFLARE_API_TOKEN`: o token do passo 3
    - `CLOUDFLARE_ACCOUNT_ID`: o Account ID (Cloudflare → Workers & Pages, na coluna da direita)
 5. **Primeira publicação.** GitHub → Actions → "Testar e publicar" → Run workflow (ou faz qualquer push para `main`).
-6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`. Na base de dados do Notion, liga a integração (••• → Connections).
+6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`, `TURNSTILE_SECRET` (secret). Na base de dados do Notion, liga a integração (••• → Connections).
 7. **Email.** No Resend, verifica `kookadigital.com` (os registos DNS vão para a Cloudflare) e preenche `EMAIL_FROM`, ex.: `KOOKA <ola@kookadigital.com>`.
+8. **Anti-robôs.** O formulário tem um campo-armadilha, ignora envios feitos em menos de 3 segundos e usa o Cloudflare Turnstile (widget "KOOKA — formulário de diagnóstico"; a chave do site está em `src/config.ts`, a secreta vai para `TURNSTILE_SECRET`). Na Cloudflare há ainda uma regra de rate limiting em `/api/diagnostico` (2 pedidos em 10 s por IP).
 
 Não ligues o repositório também em Workers & Pages → Builds: o site seria publicado duas vezes, e a segunda sem passar pelos testes.
 
