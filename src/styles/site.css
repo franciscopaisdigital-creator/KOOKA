@@ -528,30 +528,28 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 /* ===== telemóvel ===== */
 .kk-wrap{padding-left:20px!important;padding-right:20px!important}
 
-/* Quem somos no telemóvel: a mesma composição do computador, reduzida à escala do ecrã.
-   O site.ts aplica zoom = largura do ecrã / 1440 (a largura de referência do computador);
-   aqui só se aumentam as letras, em unidades dessa referência, para ficarem legíveis depois
-   de reduzidas, e dá-se mais altura ao bloco para o texto caber. */
-.sbs{height:1480px!important;transition:height .45s cubic-bezier(.4,0,.2,1)}
-.sbs.v-d,.sbs.v-f{height:1540px!important}
-.sbs .sb-t-duo{top:120px;bottom:auto!important;justify-content:flex-start}
-.sbs .sb-t .kk-mono{font-size:34px!important}
-.sbs .sb-t h2{font-size:88px!important}
-.sbs .sb-t h3{font-size:92px!important}
-.sbs .sb-t p{font-size:44px!important;line-height:1.5!important}
-.sbs .sb-t-f,.sbs .sb-t-d{top:110px!important;bottom:auto!important;justify-content:flex-start}
-.sbs .sb-t-f{left:150px!important;width:620px!important}
-.sbs .sb-t-d{left:680px!important;width:580px!important}
-.sbs .sb-back{position:static!important;order:-1;margin:0 0 30px;font-size:40px!important;gap:14px!important;align-self:flex-start}
-.sbs .sb-back svg{width:38px;height:38px}
-.sbs .sb-ln{font-size:42px!important;gap:12px!important}
-.sbs .sb-ln svg{width:34px;height:34px}
-.sbs .sb-cap2{font-size:54px!important;gap:16px!important}
-.sbs .sb-cap2 svg{width:44px;height:44px}
-.sbs .sb-bar{top:1250px;bottom:auto!important;margin-left:-400px!important;width:800px!important;height:170px!important}
-.sbs .sb-c>span:first-child{font-size:52px!important;gap:14px!important}
-.sbs .sb-c>span:first-child svg{width:40px;height:40px}
-.sbs .sb-c .kk-mono{font-size:28px!important}
+/* Quem somos no telemóvel: a vista inicial é só texto e os dois nomes;
+   tocar num nome mostra a foto dessa pessoa com o texto dela. */
+.sbs{height:auto!important;overflow:hidden;padding:76px 0 64px}
+.sbs .sb-ph{display:none;position:relative!important;top:auto;width:calc(100% - 40px);height:104vw;margin:0 20px;border-radius:18px;overflow:hidden;transform:none!important;clip-path:none!important;filter:none!important;cursor:default;transition:none!important}
+.sbs .sb-ph img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 12%;-webkit-mask-image:none!important;mask-image:none!important}
+.sbs .sb-fr,.sbs .sb-cap2{display:none!important}
+.sbs.v-d .sb-d,.sbs.v-f .sb-f{display:block;animation:sb-in .45s cubic-bezier(.2,.7,.2,1) both}
+.sbs .sb-t{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;display:none;padding:0 20px!important;align-items:flex-start!important;text-align:left!important;box-sizing:border-box}
+.sbs.v-duo .sb-t-duo,.sbs.v-d .sb-t-d,.sbs.v-f .sb-t-f{display:flex;animation:sb-in .4s cubic-bezier(.2,.7,.2,1) both}
+.sbs.v-d .sb-t-d,.sbs.v-f .sb-t-f{margin-top:32px}
+.sbs .sb-t h2,.sbs .sb-t h3{font-size:36px!important}
+.sbs .sb-t p{font-size:16.5px!important;line-height:1.55!important}
+.sbs .sb-t .kk-mono{font-size:11px!important}
+.sbs .sb-back{position:static!important;order:-1;margin:0 0 26px;font-size:14px!important}
+.sbs .sb-bar{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;display:flex!important;flex-direction:column;gap:12px;margin:36px 20px 0!important;width:auto!important;height:auto!important;background:transparent;opacity:1!important;transform:none!important;pointer-events:auto!important}
+.sbs.v-d .sb-bar,.sbs.v-f .sb-bar{display:none!important}
+.sbs .sb-bar>span[aria-hidden]{display:none}
+.sbs .sb-c{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px!important;border:1px solid rgba(10,27,61,0.14);border-radius:14px;background:#FFFFFF;text-align:left}
+.sbs .sb-c>span:first-child{font-size:19px!important}
+.sbs .sb-c .kk-mono{white-space:normal!important;font-size:10.5px!important;line-height:1.3}
+@keyframes sb-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sbs .sb-t,.sbs .sb-ph{animation:none!important}}
 }
 
 /* ===== 5. Código ===== */

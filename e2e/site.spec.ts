@@ -58,7 +58,7 @@ test('interações da página inicial', async ({ page }) => {
   await page.locator('#processo .pr-st[data-k-s="3"]').click();
   await expect(page.locator('#processo .pr-wrap')).toHaveClass(/\bp3\b/);
   // quem somos
-  await page.locator('#quem-somos [data-on-click="sbPickF"]').first().click();
+  await page.locator('#quem-somos .sb-c-f').click();
   await expect(page.locator('#quem-somos')).toHaveClass(/v-f/);
   // perguntas: abre uma resposta
   const pergunta = page.locator('#perguntas details').nth(1);

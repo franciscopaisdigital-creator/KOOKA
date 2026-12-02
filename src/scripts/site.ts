@@ -195,20 +195,6 @@ for (let i = 0; i < 5; i++) {
 }
 
 // ------------------------------------------------------------------ quem somos
-// No telemóvel, a secção inteira é a composição do computador reduzida à escala do ecrã.
-function initQuemSomos() {
-  const sec = $('.sbs');
-  if (!sec) return;
-  const ajustar = () => {
-    (sec.style as CSSStyleDeclaration & { zoom: string }).zoom = telemovel.matches
-      ? String(Math.min(1, window.innerWidth / 1440))
-      : '';
-  };
-  telemovel.addEventListener('change', ajustar);
-  window.addEventListener('resize', ajustar);
-  ajustar();
-}
-
 const vista = (v: 'duo' | 'd' | 'f'): Acao => (el) => {
   const sb = el.closest<HTMLElement>('.sb');
   if (sb) sb.className = sb.className.replace(/\bv-(duo|d|f)\b/, 'v-' + v);
@@ -334,6 +320,5 @@ $$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => A
 
 initSintonia();
 initPecas();
-initQuemSomos();
 initIA();
 initFormulario();
