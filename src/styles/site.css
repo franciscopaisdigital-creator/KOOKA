@@ -578,4 +578,7 @@ body{margin:0;background:#FFFFFF}
 .fd.senderr .fd-err{display:block}
 .fd.busy button[type=submit]{opacity:.7;pointer-events:none}
 .fd-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+/* Turnstile: invisível, só aparece se a Cloudflare precisar de uma confirmação */
+.fd-ts{margin:16px 0 0}
+.fd-ts:empty{display:none}
 .fd-in:user-invalid{border-color:#C42F1D}

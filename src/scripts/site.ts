@@ -230,6 +230,10 @@ function initFormulario() {
   const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
   const erro = $('.fd-err', form);
   let passo = 0;
+  // Anti-robôs: quanto tempo passou desde que a página abriu (o worker ignora envios em menos de 3 s)
+  // e um token novo do Turnstile depois de cada tentativa (cada token só serve uma vez).
+  const inicio = performance.now();
+  const novoTurnstile = () => (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset();
 
   const irPara = (n: number) => {
     passo = n;
@@ -291,6 +295,7 @@ function initFormulario() {
     campo('website').required = true;
     campo('atividade').required = false;
     campo('telemovel').required = true;
+    novoTurnstile();
     irPara(0);
   };
 
@@ -299,6 +304,7 @@ function initFormulario() {
     if (caixa.classList.contains('busy') || !passoValido()) return;
     const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
     dados.objetivos = $$<HTMLButtonElement>('.fd-chip.on', form).map((c) => c.value);
+    dados.tempo = Math.round(performance.now() - inicio);
     caixa.classList.add('busy');
     caixa.classList.remove('senderr');
     try {
@@ -319,6 +325,7 @@ function initFormulario() {
         ? 'Sem ligação à internet? Não conseguimos enviar o pedido. Tenta outra vez.'
         : (err as Error).message;
       caixa.classList.add('senderr');
+      novoTurnstile();
     } finally {
       caixa.classList.remove('busy');
     }

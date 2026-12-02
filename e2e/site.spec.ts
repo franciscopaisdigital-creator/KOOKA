@@ -9,6 +9,20 @@ function vigiarErros(page: Page) {
   return erros;
 }
 
+// O script do Turnstile vem da Cloudflare e só funciona no domínio verdadeiro: nos testes é
+// trocado por uma versão falsa que põe um token no formulário, como o verdadeiro faria.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/**', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.turnstile = { reset() {} };
+      document.querySelectorAll('.cf-turnstile').forEach((el) => {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = 'cf-turnstile-response'; i.value = 'token-de-teste';
+        el.appendChild(i);
+      });`,
+  }));
+});
+
 const telemovel = (page: Page) => (page.viewportSize()?.width ?? 1440) < 700;
 
 test('a página inicial abre sem erros e mostra as secções', async ({ page }) => {
@@ -111,6 +125,9 @@ test('formulário: valida cada passo e envia', async ({ page }) => {
     negocio: 'Contabilidade Ribeiro', sem_site: 'sim', atividade: 'contabilidade, em Cascais',
     objetivos: ['Aparecer no Google'], nome: 'Ana Ribeiro', email: 'ana@exemplo.pt', ligar: 'sim', telemovel: '912 345 678',
   });
+  // anti-robôs: o token do Turnstile e o tempo desde que a página abriu seguem com o pedido
+  expect(enviado['cf-turnstile-response']).toBe('token-de-teste');
+  expect(typeof enviado.tempo).toBe('number');
   expect(erros).toEqual([]);
 });
 

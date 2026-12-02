@@ -8,7 +8,8 @@
 //
 // Campos que chegam do formulário (src/components/Formulario.astro):
 //   negocio, website | sem_site=sim + atividade, objetivos[], tarefa, nome, email,
-//   ligar=sim|nao, telemovel (obrigatório com ligar=sim), empresa_site (armadilha para robôs).
+//   ligar=sim|nao, telemovel (obrigatório com ligar=sim), empresa_site (armadilha para robôs),
+//   tempo (ms desde que a página abriu), cf-turnstile-response (token do Cloudflare Turnstile).
 // O pedido conta como recebido se ficar guardado no Notion OU se o aviso por email seguir;
 // se nenhum dos dois funcionar, quem preencheu vê um erro e não fica a pensar que enviou.
 //
@@ -21,6 +22,8 @@
 //                           Enquanto estiver vazio, usa-se o remetente de teste do Resend,
 //                           que só entrega no email da própria conta: o aviso funciona,
 //                           a confirmação ao cliente fica desligada.
+//   TURNSTILE_SECRET        chave secreta do widget Turnstile (segredo). Enquanto não existir,
+//                           o Turnstile não é exigido (o resto das proteções continua ativo).
 
 export interface Env {
   NOTION_TOKEN?: string;
@@ -28,6 +31,7 @@ export interface Env {
   RESEND_API_KEY?: string;
   NOTIFY_EMAIL?: string;
   EMAIL_FROM?: string;
+  TURNSTILE_SECRET?: string;
 }
 
 export interface Contexto {
@@ -44,6 +48,8 @@ const OBJETIVOS = [
   'Poupar tempo com IA',
   'Ainda não sei',
 ] as const;
+// Envios mais rápidos do que isto (desde que a página abriu) são quase de certeza robôs.
+const TEMPO_MINIMO_MS = 3000;
 const REMETENTE_DE_TESTE = 'KOOKA <onboarding@resend.dev>';
 const VERSAO_NOTION = '2026-03-11';
 
@@ -145,6 +151,27 @@ function validar(campos: Record<string, unknown>): { pedido?: Pedido; erros: Err
       telemovel: ligar ? telemovel : texto(campos.telemovel, 40),
     },
   };
+}
+
+// ---------------------------------------------------------------- Turnstile
+
+// Confirma o token do Cloudflare Turnstile. Se a própria Cloudflare não responder,
+// deixa passar (e regista): perder um pedido verdadeiro custa mais do que um robô ocasional.
+async function turnstileValido(token: string, ip: string | null, segredo: string): Promise<boolean> {
+  try {
+    const resposta = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: segredo, response: token, ...(ip ? { remoteip: ip } : {}) }),
+    });
+    const corpo = (await resposta.json().catch(() => ({}))) as { success?: boolean; 'error-codes'?: string[] };
+    if (corpo.success === true) return true;
+    console.warn('Turnstile recusou o pedido:', corpo['error-codes'] ?? resposta.status);
+    return false;
+  } catch (erro) {
+    console.error('Turnstile indisponível, o pedido segue sem confirmação:', erro);
+    return true;
+  }
 }
 
 // ---------------------------------------------------------------- Notion
@@ -283,6 +310,7 @@ function responder(request: Request, estado: number, corpo: { ok: boolean; mensa
   );
 }
 
+const ERRO_ROBO = 'Não conseguimos confirmar que não és um robô. Atualiza a página e tenta outra vez.';
 const ERRO_GERAL = 'Não conseguimos registar o teu pedido. Tenta outra vez daqui a pouco.';
 
 // ---------------------------------------------------------------- handler
@@ -311,9 +339,22 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
   // Responde-se como se tivesse corrido bem, mas não se guarda nem se envia nada.
   if (texto(campos.empresa_site, 200) !== '') return responder(request, 200, { ok: true });
 
+  // Preenchido depressa demais para ser uma pessoa: mesmo tratamento que a armadilha.
+  const tempo = Number(campos.tempo);
+  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) return responder(request, 200, { ok: true });
+
   const { pedido, erros } = validar(campos);
   if (!pedido) {
     return responder(request, 400, { ok: false, mensagem: 'Há campos por corrigir.', erros });
+  }
+
+  // Cloudflare Turnstile: só é exigido quando a chave secreta está configurada.
+  if (env.TURNSTILE_SECRET) {
+    const token = texto(campos['cf-turnstile-response'], 2048);
+    const ip = request.headers.get('cf-connecting-ip');
+    if (!token || !(await turnstileValido(token, ip, env.TURNSTILE_SECRET))) {
+      return responder(request, 403, { ok: false, mensagem: ERRO_ROBO });
+    }
   }
 
   const [guardado, avisado] = await Promise.all([

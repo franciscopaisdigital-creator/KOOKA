@@ -31,3 +31,10 @@ export const RODAPE = {
   // Vazio: a linha "Esta página passa no nosso próprio diagnóstico" não aparece.
   medicao: '',
 };
+
+// Cloudflare Turnstile (anti-robôs do formulário). A chave do site é pública e pode estar aqui;
+// a chave secreta fica só na Cloudflare, no Worker, como segredo TURNSTILE_SECRET.
+// Vazio: o widget não aparece (e o worker só exige o Turnstile se TURNSTILE_SECRET existir).
+export const TURNSTILE = {
+  siteKey: '0x4AAAAAAGchPnn0_l6U-yDW',
+};
