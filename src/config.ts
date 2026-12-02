@@ -16,7 +16,7 @@ export const CONTACTOS = {
   whatsapp: '351938422237', // só algarismos, com indicativo
   // Mensagem que já aparece escrita quando alguém abre a conversa pelo site.
   whatsappMensagem: 'Olá! Vi o site da KOOKA e gostava de saber mais.',
-  instagram: '', // TODO: Instagram da KOOKA (o do Francisco está em EQUIPA)
+  instagram: 'https://www.instagram.com/franciscopaiis/', // por agora o do Francisco; trocar quando a KOOKA tiver conta
   linkedinDiogo: 'https://www.linkedin.com/in/diogo-santos-77b214353/',
   github: 'https://github.com/franciscopaisdigital-creator', // GitHub conjunto
 };
@@ -46,9 +46,9 @@ export const LEGAL = {
 };
 
 export const RODAPE = {
-  // TODO: medir depois de publicar (pagespeed.web.dev) e preencher, ex.: '180 kB · abre em 0,8 s · 99 / 100'.
-  // Vazio: a linha "Esta página passa no nosso próprio diagnóstico" não aparece.
-  medicao: '',
+  // Medido no PageSpeed Insights (telemóvel) a 02/12/2026: desempenho 100, LCP 1,0 s, 977 KiB.
+  // Voltar a medir quando a página mudar muito. Vazio: a linha do rodapé não aparece.
+  medicao: '977 KiB · abre em 1,0 s no telemóvel · 100 / 100',
 };
 
 // Cloudflare Turnstile (anti-robôs do formulário). A chave do site é pública e pode estar aqui;
