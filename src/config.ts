@@ -12,11 +12,30 @@ export const SITE = {
 
 // Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {
-  email: 'franciscopais.digital@gmail.com', // TODO: trocar pelo email do domínio (ex.: ola@kookadigital.com)
-  whatsapp: '', // TODO: só algarismos, com indicativo. Ex.: '351912345678'
-  instagram: '', // TODO: URL completo do perfil, depois do 1.º post
-  linkedinDiogo: '', // TODO: URL completo do perfil do Diogo
-  github: '', // TODO: URL completo
+  email: 'ola@kookadigital.com', // reencaminha para o Gmail (Cloudflare → Email Routing)
+  whatsapp: '351938422237', // só algarismos, com indicativo
+  // Mensagem que já aparece escrita quando alguém abre a conversa pelo site.
+  whatsappMensagem: 'Olá! Vi o site da KOOKA e gostava de saber mais.',
+  instagram: '', // TODO: Instagram da KOOKA (o do Francisco está em EQUIPA)
+  linkedinDiogo: 'https://www.linkedin.com/in/diogo-santos-77b214353/',
+  github: 'https://github.com/franciscopaisdigital-creator', // GitHub conjunto
+};
+
+// Link do WhatsApp com a mensagem já escrita. Vazio se não houver número.
+export const WHATSAPP_URL = CONTACTOS.whatsapp
+  ? `https://wa.me/${CONTACTOS.whatsapp}?text=${encodeURIComponent(CONTACTOS.whatsappMensagem)}`
+  : '';
+
+// Links de cada um na secção "Quem somos". Vazio: a ligação não aparece.
+export const EQUIPA = {
+  francisco: {
+    instagram: 'https://www.instagram.com/franciscopaiis/',
+    github: 'https://github.com/franciscopaisdigital-creator',
+  },
+  diogo: {
+    linkedin: 'https://www.linkedin.com/in/diogo-santos-77b214353/',
+    github: 'https://github.com/diogosantos25426',
+  },
 };
 
 // Páginas legais. Enquanto estiverem vazias, as ligações do rodapé não aparecem
