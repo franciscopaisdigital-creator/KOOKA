@@ -60,6 +60,9 @@ test('interações da página inicial', async ({ page }) => {
   // quem somos
   await page.locator('#quem-somos .sb-c-f').click();
   await expect(page.locator('#quem-somos')).toHaveClass(/v-f/);
+  // no telemóvel a vista do Francisco é um modal: fecha-se antes de continuar
+  await page.locator('#quem-somos .sb-t-f .sb-back').click();
+  await expect(page.locator('#quem-somos')).toHaveClass(/v-duo/);
   // perguntas: abre uma resposta
   const pergunta = page.locator('#perguntas details').nth(1);
   await pergunta.locator('summary').click();

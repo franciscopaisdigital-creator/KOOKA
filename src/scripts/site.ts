@@ -195,13 +195,31 @@ for (let i = 0; i < 5; i++) {
 }
 
 // ------------------------------------------------------------------ quem somos
+function aplicarVista(sb: HTMLElement, v: 'duo' | 'd' | 'f') {
+  sb.className = sb.className.replace(/\bv-(duo|d|f)\b/, 'v-' + v);
+  // No telemóvel, as vistas de cada pessoa são modais: enquanto uma está aberta,
+  // a página por trás não faz scroll.
+  document.documentElement.style.overflow = telemovel.matches && v !== 'duo' ? 'hidden' : '';
+}
 const vista = (v: 'duo' | 'd' | 'f'): Acao => (el) => {
   const sb = el.closest<HTMLElement>('.sb');
-  if (sb) sb.className = sb.className.replace(/\bv-(duo|d|f)\b/, 'v-' + v);
+  if (sb) aplicarVista(sb, v);
 };
 ACOES.sbDuo = vista('duo');
 ACOES.sbPickD = vista('d');
 ACOES.sbPickF = vista('f');
+// Fechar o modal com Escape ou tocando no fundo escurecido.
+function initQuemSomos() {
+  const sb = $('.sbs');
+  if (!sb) return;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && telemovel.matches) aplicarVista(sb, 'duo');
+  });
+  sb.addEventListener('click', (e) => {
+    if (telemovel.matches && e.target === sb) aplicarVista(sb, 'duo');
+  });
+  telemovel.addEventListener('change', () => { document.documentElement.style.overflow = ''; });
+}
 
 // ------------------------------------------------------------------ formulário do diagnóstico
 function initFormulario() {
@@ -320,5 +338,6 @@ $$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => A
 
 initSintonia();
 initPecas();
+initQuemSomos();
 initIA();
 initFormulario();

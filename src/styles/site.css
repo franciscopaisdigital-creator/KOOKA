@@ -534,22 +534,27 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 .sbs .sb-ph{display:none;position:relative!important;top:auto;width:calc(100% - 40px);height:104vw;margin:0 20px;border-radius:18px;overflow:hidden;transform:none!important;clip-path:none!important;filter:none!important;cursor:default;transition:none!important}
 .sbs .sb-ph img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 12%;-webkit-mask-image:none!important;mask-image:none!important}
 .sbs .sb-fr,.sbs .sb-cap2{display:none!important}
-.sbs.v-d .sb-d,.sbs.v-f .sb-f{display:block;animation:sb-in .45s cubic-bezier(.2,.7,.2,1) both}
+
 .sbs .sb-t{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;display:none;padding:0 20px!important;align-items:flex-start!important;text-align:left!important;box-sizing:border-box}
-.sbs.v-duo .sb-t-duo,.sbs.v-d .sb-t-d,.sbs.v-f .sb-t-f{display:flex;animation:sb-in .4s cubic-bezier(.2,.7,.2,1) both}
-.sbs.v-d .sb-t-d,.sbs.v-f .sb-t-f{margin-top:32px}
+.sbs .sb-t-duo{display:flex}
+/* As vistas de cada pessoa abrem como modal por cima da página:
+   foto em cima, texto em folha branca com scroll próprio, fundo escurecido.
+   Fecha-se no "Os dois", tocando fora ou com Escape (site.ts). */
+.sbs.v-d::before,.sbs.v-f::before{content:'';position:fixed;inset:0;z-index:90;background:rgba(7,19,48,0.55);animation:sb-fade .3s both}
+.sbs.v-d .sb-d,.sbs.v-f .sb-f{display:block;position:fixed!important;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));margin:0;width:auto;height:min(44vh,120vw);z-index:92;border-radius:18px 18px 0 0;animation:sb-up .4s cubic-bezier(.2,.7,.2,1) both}
+.sbs.v-d .sb-t-d,.sbs.v-f .sb-t-f{display:flex;position:fixed!important;left:16px!important;right:16px!important;top:calc(max(16px,env(safe-area-inset-top)) + min(44vh,120vw))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;z-index:92;margin:0;background:#FFFFFF;border-radius:0 0 18px 18px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 20px 28px!important;justify-content:flex-start;animation:sb-up .4s cubic-bezier(.2,.7,.2,1) both}
 .sbs .sb-t h2,.sbs .sb-t h3{font-size:36px!important}
 .sbs .sb-t p{font-size:16.5px!important;line-height:1.55!important}
 .sbs .sb-t .kk-mono{font-size:11px!important}
 .sbs .sb-back{position:static!important;order:-1;margin:0 0 26px;font-size:14px!important}
 .sbs .sb-bar{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;display:flex!important;flex-direction:column;gap:12px;margin:36px 20px 0!important;width:auto!important;height:auto!important;background:transparent;opacity:1!important;transform:none!important;pointer-events:auto!important}
-.sbs.v-d .sb-bar,.sbs.v-f .sb-bar{display:none!important}
 .sbs .sb-bar>span[aria-hidden]{display:none}
 .sbs .sb-c{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px!important;border:1px solid rgba(10,27,61,0.14);border-radius:14px;background:#FFFFFF;text-align:left}
 .sbs .sb-c>span:first-child{font-size:19px!important}
 .sbs .sb-c .kk-mono{white-space:normal!important;font-size:10.5px!important;line-height:1.3}
-@keyframes sb-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sbs .sb-t,.sbs .sb-ph{animation:none!important}}
+@keyframes sb-fade{from{opacity:0}to{opacity:1}}
+@keyframes sb-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sbs .sb-t,.sbs .sb-ph,.sbs.v-d::before,.sbs.v-f::before{animation:none!important}}
 }
 
 /* ===== 5. Código ===== */
