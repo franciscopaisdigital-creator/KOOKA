@@ -3,7 +3,7 @@
 // (na página inicial funde-se com o CTA final, que tem o mesmo fundo).
 // Os contactos, as redes e as páginas legais vêm de src/config.ts:
 // enquanto um campo estiver vazio, a ligação não aparece (em vez de mostrar um marcador).
-import { CONTACTOS, LEGAL, RODAPE } from '../config';
+import { CONTACTOS, LEGAL, RODAPE, WHATSAPP_URL } from '../config';
 interface Props { pagina: 'inicio' | 'outra' }
 const { pagina } = Astro.props;
 const inicio = pagina === 'inicio';
@@ -28,13 +28,13 @@ const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTA
 <div style="display: flex; flex-direction: column; min-width: 130px">
 <p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Contactos</p>
 <a class="k-fl" href={`mailto:${CONTACTOS.email}`} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">{CONTACTOS.email}</a>
-{CONTACTOS.whatsapp && <a class="k-fl" href={`https://wa.me/${CONTACTOS.whatsapp}`} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none" target="_blank" rel="noopener">WhatsApp</a>}
+{CONTACTOS.whatsapp && <a class="k-fl" href={WHATSAPP_URL} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none" target="_blank" rel="noopener">WhatsApp</a>}
 </div>
 {temRedes && (<div style="display: flex; flex-direction: column; min-width: 130px">
 <p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Redes</p>
-{CONTACTOS.instagram && <a class="k-fl" href={CONTACTOS.instagram} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Instagram</a>}
-{CONTACTOS.linkedinDiogo && <a class="k-fl" href={CONTACTOS.linkedinDiogo} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">LinkedIn do Diogo</a>}
-{CONTACTOS.github && <a class="k-fl" href={CONTACTOS.github} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">GitHub</a>}
+{CONTACTOS.instagram && <a class="k-fl" href={CONTACTOS.instagram} target="_blank" rel="noopener" style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Instagram</a>}
+{CONTACTOS.linkedinDiogo && <a class="k-fl" href={CONTACTOS.linkedinDiogo} target="_blank" rel="noopener" style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">LinkedIn do Diogo</a>}
+{CONTACTOS.github && <a class="k-fl" href={CONTACTOS.github} target="_blank" rel="noopener" style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">GitHub</a>}
 </div>)}
 </div>
 
