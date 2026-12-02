@@ -23,10 +23,11 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-tl.k-fw:hover svg{transform:translateX(3px)}
 .k-navl:hover{color:#0A1B3D!important}
 /* hero: "completos" fills once (under a second), then rests */
-@keyframes k-wipe{from{transform:translateX(-101%)}to{transform:none}}
-@keyframes k-wipe-in{from{transform:translateX(101%)}to{transform:none}}
-.k-wipe,.k-cur{animation:k-wipe .8s cubic-bezier(.6,0,.3,1) .15s both}
-.k-wipe>span{animation:k-wipe-in .8s cubic-bezier(.6,0,.3,1) .15s both}
+@keyframes k-wipe{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(101%)}100%{transform:translateX(101%)}}
+@keyframes k-wipe-in{0%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(-101%)}100%{transform:translateX(-101%)}}
+.k-wipe,.k-cur{animation:k-wipe 7.5s .15s infinite both}
+.k-wipe>span{animation:k-wipe-in 7.5s .15s infinite both}
+@media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-wipe>span{animation:none}}
 /* projects: the capture scrolls inside its window on hover or focus */
 .k-pj .k-shot{transition:transform 1.2s cubic-bezier(.3,0,.2,1)}
 .k-pj:hover .k-shot,.k-pj:focus-within .k-shot{transform:translateY(calc(-100% + 266px));transition-duration:6s}
@@ -172,6 +173,7 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .pp .kk-inc-d{margin-top:0;transition:grid-template-rows 0.5s cubic-bezier(0.4,0,0.2,1),margin-top 0.5s cubic-bezier(0.4,0,0.2,1)}
 .pp .kk-inc.on .kk-inc-d{margin-top:10px}
 .pp .kk-as{transition:opacity 0.5s cubic-bezier(0.4,0,0.2,1),transform 0.5s cubic-bezier(0.4,0,0.2,1)}
+@media (min-width:700px){.pp .pp-stage .kk-as{top:-48px}}
 @media (prefers-reduced-motion: reduce){.pp-g,.pp-t,.pp-it,.pp-stage,.kk-as{transition:none!important}}
 @keyframes k2-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes kk-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -205,10 +207,11 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-tl.k-fw:hover svg{transform:translateX(3px)}
 .k-navl:hover{color:#0A1B3D!important}
 /* hero: "completos" fills once (under a second), then rests */
-@keyframes k-wipe{from{transform:translateX(-101%)}to{transform:none}}
-@keyframes k-wipe-in{from{transform:translateX(101%)}to{transform:none}}
-.k-wipe,.k-cur{animation:k-wipe .8s cubic-bezier(.6,0,.3,1) .15s both}
-.k-wipe>span{animation:k-wipe-in .8s cubic-bezier(.6,0,.3,1) .15s both}
+@keyframes k-wipe{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(101%)}100%{transform:translateX(101%)}}
+@keyframes k-wipe-in{0%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(-101%)}100%{transform:translateX(-101%)}}
+.k-wipe,.k-cur{animation:k-wipe 7.5s .15s infinite both}
+.k-wipe>span{animation:k-wipe-in 7.5s .15s infinite both}
+@media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-wipe>span{animation:none}}
 /* projects: the capture scrolls inside its window on hover or focus */
 .k-pj .k-shot{transition:transform 1.2s cubic-bezier(.3,0,.2,1)}
 .k-pj:hover .k-shot,.k-pj:focus-within .k-shot{transform:translateY(calc(-100% + 266px));transition-duration:6s}
@@ -525,29 +528,30 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 /* ===== telemóvel ===== */
 .kk-wrap{padding-left:20px!important;padding-right:20px!important}
 
-.sbs{height:auto!important;padding-top:404px;overflow:hidden}
-.sbs .sb-ph{top:0;width:50%;height:320px;transform:none!important;clip-path:inset(0 0 0 0);filter:none!important;transition:left .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1),clip-path .5s cubic-bezier(.4,0,.2,1)!important}
-.sbs .sb-d{left:0}
-.sbs .sb-f{left:50%;right:auto}
-.sbs .sb-ph img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 18%;-webkit-mask-image:none!important;mask-image:none!important}
-.sbs .sb-fr,.sbs .sb-cap2{display:none!important}
-.sbs.v-d .sb-d{width:100%}
-.sbs.v-d .sb-f{left:100%;clip-path:inset(0 0 0 100%)}
-.sbs.v-f .sb-f{left:0;width:100%}
-.sbs.v-f .sb-d{width:0;clip-path:inset(0 100% 0 0)}
-.sbs .sb-bar{left:0!important;right:0;margin-left:0!important;top:320px;bottom:auto!important;width:auto!important;height:84px!important;background:#EEF2F8;opacity:1!important;transform:none!important;pointer-events:auto!important}
-.sbs .sb-c{padding:0 20px!important}
-.sbs .sb-c>span:first-child{font-size:19px!important}
-.sbs .sb-c .kk-mono{white-space:normal!important;font-size:10px!important;line-height:1.3}
-.sbs.v-d .sb-c-d,.sbs.v-f .sb-c-f{color:#006ADC}
-.sbs.v-d .sb-c-d::before,.sbs.v-f .sb-c-f::before{opacity:1}
-.sbs .sb-t{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;display:none;padding:40px 20px 72px!important;align-items:flex-start!important;text-align:left!important;opacity:1!important;transform:none!important;pointer-events:auto!important;border-top:1px solid #D5DEEA}
-.sbs.v-duo .sb-t-duo,.sbs.v-d .sb-t-d,.sbs.v-f .sb-t-f{display:flex;animation:sb-in .4s cubic-bezier(.2,.7,.2,1) both}
-.sbs .sb-t h2,.sbs .sb-t h3{font-size:36px!important}
-.sbs .sb-t p{font-size:16.5px!important}
-.sbs .sb-back{position:static!important;order:9;margin-top:28px}
-@keyframes sb-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sbs .sb-t{animation:none!important}.sbs .sb-ph{transition:none!important}}
+/* Quem somos no telemóvel: a mesma composição do computador, reduzida à escala do ecrã.
+   O site.ts aplica zoom = largura do ecrã / 1440 (a largura de referência do computador);
+   aqui só se aumentam as letras, em unidades dessa referência, para ficarem legíveis depois
+   de reduzidas, e dá-se mais altura ao bloco para o texto caber. */
+.sbs{height:1480px!important;transition:height .45s cubic-bezier(.4,0,.2,1)}
+.sbs.v-d,.sbs.v-f{height:1540px!important}
+.sbs .sb-t-duo{top:120px;bottom:auto!important;justify-content:flex-start}
+.sbs .sb-t .kk-mono{font-size:34px!important}
+.sbs .sb-t h2{font-size:88px!important}
+.sbs .sb-t h3{font-size:92px!important}
+.sbs .sb-t p{font-size:44px!important;line-height:1.5!important}
+.sbs .sb-t-f,.sbs .sb-t-d{top:110px!important;bottom:auto!important;justify-content:flex-start}
+.sbs .sb-t-f{left:150px!important;width:620px!important}
+.sbs .sb-t-d{left:680px!important;width:580px!important}
+.sbs .sb-back{position:static!important;order:-1;margin:0 0 30px;font-size:40px!important;gap:14px!important;align-self:flex-start}
+.sbs .sb-back svg{width:38px;height:38px}
+.sbs .sb-ln{font-size:42px!important;gap:12px!important}
+.sbs .sb-ln svg{width:34px;height:34px}
+.sbs .sb-cap2{font-size:54px!important;gap:16px!important}
+.sbs .sb-cap2 svg{width:44px;height:44px}
+.sbs .sb-bar{top:1250px;bottom:auto!important;margin-left:-400px!important;width:800px!important;height:170px!important}
+.sbs .sb-c>span:first-child{font-size:52px!important;gap:14px!important}
+.sbs .sb-c>span:first-child svg{width:40px;height:40px}
+.sbs .sb-c .kk-mono{font-size:28px!important}
 }
 
 /* ===== 5. Código ===== */

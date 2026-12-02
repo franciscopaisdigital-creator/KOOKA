@@ -99,8 +99,10 @@ function initPecas() {
   telemovel.addEventListener('change', arrumar);
 
   let atual = -2;
+  let alvo = -2;
+  let cadencia = 0;
   let jaSaiu = false;
-  const mostrar = (i: number) => {
+  const aplicar = (i: number) => {
     if (i === atual) return;
     atual = i;
     pp.classList.add('in');
@@ -108,6 +110,22 @@ function initPecas() {
     if (i >= 0) jaSaiu = true;
     pp.classList.toggle('was', jaSaiu);
     $$('[data-k-c]', pp).forEach((el) => el.classList.toggle('on', el.dataset.kC === String(i)));
+  };
+  // As peças passam sempre uma a uma, mesmo num scroll grande: o índice mostrado
+  // aproxima-se do alvo um passo de cada vez, com uma pausa entre passos.
+  const seguir = () => {
+    if (atual === alvo) { cadencia = 0; return; }
+    aplicar(atual + Math.sign(alvo - atual));
+    cadencia = window.setTimeout(seguir, 280);
+  };
+  const mostrar = (i: number, direto = false) => {
+    alvo = i;
+    if (direto || semAnimacao.matches) {
+      if (cadencia) { clearTimeout(cadencia); cadencia = 0; }
+      aplicar(i);
+      return;
+    }
+    if (!cadencia) seguir();
   };
   const posicao = () => -pp.getBoundingClientRect().top;
   const atualizar = () => {
@@ -131,7 +149,7 @@ function initPecas() {
 
   for (let i = 0; i < 8; i++) {
     ACOES['go' + i] = () => {
-      mostrar(i);
+      mostrar(i, true);
       const alvo = PP_PRIMEIRO + i * PP_PASSO + PP_PASSO / 2;
       window.scrollBy({ top: alvo - posicao(), behavior: semAnimacao.matches ? 'auto' : 'smooth' });
     };
@@ -177,6 +195,20 @@ for (let i = 0; i < 5; i++) {
 }
 
 // ------------------------------------------------------------------ quem somos
+// No telemóvel, a secção inteira é a composição do computador reduzida à escala do ecrã.
+function initQuemSomos() {
+  const sec = $('.sbs');
+  if (!sec) return;
+  const ajustar = () => {
+    (sec.style as CSSStyleDeclaration & { zoom: string }).zoom = telemovel.matches
+      ? String(Math.min(1, window.innerWidth / 1440))
+      : '';
+  };
+  telemovel.addEventListener('change', ajustar);
+  window.addEventListener('resize', ajustar);
+  ajustar();
+}
+
 const vista = (v: 'duo' | 'd' | 'f'): Acao => (el) => {
   const sb = el.closest<HTMLElement>('.sb');
   if (sb) sb.className = sb.className.replace(/\bv-(duo|d|f)\b/, 'v-' + v);
@@ -302,5 +334,6 @@ $$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => A
 
 initSintonia();
 initPecas();
+initQuemSomos();
 initIA();
 initFormulario();

@@ -1,5 +1,7 @@
 ---
-// Rodapé. Os contactos, as redes e as páginas legais vêm de src/config.ts:
+// Rodapé: um único componente, usado em todas as páginas, com a faixa escura incluída
+// (na página inicial funde-se com o CTA final, que tem o mesmo fundo).
+// Os contactos, as redes e as páginas legais vêm de src/config.ts:
 // enquanto um campo estiver vazio, a ligação não aparece (em vez de mostrar um marcador).
 import { CONTACTOS, LEGAL, RODAPE } from '../config';
 interface Props { pagina: 'inicio' | 'outra' }
@@ -8,7 +10,7 @@ const inicio = pagina === 'inicio';
 const base = inicio ? '' : '/';
 const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTACTOS.github);
 ---
-<footer data-sec="11-rodape" style={`position: relative; padding: ${inicio ? "clamp(96px, 10vw, 144px)" : "72px"} 0 0`}>
+<footer class="k-dark" data-sec="11-rodape" style="position: relative; padding: clamp(96px, 10vw, 144px) 0 0; background: #071330; color: #FFFFFF">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 48px">
 <div style="max-width: 340px">
