@@ -22,10 +22,13 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-tl:hover svg{transform:translate(2px,-2px)}
 .k-tl.k-fw:hover svg{transform:translateX(3px)}
 .k-navl:hover{color:#0A1B3D!important}
-/* hero: "completos" fills once (under a second), then rests */
-@keyframes k-wipe{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(101%)}100%{transform:translateX(101%)}}
-@keyframes k-wipe-in{0%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(-101%)}100%{transform:translateX(-101%)}}
-.k-wipe,.k-cur{animation:k-wipe 7.5s .15s infinite both}
+/* hero: o cursor aparece, preenche "completos", fica, desaparece; o realce fica um momento,
+   apaga-se no sítio, pausa, e volta ao início (7,5 s por ciclo) */
+@keyframes k-wipe{0%,3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}80%{transform:none;opacity:1}85%,100%{transform:none;opacity:0}}
+@keyframes k-wipe-in{0%,3%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}14%,100%{transform:none}}
+@keyframes k-cur{0%{transform:translateX(-101%);opacity:0}3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}62%{transform:none;opacity:1}67%,100%{transform:none;opacity:0}}
+.k-wipe{animation:k-wipe 7.5s .15s infinite both}
+.k-cur{animation:k-cur 7.5s .15s infinite both}
 .k-wipe>span{animation:k-wipe-in 7.5s .15s infinite both}
 @media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-wipe>span{animation:none}}
 /* projects: the capture scrolls inside its window on hover or focus */
@@ -206,10 +209,13 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-tl:hover svg{transform:translate(2px,-2px)}
 .k-tl.k-fw:hover svg{transform:translateX(3px)}
 .k-navl:hover{color:#0A1B3D!important}
-/* hero: "completos" fills once (under a second), then rests */
-@keyframes k-wipe{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(101%)}100%{transform:translateX(101%)}}
-@keyframes k-wipe-in{0%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}11%{transform:none}72%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}83%{transform:translateX(-101%)}100%{transform:translateX(-101%)}}
-.k-wipe,.k-cur{animation:k-wipe 7.5s .15s infinite both}
+/* hero: o cursor aparece, preenche "completos", fica, desaparece; o realce fica um momento,
+   apaga-se no sítio, pausa, e volta ao início (7,5 s por ciclo) */
+@keyframes k-wipe{0%,3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}80%{transform:none;opacity:1}85%,100%{transform:none;opacity:0}}
+@keyframes k-wipe-in{0%,3%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}14%,100%{transform:none}}
+@keyframes k-cur{0%{transform:translateX(-101%);opacity:0}3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}62%{transform:none;opacity:1}67%,100%{transform:none;opacity:0}}
+.k-wipe{animation:k-wipe 7.5s .15s infinite both}
+.k-cur{animation:k-cur 7.5s .15s infinite both}
 .k-wipe>span{animation:k-wipe-in 7.5s .15s infinite both}
 @media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-wipe>span{animation:none}}
 /* projects: the capture scrolls inside its window on hover or focus */
