@@ -610,3 +610,9 @@ body{margin:0;background:#FFFFFF}
 .k-langl.on{color:#006ADC}
 .k-langl.on::after{content:'';width:6px;height:6px;border-radius:50%;background:#006ADC}
 @media (max-width:699px){.k-langm{right:-48px}}
+
+/* ===== Botão do tema (lua/sol, ao lado do globo) ===== */
+.k-tema{margin-right:10px}
+.k-tema .k-tema-sol{display:none}
+html.dark .k-tema .k-tema-sol{display:block}
+html.dark .k-tema .k-tema-lua{display:none}

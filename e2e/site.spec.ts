@@ -149,17 +149,32 @@ test('formulário: sem chamada não pede o telemóvel; se o envio falhar, mostra
 
 test('o seletor de língua troca entre português e inglês', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.k-langb').click();
+  await page.locator('.k-lang .k-langb').click();
   await expect(page.locator('.k-lang')).toHaveClass(/open/);
   await page.locator('.k-langl', { hasText: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator('h1')).toContainText('done right');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   // e de volta ao português
-  await page.locator('.k-langb').click();
+  await page.locator('.k-lang .k-langb').click();
   await page.locator('.k-langl', { hasText: 'Português' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('h1')).toContainText('completos');
+});
+
+test('o tema escuro liga, fica guardado e volta ao claro', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.locator('.k-tema').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('.k-tema')).toHaveAttribute('aria-pressed', 'true');
+  // a escolha sobrevive a recarregar e a mudar de página
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.goto('/diagnostico/');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.locator('.k-tema').click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
 });
 
 test('a página 404 responde', async ({ page }) => {

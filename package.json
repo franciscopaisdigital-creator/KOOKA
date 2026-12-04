@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/traduzir.mjs",
+    "build": "astro build && node scripts/traduzir.mjs && node scripts/tema.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
