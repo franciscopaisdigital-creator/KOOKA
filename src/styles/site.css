@@ -432,7 +432,7 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 .fd.telerr .fd-tele{display:block}.fd.telerr .fd-telh{display:none}
 .fd.telerr .fd-telw .fd-in{border-color:#C42F1D;box-shadow:0 0 0 3px rgba(196,47,29,.12)}
 .fd-notel{display:block}.fd.call .fd-notel{display:none}
-.fd-okcall{display:none}.fd.call .fd-okcall{display:inline}
+
 .fd-ok{display:none}.fd.sent .fd-ok{display:flex;animation:fd-in .4s cubic-bezier(.2,.7,.2,1) both}
 .fd.sent .fd-fields{display:none!important}
 .fd-quiet{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:#44546B;cursor:pointer;transition:color .2s}
