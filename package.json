@@ -8,14 +8,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/traduzir.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
     "test:browser": "playwright test",
     "verificar": "astro check && astro build && vitest run && playwright test",
-    "cf:dev": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy",
+    "cf:dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
     "astro": "astro"
   },
   "dependencies": {

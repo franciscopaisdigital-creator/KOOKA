@@ -54,6 +54,17 @@ Para testar o envio do formulário no computador, copia `.dev.vars.example` para
 - `tests/site.test.ts`: o site gerado — âncoras e ligações sem destino, imagens em falta, texto alternativo, ids repetidos, marcadores por preencher, title/description/canonical, sitemap e robots, formulário alinhado com o worker.
 - `e2e/site.spec.ts`: no Chromium, em computador (1440px) e telemóvel (Pixel 7): erros na consola, scroll horizontal, menu, interações das secções, formulário passo a passo e página 404.
 
+## Inglês
+
+O site existe em português (`/`) e em inglês (`/en/`), com o seletor de língua no globo da navbar.
+A versão inglesa não se edita à mão: é gerada no build por `scripts/traduzir.mjs` a partir das
+páginas portuguesas e do dicionário `scripts/traducoes.json` (frase portuguesa → frase inglesa).
+
+**Quem mudar texto do site tem de acrescentar a tradução ao dicionário.** Se faltar alguma frase,
+o build falha e diz exatamente quais são — basta copiá-las para o `traducoes.json` e traduzir.
+O formulário diz ao worker de que língua veio o pedido (campo escondido `lang`): as mensagens de
+validação e o email de confirmação saem na língua certa, e o aviso interno marca os pedidos em inglês.
+
 ## Publicação automática
 
 `.github/workflows/publicar.yml`, no GitHub Actions:

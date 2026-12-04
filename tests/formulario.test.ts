@@ -133,6 +133,43 @@ describe('pedido com erros', () => {
   });
 });
 
+describe('pedidos vindos da versão inglesa', () => {
+  it('responde e confirma em inglês, e avisa-nos da língua', async () => {
+    const chamadas = simularServicos();
+    const { estado } = await enviar({ ...VALIDO, lang: 'en' });
+    expect(estado).toBe(200);
+    const emails = chamadas.filter((c) => c.url.includes('resend'));
+    expect(emails.find((e) => e.corpo.to === 'nos@kooka.test')!.corpo.text).toContain('inglês');
+    const confirmacao = emails.find((e) => e.corpo.to === 'ana@exemplo.pt')!;
+    expect(confirmacao.corpo.subject).toBe('Audit request received');
+    expect(confirmacao.corpo.text).toContain('Hello, Ana.');
+  });
+
+  it('valida em inglês', async () => {
+    simularServicos();
+    const { estado, corpo } = await enviar({ ...VALIDO, lang: 'en', email: 'ana@' });
+    expect(estado).toBe(400);
+    expect(corpo.erros.email).toBe('Please check the email address.');
+  });
+
+  it('sem JavaScript, redireciona para a página inglesa de agradecimento', async () => {
+    simularServicos();
+    const dados = new FormData();
+    for (const [k, v] of Object.entries({ ...VALIDO, lang: 'en' })) {
+      if (Array.isArray(v)) v.forEach((x) => dados.append(k, x));
+      else dados.append(k, String(v));
+    }
+    const request = new Request('https://kooka.test/api/diagnostico', {
+      method: 'POST',
+      headers: { Origin: 'https://kooka.test' },
+      body: dados,
+    });
+    const resposta = await tratarDiagnostico({ request, env: ENV, waitUntil: () => {} });
+    expect(resposta.status).toBe(303);
+    expect(resposta.headers.get('location')).toBe('/en/diagnostico/obrigado/');
+  });
+});
+
 describe('quando os serviços falham', () => {
   it('se o Notion falhar mas o aviso seguir, o pedido conta como recebido', async () => {
     simularServicos({ notion: 500 });

@@ -14,5 +14,12 @@ export default defineConfig({
   // A Cloudflare comprime a resposta (gzip/brotli), por isso o custo é mínimo.
   compressHTML: false,
   // A página de agradecimento não entra no sitemap.
-  integrations: [sitemap({ filter: (pagina) => !pagina.includes('/obrigado/') })],
+  integrations: [
+    sitemap({
+      filter: (pagina) => !pagina.includes('/obrigado/'),
+      // As páginas inglesas são geradas depois do build (scripts/traduzir.mjs),
+      // por isso entram aqui à mão.
+      customPages: ['/en/', '/en/diagnostico/', '/en/privacidade/'].map((p) => SITE_URL + p),
+    }),
+  ],
 });

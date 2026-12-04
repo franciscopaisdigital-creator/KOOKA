@@ -53,7 +53,44 @@ const TEMPO_MINIMO_MS = 3000;
 const REMETENTE_DE_TESTE = 'KOOKA <onboarding@resend.dev>';
 const VERSAO_NOTION = '2026-03-11';
 
+type Lang = 'pt' | 'en';
+
+// Mensagens para quem preenche o formulário, na língua da página de onde veio.
+const MSG = {
+  pt: {
+    negocio: 'Diz-nos o nome do negócio.',
+    atividade: 'Diz-nos o que faz o teu negócio, e onde.',
+    website: 'Confirma o endereço do website.',
+    nome: 'Diz-nos o teu nome.',
+    email: 'Confirma o email.',
+    telemovel: 'Falta o teu número. Se preferires só o email, desliga a opção da chamada.',
+    recusado: 'Pedido recusado.',
+    lerFormulario: 'Não conseguimos ler o formulário.',
+    porCorrigir: 'Há campos por corrigir.',
+    robo: 'Não conseguimos confirmar que não és um robô. Atualiza a página e tenta outra vez.',
+    geral: 'Não conseguimos registar o teu pedido. Tenta outra vez daqui a pouco.',
+    falhaTitulo: 'Não foi possível enviar o pedido.',
+    falhaVoltar: 'Voltar ao formulário',
+  },
+  en: {
+    negocio: 'Tell us the name of your business.',
+    atividade: 'Tell us what your business does, and where.',
+    website: 'Please check the website address.',
+    nome: 'Tell us your name.',
+    email: 'Please check the email address.',
+    telemovel: "Your number is missing. If you'd rather stick to email, turn off the call option.",
+    recusado: 'Request refused.',
+    lerFormulario: "We couldn't read the form.",
+    porCorrigir: 'Some fields need fixing.',
+    robo: "We couldn't confirm you're not a robot. Refresh the page and try again.",
+    geral: "We couldn't register your request. Please try again in a moment.",
+    falhaTitulo: "We couldn't send your request.",
+    falhaVoltar: 'Back to the form',
+  },
+} as const;
+
 interface Pedido {
+  lang: Lang;
   negocio: string;
   semSite: boolean;
   website: string;
@@ -100,11 +137,12 @@ function normalizarUrl(valor: string): string | null {
   }
 }
 
-function validar(campos: Record<string, unknown>): { pedido?: Pedido; erros: Erros } {
+function validar(campos: Record<string, unknown>, lang: Lang): { pedido?: Pedido; erros: Erros } {
   const erros: Erros = {};
+  const m = MSG[lang];
 
   const negocio = texto(campos.negocio, 160);
-  if (negocio.length < 2) erros.negocio = 'Diz-nos o nome do negócio.';
+  if (negocio.length < 2) erros.negocio = m.negocio;
 
   // Com website, precisamos do endereço; sem website, do que faz o negócio e onde.
   const semSite = sim(campos.sem_site);
@@ -112,10 +150,10 @@ function validar(campos: Record<string, unknown>): { pedido?: Pedido; erros: Err
   let atividade = '';
   if (semSite) {
     atividade = texto(campos.atividade, 300);
-    if (atividade.length < 2) erros.atividade = 'Diz-nos o que faz o teu negócio, e onde.';
+    if (atividade.length < 2) erros.atividade = m.atividade;
   } else {
     const url = normalizarUrl(texto(campos.website, 300));
-    if (!url) erros.website = 'Confirma o endereço do website.';
+    if (!url) erros.website = m.website;
     website = url ?? '';
   }
 
@@ -123,22 +161,23 @@ function validar(campos: Record<string, unknown>): { pedido?: Pedido; erros: Err
   const objetivos = lista.filter((o): o is string => (OBJETIVOS as readonly string[]).includes(o as string));
 
   const nome = texto(campos.nome, 120);
-  if (nome.length < 2) erros.nome = 'Diz-nos o teu nome.';
+  if (nome.length < 2) erros.nome = m.nome;
 
   const email = texto(campos.email, 200);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = 'Confirma o email.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = m.email;
 
   // A chamada vem ligada por omissão: com ela, o telemóvel é obrigatório.
   const ligar = sim(campos.ligar);
   const telemovel = texto(campos.telemovel, 40);
   if (ligar && telemovel.replace(/\D/g, '').length < 9) {
-    erros.telemovel = 'Falta o teu número. Se preferires só o email, desliga a opção da chamada.';
+    erros.telemovel = m.telemovel;
   }
 
   if (Object.keys(erros).length > 0) return { erros };
   return {
     erros,
     pedido: {
+      lang,
       negocio,
       semSite,
       website,
@@ -242,6 +281,7 @@ function avisoInterno(pedido: Pedido) {
     ...(pedido.semSite ? [['O que faz e onde', pedido.atividade] as [string, string]] : []),
     ['Quer melhorar', pedido.objetivos.join(', ') || '—'],
     ['Tarefa que rouba tempo', pedido.tarefa || '—'],
+    ...(pedido.lang === 'en' ? [['Língua', 'inglês (respondam em inglês)'] as [string, string]] : []),
     ['Nome', pedido.nome],
     ['Email', pedido.email],
     ['Ligar para explicar', pedido.ligar ? 'Sim' : 'Não, só email'],
@@ -266,7 +306,14 @@ function avisoInterno(pedido: Pedido) {
 // Confirmação para quem preencheu (só sai com domínio verificado no Resend).
 function confirmacao(pedido: Pedido) {
   const primeiroNome = pedido.nome.split(/\s+/)[0];
-  const paragrafos = [
+  const paragrafos = pedido.lang === 'en' ? [
+    `Hello, ${primeiroNome}.`,
+    `We've received the audit request for ${pedido.negocio}.`,
+    "The audit lands in this inbox within 2 working days: what's working, what's missing, what we recommend and what it usually costs. It's free and commits you to nothing.",
+    'Then, if it makes sense, we talk for 20 minutes.' + (pedido.ligar ? ' We\'ll call the number you left us.' : ''),
+    "If you'd like to add anything, just reply to this email.",
+    'Francisco and Diogo\nKOOKA',
+  ] : [
     `Olá, ${primeiroNome}.`,
     `Recebemos o pedido de diagnóstico para ${pedido.negocio}.`,
     'O diagnóstico chega a este email em até 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
@@ -275,7 +322,7 @@ function confirmacao(pedido: Pedido) {
     'Francisco e Diogo\nKOOKA',
   ];
   return {
-    subject: 'Pedido de diagnóstico recebido',
+    subject: pedido.lang === 'en' ? 'Audit request received' : 'Pedido de diagnóstico recebido',
     text: paragrafos.join('\n\n'),
     html:
       '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px">' +
@@ -286,7 +333,7 @@ function confirmacao(pedido: Pedido) {
 
 // ---------------------------------------------------------------- resposta
 
-function responder(request: Request, estado: number, corpo: { ok: boolean; mensagem?: string; erros?: Erros }) {
+function responder(request: Request, estado: number, corpo: { ok: boolean; mensagem?: string; erros?: Erros }, lang: Lang = 'pt') {
   // O formulário envia por fetch e pede JSON. Sem JavaScript, o browser envia o formulário
   // normalmente: aí respondemos com um redirecionamento ou com uma página simples de erro.
   if ((request.headers.get('accept') ?? '').includes('application/json')) {
@@ -296,22 +343,19 @@ function responder(request: Request, estado: number, corpo: { ok: boolean; mensa
     });
   }
   if (corpo.ok) {
-    return new Response(null, { status: 303, headers: { Location: '/diagnostico/obrigado/' } });
+    return new Response(null, { status: 303, headers: { Location: lang === 'en' ? '/en/diagnostico/obrigado/' : '/diagnostico/obrigado/' } });
   }
   const detalhes = [corpo.mensagem, ...Object.values(corpo.erros ?? {})].filter(Boolean) as string[];
   return new Response(
-    '<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<title>Não foi possível enviar — KOOKA</title>' +
+    `<!doctype html><html lang="${lang === 'en' ? 'en' : 'pt-PT'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
+      `<title>${MSG[lang].falhaTitulo} — KOOKA</title>` +
       '<body style="font-family:Arial,sans-serif;max-width:560px;margin:15vh auto;padding:0 24px;color:#0A1B3D">' +
-      '<h1 style="font-size:28px">Não foi possível enviar o pedido.</h1>' +
+      `<h1 style="font-size:28px">${MSG[lang].falhaTitulo}</h1>` +
       `<ul>${detalhes.map((d) => `<li>${escapar(d)}</li>`).join('')}</ul>` +
-      '<p><a href="/diagnostico/" style="color:#006ADC">Voltar ao formulário</a></p></body></html>',
+      `<p><a href="${lang === 'en' ? '/en/diagnostico/' : '/diagnostico/'}" style="color:#006ADC">${MSG[lang].falhaVoltar}</a></p></body></html>`,
     { status: estado, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   );
 }
-
-const ERRO_ROBO = 'Não conseguimos confirmar que não és um robô. Atualiza a página e tenta outra vez.';
-const ERRO_GERAL = 'Não conseguimos registar o teu pedido. Tenta outra vez daqui a pouco.';
 
 // ---------------------------------------------------------------- handler
 
@@ -325,27 +369,30 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
     } catch {
       // origem inválida (ex.: "null"): fica recusado
     }
-    if (!mesmaOrigem) return responder(request, 403, { ok: false, mensagem: 'Pedido recusado.' });
+    if (!mesmaOrigem) return responder(request, 403, { ok: false, mensagem: MSG.pt.recusado });
   }
 
   let campos: Record<string, unknown>;
   try {
     campos = await lerCampos(request);
   } catch {
-    return responder(request, 400, { ok: false, mensagem: 'Não conseguimos ler o formulário.' });
+    return responder(request, 400, { ok: false, mensagem: MSG.pt.lerFormulario });
   }
+
+  // A língua da página de onde veio o pedido decide a língua das respostas e dos emails.
+  const lang: Lang = campos.lang === 'en' ? 'en' : 'pt';
 
   // Campo-armadilha: está escondido, por isso só um robô o preenche.
   // Responde-se como se tivesse corrido bem, mas não se guarda nem se envia nada.
-  if (texto(campos.empresa_site, 200) !== '') return responder(request, 200, { ok: true });
+  if (texto(campos.empresa_site, 200) !== '') return responder(request, 200, { ok: true }, lang);
 
   // Preenchido depressa demais para ser uma pessoa: mesmo tratamento que a armadilha.
   const tempo = Number(campos.tempo);
-  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) return responder(request, 200, { ok: true });
+  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) return responder(request, 200, { ok: true }, lang);
 
-  const { pedido, erros } = validar(campos);
+  const { pedido, erros } = validar(campos, lang);
   if (!pedido) {
-    return responder(request, 400, { ok: false, mensagem: 'Há campos por corrigir.', erros });
+    return responder(request, 400, { ok: false, mensagem: MSG[lang].porCorrigir, erros }, lang);
   }
 
   // Cloudflare Turnstile: só é exigido quando a chave secreta está configurada.
@@ -353,7 +400,7 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
     const token = texto(campos['cf-turnstile-response'], 2048);
     const ip = request.headers.get('cf-connecting-ip');
     if (!token || !(await turnstileValido(token, ip, env.TURNSTILE_SECRET))) {
-      return responder(request, 403, { ok: false, mensagem: ERRO_ROBO });
+      return responder(request, 403, { ok: false, mensagem: MSG[lang].robo }, lang);
     }
   }
 
@@ -368,7 +415,7 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
 
   if (!guardado && !avisado) {
     console.error('Pedido de diagnóstico perdido: nem Notion nem email funcionaram.');
-    return responder(request, 502, { ok: false, mensagem: ERRO_GERAL });
+    return responder(request, 502, { ok: false, mensagem: MSG[lang].geral }, lang);
   }
 
   // Confirmação a quem preencheu: só com remetente de domínio verificado.
@@ -380,5 +427,5 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
     );
   }
 
-  return responder(request, 200, { ok: true });
+  return responder(request, 200, { ok: true }, lang);
 }

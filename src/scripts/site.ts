@@ -22,6 +22,20 @@ function menu(aberto: boolean) {
   $('.k-mb', nav)?.setAttribute('aria-expanded', String(aberto));
 }
 ACOES.toggleMenu = () => menu(!nav?.classList.contains('mopen'));
+
+// ------------------------------------------------------------------ seletor de língua
+const emIngles = document.documentElement.lang.startsWith('en');
+const lingua = $('.k-lang');
+function menuLinguas(aberto: boolean) {
+  if (!lingua) return;
+  lingua.classList.toggle('open', aberto);
+  $('.k-langb', lingua)?.setAttribute('aria-expanded', String(aberto));
+}
+ACOES.toggleLang = () => menuLinguas(!lingua?.classList.contains('open'));
+document.addEventListener('click', (e) => {
+  if (lingua?.classList.contains('open') && !(e.target as Element).closest('.k-lang')) menuLinguas(false);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menuLinguas(false); });
 ACOES.closeMenu = () => menu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
 telemovel.addEventListener('change', () => menu(false));
@@ -316,13 +330,17 @@ function initFormulario() {
       const corpo = await r.json().catch(() => ({}));
       if (!r.ok || !corpo.ok) {
         const msgs = [corpo.mensagem, ...Object.values(corpo.erros ?? {})].filter(Boolean);
-        throw new Error(msgs.join(' ') || 'Não conseguimos enviar o pedido. Tenta outra vez daqui a pouco.');
+        throw new Error(msgs.join(' ') || (emIngles
+          ? "We couldn't send your request. Please try again in a moment."
+          : 'Não conseguimos enviar o pedido. Tenta outra vez daqui a pouco.'));
       }
       caixa.classList.add('sent');
       caixa.scrollIntoView({ block: 'start', behavior: semAnimacao.matches ? 'auto' : 'smooth' });
     } catch (err) {
       if (erro) erro.textContent = err instanceof TypeError
-        ? 'Sem ligação à internet? Não conseguimos enviar o pedido. Tenta outra vez.'
+        ? (emIngles
+          ? "No internet connection? We couldn't send your request. Please try again."
+          : 'Sem ligação à internet? Não conseguimos enviar o pedido. Tenta outra vez.')
         : (err as Error).message;
       caixa.classList.add('senderr');
       novoTurnstile();

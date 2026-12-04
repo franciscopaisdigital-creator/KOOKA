@@ -34,15 +34,36 @@ beforeAll(() => {
 });
 
 describe('páginas', () => {
-  it('existem as páginas principais', () => {
+  it('existem as páginas principais, em português e em inglês', () => {
     for (const p of ['/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
+      if (p !== '/404.html') expect(HTML['/en' + p], '/en' + p).toBeTruthy();
     }
   });
 
-  it('cada página tem título, descrição, canonical do domínio e língua pt-PT', () => {
+  it('as páginas inglesas não têm frases portuguesas à vista', () => {
     for (const [p, html] of Object.entries(HTML)) {
-      expect(html, p).toMatch(/<html lang="pt-PT">/);
+      if (!p.startsWith('/en/')) continue;
+      const texto = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+      for (const frase of ['Pedir diagnóstico', 'Perguntas frequentes', 'Quem somos', 'negócios ambiciosos', 'Enviar pedido', 'Gratuito e sem compromisso']) {
+        expect(texto.includes(frase), `${p} ainda tem «${frase}»`).toBe(false);
+      }
+    }
+  });
+
+  it('as duas versões apontam uma para a outra (hreflang e seletor de língua)', () => {
+    for (const [p, html] of Object.entries(HTML)) {
+      if (p.endsWith('/404.html')) continue;
+      expect(html, p).toContain('hreflang="pt-PT"');
+      expect(html, p).toContain('hreflang="en"');
+      const atual = p.startsWith('/en/') ? 'data-lang-en' : 'data-lang-pt';
+      expect(html, p).toMatch(new RegExp(atual + '[^>]*aria-current="true"'));
+    }
+  });
+
+  it('cada página tem título, descrição, canonical do domínio e a língua certa', () => {
+    for (const [p, html] of Object.entries(HTML)) {
+      expect(html, p).toMatch(p.startsWith('/en/') ? /<html lang="en">/ : /<html lang="pt-PT">/);
       expect(html, p).toMatch(/<title>[^<]{10,}<\/title>/);
       expect(html, p).toMatch(/<meta name="description" content="[^"]{50,}"/);
       expect(html, p).toContain(`<link rel="canonical" href="${DOMINIO}`);
@@ -112,17 +133,20 @@ describe('ligações e ficheiros', () => {
     }
   });
 
-  it('todos os botões "Pedir diagnóstico" levam à página do pedido', () => {
-    const html = HTML['/index.html'];
-    const ctas = [...html.matchAll(/<a [^>]*data-cta="([^"]+)"[^>]*href="([^"]+)"|<a [^>]*href="([^"]+)"[^>]*data-cta="([^"]+)"/g)];
-    expect(ctas.length).toBeGreaterThan(3);
-    for (const m of ctas) expect(m[2] ?? m[3]).toBe('/diagnostico/');
+  it('todos os botões "Pedir diagnóstico" levam à página do pedido, em cada língua', () => {
+    for (const [pagina, destino] of [['/index.html', '/diagnostico/'], ['/en/index.html', '/en/diagnostico/']] as const) {
+      const ctas = [...HTML[pagina].matchAll(/<a [^>]*data-cta="([^"]+)"[^>]*href="([^"]+)"|<a [^>]*href="([^"]+)"[^>]*data-cta="([^"]+)"/g)];
+      expect(ctas.length, pagina).toBeGreaterThan(3);
+      for (const m of ctas) expect(m[2] ?? m[3], pagina).toBe(destino);
+    }
   });
 
   it('a Política de Privacidade está ligada no formulário e no rodapé de todas as páginas', () => {
     expect(HTML['/diagnostico/index.html']).toMatch(/<a href="\/privacidade\/" target="_blank"[^>]*>Política de Privacidade<\/a>/);
+    expect(HTML['/en/diagnostico/index.html']).toMatch(/<a href="\/en\/privacidade\/" target="_blank"[^>]*>Privacy Policy<\/a>/);
     for (const [p, html] of Object.entries(HTML)) {
-      expect(html, p).toMatch(/<footer[\s\S]*href="\/privacidade\/"[\s\S]*<\/footer>/);
+      const destino = p.startsWith('/en/') ? 'href="\\/en\\/privacidade\\/"' : 'href="\\/privacidade\\/"';
+      expect(html, p).toMatch(new RegExp('<footer[\\s\\S]*' + destino + '[\\s\\S]*</footer>'));
     }
   });
 
@@ -131,6 +155,7 @@ describe('ligações e ficheiros', () => {
     expect(sitemap).toContain(`<loc>${DOMINIO}/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/diagnostico/</loc>`);
     expect(sitemap).not.toContain('obrigado');
+    expect(sitemap).toContain(`<loc>${DOMINIO}/en/</loc>`);
     expect(ler(join(DIST, 'robots.txt'))).toContain(`Sitemap: ${DOMINIO}/sitemap-index.xml`);
   });
 });

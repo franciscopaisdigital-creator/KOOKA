@@ -147,6 +147,21 @@ test('formulário: sem chamada não pede o telemóvel; se o envio falhar, mostra
   await expect(page.locator('.fd')).not.toHaveClass(/\bsent\b/);
 });
 
+test('o seletor de língua troca entre português e inglês', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.k-langb').click();
+  await expect(page.locator('.k-lang')).toHaveClass(/open/);
+  await page.locator('.k-langl', { hasText: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator('h1')).toContainText('done right');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  // e de volta ao português
+  await page.locator('.k-langb').click();
+  await page.locator('.k-langl', { hasText: 'Português' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('h1')).toContainText('completos');
+});
+
 test('a página 404 responde', async ({ page }) => {
   const r = await page.goto('/esta-pagina-nao-existe/');
   expect(r?.status()).toBe(404);
