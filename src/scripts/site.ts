@@ -74,7 +74,7 @@ ACOES.pickKooka = (el) => janelas(true, el);
 
 // ------------------------------------------------------------------ peça a peça
 // A secção fica presa ao topo enquanto se faz scroll por ela. Primeiro gesto (>40px): o título
-// sai e o Design entra em foco. Depois, uma peça por cada 260px; oito estados (sete peças e o
+// sai e a Estratégia entra em foco. Depois, uma peça por cada 260px; oito estados (sete peças e o
 // extra das automações). No computador os desenhos ficam no palco à direita; no telemóvel,
 // cada desenho vai para dentro do seu item.
 const PP_PRIMEIRO = 40;
