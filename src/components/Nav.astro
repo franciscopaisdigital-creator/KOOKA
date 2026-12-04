@@ -2,7 +2,8 @@
 // Barra de navegação, presa ao topo. No telemóvel, os links passam para o menu ☰.
 // Na página inicial os links são âncoras (#ia); nas outras páginas apontam para a inicial (/#ia).
 // O botão "Pedir diagnóstico" só aparece na página inicial (na página do pedido seria redundante).
-// O globo à direita abre o menu de línguas. Nas páginas portuguesas os destinos são
+// KOOKA, o tema e as línguas ficam juntos à esquerda; os links ao centro do ecrã;
+// o botão do pedido é sempre o elemento mais à direita. O globo abre o menu de línguas. Nas páginas portuguesas os destinos são
 // calculados aqui; nas cópias inglesas (geradas por scripts/traduzir.mjs) são acertados no build.
 interface Props { pagina: 'inicio' | 'outra' }
 const { pagina } = Astro.props;
@@ -13,14 +14,8 @@ const caminho = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 ---
 <header class="k-nav" style="position: sticky; top: 0; z-index: 30; background: #FFFFFF; border-bottom: 1px solid rgba(0,106,220,0.18)">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px">
+<div class="k-nav-l">
 <a href={inicio ? "#topo" : "/"} aria-label="KOOKA, página inicial" style="display: inline-flex; align-items: center; min-height: 44px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; text-decoration: none; color: #0A1B3D">KOOKA</a>
-<nav aria-label="Principal" class="k-links" style="display: flex; align-items: center; gap: 34px">
-<a class="k-navl" href={base + "#projetos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Projetos</a>
-<a class="k-navl" href={base + "#servicos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Serviços</a>
-<a class="k-navl" href={base + "#ia"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">IA</a>
-<a class="k-navl" href={base + "#quem-somos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Quem somos</a>
-</nav>
-{inicio && (<a class="k-btnnav k-btn" data-cta="nav" href="/diagnostico/" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 18px -10px rgba(0,82,180,0.6); font-size: 15px; font-weight: 500; color: #FFFFFF; text-decoration: none; white-space: nowrap">Pedir diagnóstico</a>)}
 <button type="button" class="k-langb k-tema" aria-label="Tema escuro" aria-pressed="false" data-on-click="toggleTema">
 <svg class="k-tema-lua" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.4 8.4 0 0 1 9.8 3.6a8.4 8.4 0 1 0 10.6 10.6Z"/></svg>
 <svg class="k-tema-sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/></svg>
@@ -34,6 +29,14 @@ const caminho = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 <a role="menuitem" lang="en" data-lang-en href={'/en' + caminho} class="k-langl">English</a>
 </div>
 </div>
+</div>
+<nav aria-label="Principal" class="k-links" style="display: flex; align-items: center; gap: 34px">
+<a class="k-navl" href={base + "#projetos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Projetos</a>
+<a class="k-navl" href={base + "#servicos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Serviços</a>
+<a class="k-navl" href={base + "#ia"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">IA</a>
+<a class="k-navl" href={base + "#quem-somos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Quem somos</a>
+</nav>
+{inicio && (<a class="k-btnnav k-btn" data-cta="nav" href="/diagnostico/" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 18px -10px rgba(0,82,180,0.6); font-size: 15px; font-weight: 500; color: #FFFFFF; text-decoration: none; white-space: nowrap">Pedir diagnóstico</a>)}
 <button type="button" class="k-mb" aria-label="Menu" aria-expanded="false" data-on-click="toggleMenu"><span></span><span></span></button>
 </div>
 <nav class="k-mp" aria-label="Principal"><a href={base + "#projetos"} data-on-click="closeMenu">Projetos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#servicos"} data-on-click="closeMenu">Serviços<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#ia"} data-on-click="closeMenu">IA<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#quem-somos"} data-on-click="closeMenu">Quem somos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></nav>
