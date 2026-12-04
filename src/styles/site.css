@@ -22,15 +22,18 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-tl:hover svg{transform:translate(2px,-2px)}
 .k-tl.k-fw:hover svg{transform:translateX(3px)}
 .k-navl:hover{color:#0A1B3D!important}
-/* hero: o cursor aparece, preenche "completos" e fica; depois o cursor e o realce
-   desaparecem juntos, no sítio; pausa, e volta ao início (7,5 s por ciclo) */
+/* hero: a moldura começa fechada (uma linha com dois quadrados); o cursor aparece, agarra-a
+   e abre-a enquanto "completos" enche; fica. Depois o cursor e o realce desaparecem juntos,
+   a moldura volta a fechar, e o ciclo recomeça (7,5 s) */
 @keyframes k-wipe{0%,3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}70%{transform:none;opacity:1}75%,100%{transform:none;opacity:0}}
 @keyframes k-wipe-in{0%,3%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}14%,100%{transform:none}}
-@keyframes k-cur{0%{transform:translateX(-101%);opacity:0}3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}70%{transform:none;opacity:1}75%,100%{transform:none;opacity:0}}
+@keyframes k-cur{0%{opacity:0}3%{opacity:1}70%{opacity:1}75%,100%{opacity:0}}
+@keyframes k-sel{0%,3%{right:100%;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{right:0}84%{right:0;animation-timing-function:cubic-bezier(.65,0,.35,1)}93%,100%{right:100%}}
 .k-wipe{animation:k-wipe 7.5s .15s infinite both}
 .k-cur{animation:k-cur 7.5s .15s infinite both}
+.k-sel{animation:k-sel 7.5s .15s infinite both}
 .k-wipe>span{animation:k-wipe-in 7.5s .15s infinite both}
-@media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-wipe>span{animation:none}}
+@media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-sel,.k-wipe>span{animation:none}}
 /* projects: the capture scrolls inside its window on hover or focus */
 .k-pj .k-shot{transition:transform 1.2s cubic-bezier(.3,0,.2,1)}
 .k-pj:hover .k-shot,.k-pj:focus-within .k-shot{transform:translateY(calc(-100% + 266px));transition-duration:6s}
@@ -209,15 +212,18 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-tl:hover svg{transform:translate(2px,-2px)}
 .k-tl.k-fw:hover svg{transform:translateX(3px)}
 .k-navl:hover{color:#0A1B3D!important}
-/* hero: o cursor aparece, preenche "completos" e fica; depois o cursor e o realce
-   desaparecem juntos, no sítio; pausa, e volta ao início (7,5 s por ciclo) */
+/* hero: a moldura começa fechada (uma linha com dois quadrados); o cursor aparece, agarra-a
+   e abre-a enquanto "completos" enche; fica. Depois o cursor e o realce desaparecem juntos,
+   a moldura volta a fechar, e o ciclo recomeça (7,5 s) */
 @keyframes k-wipe{0%,3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}70%{transform:none;opacity:1}75%,100%{transform:none;opacity:0}}
 @keyframes k-wipe-in{0%,3%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}14%,100%{transform:none}}
-@keyframes k-cur{0%{transform:translateX(-101%);opacity:0}3%{transform:translateX(-101%);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{transform:none}70%{transform:none;opacity:1}75%,100%{transform:none;opacity:0}}
+@keyframes k-cur{0%{opacity:0}3%{opacity:1}70%{opacity:1}75%,100%{opacity:0}}
+@keyframes k-sel{0%,3%{right:100%;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{right:0}84%{right:0;animation-timing-function:cubic-bezier(.65,0,.35,1)}93%,100%{right:100%}}
 .k-wipe{animation:k-wipe 7.5s .15s infinite both}
 .k-cur{animation:k-cur 7.5s .15s infinite both}
+.k-sel{animation:k-sel 7.5s .15s infinite both}
 .k-wipe>span{animation:k-wipe-in 7.5s .15s infinite both}
-@media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-wipe>span{animation:none}}
+@media (prefers-reduced-motion:reduce){.k-wipe,.k-cur,.k-sel,.k-wipe>span{animation:none}}
 /* projects: the capture scrolls inside its window on hover or focus */
 .k-pj .k-shot{transition:transform 1.2s cubic-bezier(.3,0,.2,1)}
 .k-pj:hover .k-shot,.k-pj:focus-within .k-shot{transform:translateY(calc(-100% + 266px));transition-duration:6s}
