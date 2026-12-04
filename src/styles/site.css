@@ -390,6 +390,8 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .sbs .sb-bar{transition:opacity 0.3s,transform 0.5s cubic-bezier(0.4,0,0.2,1)}
 .sbs.v-d .sb-bar,.sbs.v-f .sb-bar{opacity:0;pointer-events:none;transform:translateY(16px)}
 .sbs.v-d .sb-d,.sbs.v-f .sb-f{transform:none;cursor:default}
+/* quem é escolhido perde logo o recorte e só desliza, venha da vista dos dois ou da outra pessoa */
+.sbs.v-d .sb-d,.sbs.v-f .sb-f{transition:transform 0.5s cubic-bezier(0.4,0,0.2,1),clip-path 0s,filter 0.5s cubic-bezier(0.4,0,0.2,1)}
 .sbs.v-f .sb-d{clip-path:inset(0 150px 0 300px);filter:saturate(0.5)}
 .sbs.v-d .sb-f{clip-path:inset(0 300px 0 150px);filter:saturate(0.5)}
 .sbs.v-f .sb-d:hover,.sbs.v-d .sb-f:hover{filter:none}
