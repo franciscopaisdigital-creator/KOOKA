@@ -343,8 +343,44 @@ document.addEventListener('focusin', (e) => {
 });
 $$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => ACOES[el.dataset.onEnter!]?.(el, e)));
 
+// ------------------------------------------------------------------ perguntas
+// Os <details> abrem e fecham com uma transição de altura. Sem JavaScript, ou com
+// movimento reduzido, abrem e fecham como sempre.
+function initPerguntas() {
+  const DURACAO = 280;
+  const CURVA = 'cubic-bezier(.2,.7,.2,1)';
+  $$<HTMLDetailsElement>('.k-faq details').forEach((d) => {
+    const resumo = $<HTMLElement>('summary', d);
+    if (!resumo) return;
+    let anim: Animation | null = null;
+    resumo.addEventListener('click', (e) => {
+      if (semAnimacao.matches) return;
+      e.preventDefault();
+      const inicio = d.offsetHeight;
+      const abrir = !d.open || d.dataset.aFechar === '1';
+      anim?.cancel();
+      d.style.overflow = 'hidden';
+      if (abrir) {
+        delete d.dataset.aFechar;
+        d.open = true;
+      } else {
+        d.dataset.aFechar = '1';
+      }
+      const fim = abrir ? d.scrollHeight : resumo.offsetHeight;
+      anim = d.animate({ height: [`${inicio}px`, `${fim}px`] }, { duration: DURACAO, easing: CURVA });
+      anim.onfinish = () => {
+        if (!abrir) d.open = false;
+        delete d.dataset.aFechar;
+        d.style.overflow = '';
+        anim = null;
+      };
+    });
+  });
+}
+
 initSintonia();
 initPecas();
 initQuemSomos();
 initIA();
 initFormulario();
+initPerguntas();
