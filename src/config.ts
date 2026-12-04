@@ -4,7 +4,7 @@ export const SITE = {
   nome: 'KOOKA',
   titulo: 'KOOKA — Websites completos para negócios ambiciosos',
   descricao:
-    'Websites completos para negócios ambiciosos. Design, copy, código, Google e IA, tudo na mesma equipa. Pede o teu diagnóstico gratuito.',
+    'Websites completos para negócios ambiciosos. Estratégia, design, código, Google e IA, tudo com a mesma equipa. Pede o teu diagnóstico gratuito.',
   idioma: 'pt-PT',
   locale: 'pt_PT',
   corTema: '#FFFFFF',
