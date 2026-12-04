@@ -23,6 +23,7 @@ interface Props {
 
 const { titulo = SITE.titulo, descricao = SITE.descricao, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const imagemPartilha = new URL('/og.png', Astro.site);
 
 const dadosEstruturados = {
   '@context': 'https://schema.org',
@@ -44,6 +45,7 @@ const dadosEstruturados = {
 {noindex && <meta name="robots" content="noindex" />}
 <meta name="theme-color" content={SITE.corTema} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="preload" as="font" type="font/woff2" href={fonteTitulos} crossorigin />
 <link rel="preload" as="font" type="font/woff2" href={fonteTexto} crossorigin />
@@ -54,7 +56,13 @@ const dadosEstruturados = {
 <meta property="og:title" content={titulo} />
 <meta property="og:description" content={descricao} />
 <meta property="og:url" content={canonical} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content={imagemPartilha} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content="KOOKA: Websites completos para negócios ambiciosos." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={imagemPartilha} />
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(dadosEstruturados)} />
 
