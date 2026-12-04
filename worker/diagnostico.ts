@@ -268,14 +268,14 @@ function confirmacao(pedido: Pedido) {
   const primeiroNome = pedido.nome.split(/\s+/)[0];
   const paragrafos = [
     `Olá, ${primeiroNome}.`,
-    `Recebemos o teu pedido de diagnóstico para ${pedido.negocio}.`,
-    'O diagnóstico chega a este email em até 2 dias úteis: o que encontrámos e o que faríamos a seguir. É gratuito e fica contigo, avances ou não.' +
-      (pedido.ligar ? ' Depois, ligamos-te para o explicar.' : ''),
-    'Se quiseres acrescentar alguma coisa, basta responderes a este email.',
+    `Recebemos o pedido de diagnóstico para ${pedido.negocio}.`,
+    'O diagnóstico chega a este email em até 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
+    'Depois, se fizer sentido, falamos 20 minutos.' + (pedido.ligar ? ' Ligamos para o número que nos deixou.' : ''),
+    'Se quiser acrescentar alguma coisa, basta responder a este email.',
     'Francisco e Diogo\nKOOKA',
   ];
   return {
-    subject: 'Recebemos o teu pedido de diagnóstico',
+    subject: 'Pedido de diagnóstico recebido',
     text: paragrafos.join('\n\n'),
     html:
       '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px">' +
