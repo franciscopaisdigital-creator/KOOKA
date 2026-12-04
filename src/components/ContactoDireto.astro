@@ -1,7 +1,7 @@
 ---
-// Linha discreta para quem já sabe o que quer: WhatsApp e, em alternativa, email.
+// Linha discreta para quem já sabe o que quer: abre o WhatsApp (por agora, só o WhatsApp).
 // Aparece por baixo do formulário do diagnóstico e do CTA final. Nunca compete com o botão principal.
-import { CONTACTOS, WHATSAPP_URL } from '../config';
+import { WHATSAPP_URL } from '../config';
 
 interface Props {
   /** "claro" em fundo branco (formulário); "escuro" na faixa do CTA final. */
@@ -13,4 +13,4 @@ const cor = tema === 'escuro' ? '#A3AEC0' : '#44546B';
 const corLink = tema === 'escuro' ? '#94C0F5' : '#006ADC';
 const classeLink = tema === 'escuro' ? 'k-fl' : 'k-cd';
 ---
-<p class="k-direto" style={`margin: 0; font-size: 14px; line-height: 1.55; text-wrap: pretty; color: ${cor}; ${style}`}>Já sabes o que queres? Fala connosco diretamente: {WHATSAPP_URL && <><a class={classeLink} href={WHATSAPP_URL} target="_blank" rel="noopener" style={`color: ${corLink}`}>WhatsApp</a> ou </>}<a class={classeLink} href={`mailto:${CONTACTOS.email}`} style={`color: ${corLink}`}>{CONTACTOS.email}</a>.</p>
+{WHATSAPP_URL && <p class="k-direto" style={`margin: 0; font-size: 14px; line-height: 1.55; text-wrap: pretty; color: ${cor}; ${style}`}>Já sabes o que queres? <a class={classeLink} href={WHATSAPP_URL} target="_blank" rel="noopener" style={`color: ${corLink}`}>Fala connosco diretamente no WhatsApp</a>.</p>}
