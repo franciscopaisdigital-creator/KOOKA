@@ -624,3 +624,6 @@ html.dark .k-tema .k-tema-lua{display:none}
 /* Quem somos no tema escuro: fotos com o fundo na cor da secção, em vez dos retângulos claros */
 html.dark .sb-img-claro{display:none!important}
 html.dark .sb-img-escuro{display:block!important}
+
+/* hero: o sobretítulo é só "PME", sem o quadrado antes */
+.k-eyeh::before{display:none}
