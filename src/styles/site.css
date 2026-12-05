@@ -134,7 +134,7 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .pr-n{display:flex;align-items:center;justify-content:center;width:36px;height:36px;box-sizing:border-box;border-radius:6px;background:#FFFFFF;border:1px solid #C9D3E2;font-size:12px;color:#5B6A82;transition:background 0.35s,border-color 0.35s,color 0.35s}
 .pr-st.done .pr-n,.pr-col.done .pr-n{border-color:#006ADC;color:#006ADC}
 .pr-st.on .pr-n,.pr-col.on .pr-n{background:#006ADC;border-color:#006ADC;color:#FFFFFF}
-.pr-t{font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#76849B;transition:color 0.3s}
+.pr-t{font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#64738C;transition:color 0.3s}
 .pr-st.on .pr-t,.pr-st.done .pr-t,.pr-st:hover .pr-t,.pr-col.on .pr-t,.pr-col:hover .pr-t{color:#0A1B3D}
 .pr-mark{position:absolute;top:-3px;left:18px;width:7px;height:7px;margin-left:-3px;box-sizing:border-box;background:#FFFFFF;border:1px solid #006ADC;transition:left 0.5s cubic-bezier(0.2,0.7,0.2,1)}
 .pr-wrap.p1 .pr-mark{left:calc(20% + 18px)}
@@ -156,7 +156,7 @@ a{color:#006ADC}a:hover{color:#0055B8}
 @media (prefers-reduced-motion:reduce){.pr-mark,.pr-more,.pr-grid{transition:none!important}}
 .k2-lab{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#5B6470;white-space:nowrap}
 .kk-inc{display:grid;grid-template-columns:44px minmax(0,1fr);width:100%;padding:14px 0;border:0;border-top:1px solid #E3E8F0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.kk-inc-n{padding-top:9px;font-size:12px;color:#6B7A92;transition:color 0.3s}
+.kk-inc-n{padding-top:9px;font-size:12px;color:#64738C;transition:color 0.3s}
 .kk-inc-t{font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;font-weight:500;letter-spacing:-0.02em;line-height:1.25;color:#76849B;transition:color 0.3s}
 .kk-inc-d{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.45s cubic-bezier(0.2,0.7,0.2,1)}
 .kk-inc-d>span{overflow:hidden;font-size:15px;line-height:1.5;color:#44546B}
@@ -183,7 +183,7 @@ a{color:#006ADC}a:hover{color:#0055B8}
 @media (prefers-reduced-motion: reduce){.pp-g,.pp-t,.pp-it,.pp-stage,.kk-as{transition:none!important}}
 @keyframes k2-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes kk-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.pp-x .kk-inc-n.pp-xn{display:flex;align-items:flex-start;padding-top:6px;font-size:18px;line-height:1;color:#A493F5}
+.pp-x .kk-inc-n.pp-xn{display:flex;align-items:flex-start;padding-top:6px;font-size:18px;line-height:1;color:#8C74FF}
 .pp-x.on .kk-inc-n.pp-xn{color:#7B5CFF}
 .pp-x.on .kk-inc-t,.pp-x:hover .kk-inc-t{color:#4B2FC4}
 .pp-xl{transition:color .25s}.pp-xl:hover{color:#7B5CFF!important}
@@ -313,7 +313,7 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .pr-n{display:flex;align-items:center;justify-content:center;width:36px;height:36px;box-sizing:border-box;border-radius:6px;background:#FFFFFF;border:1px solid #C9D3E2;font-size:12px;color:#5B6A82;transition:background 0.35s,border-color 0.35s,color 0.35s}
 .pr-st.done .pr-n,.pr-col.done .pr-n{border-color:#006ADC;color:#006ADC}
 .pr-st.on .pr-n,.pr-col.on .pr-n{background:#006ADC;border-color:#006ADC;color:#FFFFFF}
-.pr-t{font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#76849B;transition:color 0.3s}
+.pr-t{font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#64738C;transition:color 0.3s}
 .pr-st.on .pr-t,.pr-st.done .pr-t,.pr-st:hover .pr-t,.pr-col.on .pr-t,.pr-col:hover .pr-t{color:#0A1B3D}
 .pr-mark{position:absolute;top:-3px;left:18px;width:7px;height:7px;margin-left:-3px;box-sizing:border-box;background:#FFFFFF;border:1px solid #006ADC;transition:left 0.5s cubic-bezier(0.2,0.7,0.2,1)}
 .pr-wrap.p1 .pr-mark{left:calc(20% + 18px)}
@@ -620,3 +620,7 @@ body{margin:0;background:#FFFFFF}
 .k-tema .k-tema-sol{display:none}
 html.dark .k-tema .k-tema-sol{display:block}
 html.dark .k-tema .k-tema-lua{display:none}
+
+/* Quem somos no tema escuro: fotos com o fundo na cor da secção, em vez dos retângulos claros */
+html.dark .sb-img-claro{display:none!important}
+html.dark .sb-img-escuro{display:block!important}
