@@ -580,7 +580,13 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 .sbs .sb-c{height:auto!important;padding:22px 14px 26px!important}
 .sbs .sb-c>span:first-child{font-size:20px!important}
 .sbs .sb-c .kk-mono{white-space:normal!important;font-size:10px!important;line-height:1.45}
-.sbs .sb-c-f .kk-mono{text-align:right}
+/* na secção, os nomes ficam sozinhos: o cargo só aparece dentro da folha */
+.sbs .sb-bar .sb-c .kk-mono{display:none!important}
+/* sobretítulo e título ao centro */
+.sbs .sb-t-duo>.kk-mono,.sbs .sb-t-duo>h2{align-self:center;text-align:center!important}
+/* folha do Diogo: a foto está à esquerda, por isso tudo alinha à direita (espelho da do Francisco) */
+.sbs .sb-t-d{text-align:right!important}
+.sbs .sb-t-d>div>div{justify-content:flex-end}
 @keyframes sb-fade{from{opacity:0}to{opacity:1}}
 @keyframes sb-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes sb-sobe{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
