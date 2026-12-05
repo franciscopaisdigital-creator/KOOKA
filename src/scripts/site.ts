@@ -214,6 +214,28 @@ function aplicarVista(sb: HTMLElement, v: 'duo' | 'd' | 'f') {
   // No telemóvel, as vistas de cada pessoa são modais: enquanto uma está aberta,
   // a página por trás não faz scroll.
   document.documentElement.style.overflow = telemovel.matches && v !== 'duo' ? 'hidden' : '';
+  if (telemovel.matches && v !== 'duo') {
+    const folha = $<HTMLElement>(`.sb-t-${v}`, sb);
+    if (folha) { folha.scrollTop = 0; requestAnimationFrame(() => fotoNoFundo(folha)); }
+  }
+}
+// No modal do telemóvel, a foto flutua no fim do texto (o texto contorna-a) e assenta no fundo
+// da folha: um espaçador invisível antes dela empurra-a para baixo. Acerta-se em poucas passagens,
+// porque a altura do texto depende da largura que a foto lhe deixa.
+function fotoNoFundo(folha: HTMLElement) {
+  const esp = $<HTMLElement>('.sb-mesp', folha);
+  const foto = $<HTMLElement>('.sb-mfoto', folha);
+  if (!esp || !foto) return;
+  const texto = [...folha.children].filter((c) => c !== esp && c !== foto) as HTMLElement[];
+  const topo = parseFloat(getComputedStyle(folha).paddingTop) || 0;
+  let altura = 0;
+  for (let i = 0; i < 6; i++) {
+    folha.style.setProperty('--sb-esp', `${altura}px`);
+    const fimTexto = Math.max(...texto.map((c) => c.offsetTop + c.offsetHeight));
+    const nova = Math.max(0, Math.max(folha.clientHeight, fimTexto) - topo - foto.offsetHeight);
+    if (Math.abs(nova - altura) < 1) break;
+    altura = nova;
+  }
 }
 const vista = (v: 'duo' | 'd' | 'f'): Acao => (el) => {
   const sb = el.closest<HTMLElement>('.sb');
@@ -233,6 +255,13 @@ function initQuemSomos() {
     if (telemovel.matches && e.target === sb) aplicarVista(sb, 'duo');
   });
   telemovel.addEventListener('change', () => { document.documentElement.style.overflow = ''; });
+  const reajustar = () => {
+    if (!telemovel.matches) return;
+    const aberta = $<HTMLElement>('.sbs.v-d .sb-t-d, .sbs.v-f .sb-t-f');
+    if (aberta) fotoNoFundo(aberta);
+  };
+  window.addEventListener('resize', reajustar);
+  document.fonts?.ready.then(reajustar);
 }
 
 // ------------------------------------------------------------------ formulário do diagnóstico
