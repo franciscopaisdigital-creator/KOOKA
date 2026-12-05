@@ -162,21 +162,6 @@ test('o seletor de língua troca entre português e inglês', async ({ page }) =
   await expect(page.locator('h1')).toContainText('completos');
 });
 
-test('o tema escuro liga, fica guardado e volta ao claro', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('html')).not.toHaveClass(/dark/);
-  await page.locator('.k-tema').click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await expect(page.locator('.k-tema')).toHaveAttribute('aria-pressed', 'true');
-  // a escolha sobrevive a recarregar e a mudar de página
-  await page.reload();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await page.goto('/diagnostico/');
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await page.locator('.k-tema').click();
-  await expect(page.locator('html')).not.toHaveClass(/dark/);
-});
-
 test('a página 404 responde', async ({ page }) => {
   const r = await page.goto('/esta-pagina-nao-existe/');
   expect(r?.status()).toBe(404);

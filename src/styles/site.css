@@ -611,19 +611,12 @@ body{margin:0;background:#FFFFFF}
 .k-langl.on::after{content:'';width:6px;height:6px;border-radius:50%;background:#006ADC}
 .k-langm{right:auto;left:0}
 
-/* ===== Botão do tema (lua/sol, ao lado do globo) ===== */
+/* ===== Navbar: KOOKA e línguas à esquerda ===== */
 .k-nav-l{display:flex;align-items:center;gap:12px}
 .k-nav-l>a:first-child{margin-right:4px}
 /* os links ao centro do ecrã (em ecrãs médios, centrados no espaço livre) */
 @media (min-width:1080px){.k-nav .k-links{position:absolute;left:50%;transform:translateX(-50%)}}
 @media (min-width:700px) and (max-width:1079px){.k-nav .k-links{margin:0 auto}}
-.k-tema .k-tema-sol{display:none}
-html.dark .k-tema .k-tema-sol{display:block}
-html.dark .k-tema .k-tema-lua{display:none}
-
-/* Quem somos no tema escuro: fotos com o fundo na cor da secção, em vez dos retângulos claros */
-html.dark .sb-img-claro{display:none!important}
-html.dark .sb-img-escuro{display:block!important}
 
 /* hero: o sobretítulo é só "PME", sem o quadrado antes */
 .k-eyeh::before{display:none}

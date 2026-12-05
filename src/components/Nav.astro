@@ -2,7 +2,7 @@
 // Barra de navegação, presa ao topo. No telemóvel, os links passam para o menu ☰.
 // Na página inicial os links são âncoras (#ia); nas outras páginas apontam para a inicial (/#ia).
 // O botão "Pedir diagnóstico" só aparece na página inicial (na página do pedido seria redundante).
-// KOOKA, o tema e as línguas ficam juntos à esquerda; os links ao centro do ecrã;
+// KOOKA e as línguas ficam juntos à esquerda; os links ao centro do ecrã;
 // o botão do pedido é sempre o elemento mais à direita. O globo abre o menu de línguas. Nas páginas portuguesas os destinos são
 // calculados aqui; nas cópias inglesas (geradas por scripts/traduzir.mjs) são acertados no build.
 interface Props { pagina: 'inicio' | 'outra' }
@@ -16,10 +16,6 @@ const caminho = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px">
 <div class="k-nav-l">
 <a href={inicio ? "#topo" : "/"} aria-label="KOOKA, página inicial" style="display: inline-flex; align-items: center; min-height: 44px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; text-decoration: none; color: #0A1B3D">KOOKA</a>
-<button type="button" class="k-langb k-tema" aria-label="Tema escuro" aria-pressed="false" data-on-click="toggleTema">
-<svg class="k-tema-lua" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.4 8.4 0 0 1 9.8 3.6a8.4 8.4 0 1 0 10.6 10.6Z"/></svg>
-<svg class="k-tema-sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/></svg>
-</button>
 <div class="k-lang">
 <button type="button" class="k-langb" aria-label="Mudar de língua" aria-haspopup="menu" aria-expanded="false" data-on-click="toggleLang">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.6 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.6-3.8-9s1.3-6.6 3.8-9Z"/></svg>

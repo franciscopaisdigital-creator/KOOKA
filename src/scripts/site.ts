@@ -23,18 +23,6 @@ function menu(aberto: boolean) {
 }
 ACOES.toggleMenu = () => menu(!nav?.classList.contains('mopen'));
 
-// ------------------------------------------------------------------ tema claro/escuro
-ACOES.toggleTema = () => {
-  const escuro = document.documentElement.classList.toggle('dark');
-  try { localStorage.setItem('k-tema', escuro ? 'escuro' : 'claro'); } catch { /* sem armazenamento */ }
-  $$('.k-tema').forEach((b) => b.setAttribute('aria-pressed', String(escuro)));
-  $('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#0C1930' : '#FFFFFF');
-};
-if (document.documentElement.classList.contains('dark')) {
-  $$('.k-tema').forEach((b) => b.setAttribute('aria-pressed', 'true'));
-  $('meta[name="theme-color"]')?.setAttribute('content', '#0C1930');
-}
-
 // ------------------------------------------------------------------ seletor de língua
 const emIngles = document.documentElement.lang.startsWith('en');
 const lingua = $('.k-lang');
