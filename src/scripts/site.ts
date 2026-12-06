@@ -222,6 +222,7 @@ function aplicarVista(sb: HTMLElement, v: 'duo' | 'd' | 'f') {
 // No modal do telemóvel, a foto flutua no fim do texto (o texto contorna-a) e assenta no fundo
 // da folha: um espaçador invisível antes dela empurra-a para baixo. Acerta-se em poucas passagens,
 // porque a altura do texto depende da largura que a foto lhe deixa.
+const FOLGA_FUNDO = 32;
 function fotoNoFundo(folha: HTMLElement) {
   const esp = $<HTMLElement>('.sb-mesp', folha);
   const foto = $<HTMLElement>('.sb-mfoto', folha);
@@ -229,13 +230,17 @@ function fotoNoFundo(folha: HTMLElement) {
   const texto = [...folha.children].filter((c) => c !== esp && c !== foto) as HTMLElement[];
   const topo = parseFloat(getComputedStyle(folha).paddingTop) || 0;
   let altura = 0;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     folha.style.setProperty('--sb-esp', `${altura}px`);
     const fimTexto = Math.max(...texto.map((c) => c.offsetTop + c.offsetHeight));
-    const nova = Math.max(0, Math.max(folha.clientHeight, fimTexto) - topo - foto.offsetHeight);
-    if (Math.abs(nova - altura) < 1) break;
+    // folga depois dos links; só sobe, para não oscilar (o texto muda de largura conforme a foto desce)
+    const nova = Math.max(0, Math.max(folha.clientHeight, fimTexto + FOLGA_FUNDO) - topo - foto.offsetHeight);
+    if (nova - altura < 1) break;
     altura = nova;
   }
+  // acerto final: o fundo da foto coincide com o fim do scroll da folha
+  const sobra = folha.scrollHeight - (foto.offsetTop + foto.offsetHeight);
+  if (sobra > 0) folha.style.setProperty('--sb-esp', `${altura + sobra}px`);
 }
 const vista = (v: 'duo' | 'd' | 'f'): Acao => (el) => {
   const sb = el.closest<HTMLElement>('.sb');
@@ -321,7 +326,7 @@ function initFormulario() {
   };
   ACOES.telFocus = () => caixa.classList.remove('telerr');
   campo('telemovel').addEventListener('input', () => caixa.classList.remove('telerr'));
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     ACOES['tg' + i] = (el) => {
       const on = !el.classList.contains('on');
       el.classList.toggle('on', on);
