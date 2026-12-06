@@ -589,7 +589,7 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 /* na secção, os nomes ficam sozinhos: o cargo só aparece dentro da folha */
 .sbs .sb-bar .sb-c .kk-mono{display:none!important}
 /* sobretítulo e título ao centro */
-.sbs .sb-t-duo>.kk-mono,.sbs .sb-t-duo>h2{align-self:center;text-align:center!important}
+.sbs .sb-t-duo>.kk-mono,.sbs .sb-t-duo>h2,.sbs .sb-t-duo>p{align-self:center;text-align:center!important}
 /* folha do Diogo: a foto está à esquerda, por isso tudo alinha à direita (espelho da do Francisco) */
 .sbs .sb-t-d{text-align:right!important}
 .sbs .sb-t-d>div>div{justify-content:flex-end}
