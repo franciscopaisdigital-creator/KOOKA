@@ -117,6 +117,41 @@ function initPecas() {
   let alvo = -2;
   let cadencia = 0;
   let jaSaiu = false;
+  // Telemóvel: a peça aberta (com a ilustração) tem de caber no ecrã. Calculamos onde vai ficar
+  // quando as transições acabarem e, se passar do fundo, subimos a lista o necessário,
+  // sem deixar o título da peça ir para baixo da barra de navegação.
+  const grelha = $('.pp-g', pp);
+  const titulo = $('.pp-t', pp);
+  const encaixar = (i: number) => {
+    if (!grelha || !titulo) return;
+    if (!telemovel.matches || i < 0) { grelha.style.setProperty('--pp-sobe', '0px'); return; }
+    const aberto = $(`.pp-it[data-k-c="${i}"]`, pp);
+    const lista = aberto?.parentElement;
+    const moldura = $('.pp-frame', pp);
+    if (!aberto || !lista || !moldura) return;
+    const estilo = getComputedStyle(moldura);
+    const topo = parseFloat(estilo.paddingTop) || 0;
+    const tituloAgora = titulo.offsetHeight + (parseFloat(getComputedStyle(titulo).marginBottom) || 0);
+    let y = topo + (lista.getBoundingClientRect().top - grelha.getBoundingClientRect().top - tituloAgora);
+    let cimaAberto = 0;
+    let fundo = 0;
+    for (const filho of Array.from(lista.children) as HTMLElement[]) {
+      const d = filho.querySelector<HTMLElement>('.kk-inc-d');
+      let h = filho.offsetHeight;
+      if (d) {
+        const pan = d.firstElementChild as HTMLElement | null;
+        h -= d.offsetHeight + (parseFloat(getComputedStyle(d).marginTop) || 0);
+        if (filho === aberto) h += (pan?.scrollHeight ?? 0) + 6 + 6;
+      }
+      if (filho === aberto) cimaAberto = y;
+      y += h;
+      if (filho === aberto) fundo = y;
+      // a última peça leva o link "Ver o que automatizamos" logo a seguir
+      if (filho.classList.contains('pp-xl') && i === 7) fundo = y;
+    }
+    const sobe = Math.max(0, Math.min(fundo - (moldura.clientHeight - 24), cimaAberto - topo - 8));
+    grelha.style.setProperty('--pp-sobe', `${Math.round(sobe)}px`);
+  };
   const aplicar = (i: number) => {
     if (i === atual) return;
     atual = i;
@@ -125,6 +160,7 @@ function initPecas() {
     if (i >= 0) jaSaiu = true;
     pp.classList.toggle('was', jaSaiu);
     $$('[data-k-c]', pp).forEach((el) => el.classList.toggle('on', el.dataset.kC === String(i)));
+    encaixar(i);
   };
   // As peças passam sempre uma a uma, mesmo num scroll grande: o índice mostrado
   // aproxima-se do alvo um passo de cada vez, com uma pausa entre passos.
@@ -165,82 +201,78 @@ function initPecas() {
 
   for (let i = 0; i < 8; i++) {
     ACOES['go' + i] = () => {
-      preso = null;
       mostrar(i, true);
       const alvo = PP_PRIMEIRO + i * PP_PASSO + PP_PASSO / 2;
       window.scrollBy({ top: alvo - posicao(), behavior: semAnimacao.matches ? 'auto' : 'smooth' });
     };
   }
-  // Telemóvel: cada gesto avança (ou recua) uma peça, seja curto ou longo. Dentro da secção presa,
-  // o scroll nativo fica parado e somos nós a deslizar até à peça seguinte; nos extremos (título
-  // ou última peça), o gesto para fora da secção volta a ser scroll normal. Se o embalo de um
-  // gesto feito fora da secção a atravessar, paramos à entrada (no título ou na última peça).
+  // Telemóvel: cada gesto avança (ou recua) uma peça, seja curto ou longo.
+  // Enquanto a secção está presa no ecrã, a página fica trancada (overflow hidden no html): não há
+  // scroll nativo nem embalo, e somos nós a deslizar de peça em peça. Trancar é também o que corta
+  // o embalo no Safari do iPhone, que ignora o scrollTo a meio de um gesto longo. Nos extremos
+  // (título ou última peça), o gesto para fora destranca e leva a página para fora da secção.
   const moldura2 = $('.pp-frame', pp) ?? pp;
   const fim = () => pp.offsetHeight - moldura2.offsetHeight;
   const posDe = (i: number) => (i < 0 ? 0 : Math.min(fim(), PP_PRIMEIRO + i * PP_PASSO + PP_PASSO / 2));
+  const html = document.documentElement;
   let nosso = 0;
+  // 'instant' e não 'auto': o html tem scroll-behavior:smooth, e 'auto' seguiria esse suave
   const irPara = (top: number, suave: boolean) => {
     clearTimeout(nosso);
     nosso = window.setTimeout(() => { nosso = 0; }, suave ? 700 : 80);
-    window.scrollBy({ top: top - posicao(), behavior: suave && !semAnimacao.matches ? 'smooth' : 'auto' });
+    window.scrollBy({ top: top - posicao(), behavior: suave && !semAnimacao.matches ? 'smooth' : 'instant' });
   };
+  const trancado = () => html.classList.contains('pp-trava');
+  const trancar = () => html.classList.add('pp-trava');
+  const destrancar = () => html.classList.remove('pp-trava');
+  const naSeccao = (p = posicao()) => p >= -2 && p <= fim() + 2;
   let y0 = 0;
-  let preso: number | null = null; // posição onde seguramos a página à entrada da secção
-  let presoAte = 0;
-  let dentro = false;
   pp.addEventListener('touchstart', (e) => {
     if (!telemovel.matches || e.touches.length !== 1) { gesto = 'nativo'; return; }
     y0 = e.touches[0].clientY;
-    const p = posicao();
-    dentro = p >= -2 && p <= fim() + 2;
-    gesto = 'nada';
+    gesto = naSeccao() ? 'nosso' : 'nativo';
+    if (gesto === 'nosso') trancar();
   }, { passive: true });
   pp.addEventListener('touchmove', (e) => {
-    if (gesto === 'nativo' || !dentro) return;
-    const dy = y0 - e.touches[0].clientY; // > 0: dedo sobe, a página quer descer
-    if (gesto === 'nada') {
-      if (Math.abs(dy) < 6) { if (e.cancelable) e.preventDefault(); return; }
-      const sai = (dy < 0 && atual <= -1) || (dy > 0 && atual >= 7);
-      gesto = sai ? 'nativo' : 'nosso';
-    }
     if (gesto === 'nosso' && e.cancelable) e.preventDefault();
   }, { passive: false });
   pp.addEventListener('touchend', (e) => {
     if (gesto !== 'nosso') { gesto = 'nada'; return; }
     gesto = 'nada';
-    const dy = y0 - (e.changedTouches[0]?.clientY ?? y0);
+    const dy = y0 - (e.changedTouches[0]?.clientY ?? y0); // > 0: dedo subiu, ir para baixo
     if (Math.abs(dy) < 30) return;
-    const i = Math.max(-1, Math.min(7, atual + Math.sign(dy)));
-    preso = null;
+    const i = atual + Math.sign(dy);
+    if (i < -1 || i > 7) {
+      // sair da secção: destrancar e levar a página um bocado para cima ou para baixo
+      destrancar();
+      const salto = Math.round(window.innerHeight * 0.6);
+      irPara(i < -1 ? -salto : fim() + salto, true);
+      return;
+    }
     mostrar(i, true);
     irPara(posDe(i), true);
   });
-  // Quando paramos um gesto à entrada, seguramos a página aí enquanto o dedo estiver no ecrã
-  // e um pouco depois (o resto do embalo), para não saltar logo a primeira peça.
+  // Um gesto feito fora da secção cujo embalo a atravessa: trancamos à entrada (título ao vir de
+  // cima, última peça ao vir de baixo). Só scroll feito com o dedo; links e cliques passam livres.
   let antes = posicao();
   let dedo = false;
-  document.addEventListener('touchstart', () => { if (preso !== null && Date.now() >= presoAte) preso = null; dedo = true; }, { passive: true });
   let ultimoToque = 0;
-  document.addEventListener('touchend', () => { dedo = false; ultimoToque = Date.now(); if (preso !== null) presoAte = Date.now() + 450; }, { passive: true });
+  document.addEventListener('touchstart', () => { dedo = true; }, { passive: true });
+  document.addEventListener('touchend', () => { dedo = false; ultimoToque = Date.now(); }, { passive: true });
   document.addEventListener('scroll', () => {
     const p = posicao();
-    if (telemovel.matches && preso !== null) {
-      if (dedo || Date.now() < presoAte) {
-        if (Math.abs(p - preso) > 1) irPara(preso, false);
-        antes = preso;
-        return;
-      }
-      preso = null;
-    }
-    // só scroll feito com o dedo (ou o seu embalo); links e cliques nos itens passam livres
+    if (!telemovel.matches) { antes = p; return; }
+    // segurança: fora da secção a página nunca fica trancada (ex.: link do menu)
+    if (trancado() && !nosso && !naSeccao(p)) destrancar();
     const toque = dedo || Date.now() - ultimoToque < 1500;
-    if (telemovel.matches && toque && !nosso && gesto !== 'nosso') {
+    if (toque && !nosso && !trancado()) {
       const f = fim();
-      if (antes < 0 && p > 0) { mostrar(-1, true); preso = 0; presoAte = Date.now() + 450; irPara(0, false); antes = 0; return; }
-      if (antes > f && p < f) { mostrar(7, true); preso = f; presoAte = Date.now() + 450; irPara(f, false); antes = f; return; }
+      if (antes < 0 && p > 0) { trancar(); mostrar(-1, true); irPara(0, false); antes = 0; return; }
+      if (antes > f && p < f) { trancar(); mostrar(7, true); irPara(f, false); antes = f; return; }
     }
     antes = p;
   }, { passive: true });
+  telemovel.addEventListener('change', destrancar);
 
   // os itens são div role="button": Enter e espaço também os ativam
   itens.forEach((it) => it.addEventListener('keydown', (e) => {
