@@ -220,7 +220,8 @@ function initPecas() {
   let antes = posicao();
   let dedo = false;
   document.addEventListener('touchstart', () => { if (preso !== null && Date.now() >= presoAte) preso = null; dedo = true; }, { passive: true });
-  document.addEventListener('touchend', () => { dedo = false; if (preso !== null) presoAte = Date.now() + 450; }, { passive: true });
+  let ultimoToque = 0;
+  document.addEventListener('touchend', () => { dedo = false; ultimoToque = Date.now(); if (preso !== null) presoAte = Date.now() + 450; }, { passive: true });
   document.addEventListener('scroll', () => {
     const p = posicao();
     if (telemovel.matches && preso !== null) {
@@ -231,7 +232,9 @@ function initPecas() {
       }
       preso = null;
     }
-    if (telemovel.matches && !nosso && gesto !== 'nosso') {
+    // só scroll feito com o dedo (ou o seu embalo); links e cliques nos itens passam livres
+    const toque = dedo || Date.now() - ultimoToque < 1500;
+    if (telemovel.matches && toque && !nosso && gesto !== 'nosso') {
       const f = fim();
       if (antes < 0 && p > 0) { mostrar(-1, true); preso = 0; presoAte = Date.now() + 450; irPara(0, false); antes = 0; return; }
       if (antes > f && p < f) { mostrar(7, true); preso = f; presoAte = Date.now() + 450; irPara(f, false); antes = f; return; }
