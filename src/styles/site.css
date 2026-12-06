@@ -500,7 +500,7 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 
 #servicos{height:calc(min(100svh, 900px) + 2120px)!important}
 .pp-frame{height:min(100svh, 900px)!important;min-height:0!important;justify-content:flex-start!important;padding-top:88px;box-sizing:border-box}
-.pp-g{transform:none!important}
+.pp-g{transform:none!important;translate:0 calc(var(--pp-sobe,0px) * -1);transition:translate .5s cubic-bezier(.4,0,.2,1)}
 .pp-g>div{display:block!important}
 .pp-g>div>div:first-child{max-width:none!important}
 .pp-stage{display:none!important}
@@ -604,6 +604,8 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 
 /* ===== 5. Código ===== */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
+/* Peça a peça no telemóvel: página trancada enquanto a secção está presa (ver site.ts) */
+html.pp-trava{overflow:hidden}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:#FFFFFF}
 
