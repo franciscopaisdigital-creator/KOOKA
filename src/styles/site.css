@@ -582,7 +582,7 @@ textarea.fd-in{height:92px;padding:14px 16px;line-height:1.5;resize:vertical}
 .sbs .sb-t p{font-size:16.5px!important;line-height:1.55!important}
 .sbs .sb-t .kk-mono{font-size:11px!important}
 .sbs .sb-back{position:static!important;margin:0 0 26px;font-size:14px!important}
-.sbs .sb-bar{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;display:grid!important;grid-template-columns:1fr 1fr;margin:36px auto 0!important;width:calc(100% - 40px)!important;max-width:524px;height:auto!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
+.sbs .sb-bar{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;display:grid!important;grid-template-columns:1fr 1fr;margin:76px auto 0!important;width:calc(100% - 40px)!important;max-width:524px;height:auto!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
 .sbs .sb-c{height:auto!important;padding:22px 14px 26px!important}
 .sbs .sb-c>span:first-child{font-size:20px!important}
 .sbs .sb-c .kk-mono{white-space:normal!important;font-size:10px!important;line-height:1.45}
