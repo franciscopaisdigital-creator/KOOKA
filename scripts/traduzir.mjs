@@ -3,7 +3,7 @@
 // Corre depois do `astro build` (faz parte do `npm run build`):
 //   1. Para cada página portuguesa em dist/, cria a cópia em dist/en/ com os textos
 //      trocados pelo dicionário scripts/traducoes.json (textos visíveis, alt, aria-label,
-//      placeholder, title e as metas de SEO), o lang, o canonical e as ligações internas.
+//      placeholder, title, data-texto e as metas de SEO), o lang, o canonical e as ligações internas.
 //   2. Acrescenta as ligações hreflang às duas versões.
 //   3. Se encontrar texto sem tradução, o build FALHA e diz que frases faltam:
 //      quem mudar copy do site tem de acrescentar a tradução ao dicionário.
@@ -56,7 +56,7 @@ function traduzirPagina(html, caminho) {
       // textos visíveis
       .replace(/>([^<]+)</g, (m, t) => '>' + traduzirTexto(t) + '<')
       // atributos com texto para pessoas
-      .replace(/(alt|aria-label|placeholder|title)="([^"]*)"/g, (m, a, t) => `${a}="${traduzirTexto(t)}"`)
+      .replace(/(alt|aria-label|placeholder|title|data-texto)="([^"]*)"/g, (m, a, t) => `${a}="${traduzirTexto(t)}"`)
   );
 
   // metas de SEO (description, Open Graph e Twitter)

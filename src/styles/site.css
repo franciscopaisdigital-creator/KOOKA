@@ -29,6 +29,8 @@ a{color:#006ADC}a:hover{color:#0055B8}
 @keyframes k-wipe-in{0%,3%{transform:translateX(101%);animation-timing-function:cubic-bezier(.6,0,.3,1)}14%,100%{transform:none}}
 @keyframes k-cur{0%{right:100%;opacity:0}3%{right:100%;opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}14%{right:0}70%{right:0;opacity:1}75%{right:0;opacity:0}76%,100%{right:100%;opacity:0}}
 @keyframes k-sel-r{0%,3%{right:100%;opacity:0;animation-timing-function:cubic-bezier(.6,0,.3,1)}7%{opacity:1}14%{right:-1.5px}70%{right:-1.5px;opacity:1}75%{right:-1.5px;opacity:0}76%,100%{right:100%;opacity:0}}
+/* cópias decorativas do título: só visuais, fora do texto que os motores e leitores de ecrã leem */
+[data-texto]::before{content:attr(data-texto)}
 .k-wipe{animation:k-wipe 7.5s .15s infinite both}
 .k-cur{animation:k-cur 7.5s .15s infinite both}
 .k-sel-r{animation:k-sel-r 7.5s .15s infinite both}
