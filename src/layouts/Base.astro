@@ -13,26 +13,24 @@ import '../styles/site.css';
 import fonteTitulos from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url';
 import fonteTexto from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import { SITE } from '../config';
+import { dadosEstruturados as gerarDadosEstruturados } from '../data/schema';
+import type { Pergunta } from '../data/perguntas';
 
 interface Props {
   titulo?: string;
   descricao?: string;
   /** Páginas que não devem aparecer nos motores de busca (ex.: 404). */
   noindex?: boolean;
+  /** As perguntas frequentes, nas páginas que as mostram: entram nos dados estruturados como FAQPage. */
+  perguntas?: Pergunta[];
 }
 
-const { titulo = SITE.titulo, descricao = SITE.descricao, noindex = false } = Astro.props;
+const { titulo = SITE.titulo, descricao = SITE.descricao, noindex = false, perguntas = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imagemPartilha = new URL('/og.png', Astro.site);
 
-const dadosEstruturados = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: SITE.nome,
-  description: SITE.descricao,
-  url: new URL('/', Astro.site).href,
-  areaServed: 'PT',
-};
+// Organization + WebSite em todas as páginas; FAQPage só onde há perguntas (ver data/schema.ts).
+const dadosEstruturados = gerarDadosEstruturados(Astro.site!, perguntas);
 ---
 <!doctype html>
 <html lang={SITE.idioma}>

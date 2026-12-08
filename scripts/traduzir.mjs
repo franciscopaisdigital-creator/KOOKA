@@ -11,7 +11,7 @@
 // Fora da tradução (de propósito): atributos value (vão para o worker em português),
 // data-cta, metas técnicas, e a página 404 (o alojamento serve uma só, em português).
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 const DIST = 'dist';
 const DIC = JSON.parse(readFileSync(new URL('./traducoes.json', import.meta.url), 'utf8'));
@@ -47,9 +47,32 @@ function foraDeScripts(html, fn) {
   return blocos.map((b, i) => (i % 2 ? b : fn(b))).join('');
 }
 
+// Dados estruturados em inglês. A organização é a mesma (mesmo @id e url); o WebSite passa a ser o de /en/.
+// Traduz-se o texto para pessoas: descrições, cargos, respostas, e os nomes de serviços, perguntas e lugares.
+// Os nomes próprios (KOOKA Digital, pessoas) ficam como estão.
+const CAMPOS_DE_TEXTO = new Set(['description', 'disambiguatingDescription', 'jobTitle', 'text', 'unitText']);
+const TIPOS_COM_NOME_TRADUZIDO = new Set(['Offer', 'Service', 'Question', 'Country', 'Place']);
+
+function traduzirDados(no) {
+  if (Array.isArray(no)) return no.map(traduzirDados);
+  if (no === null || typeof no !== 'object') return no;
+  const saida = {};
+  for (const [chave, valor] of Object.entries(no)) {
+    const traduzir =
+      typeof valor === 'string' &&
+      (CAMPOS_DE_TEXTO.has(chave) || (chave === 'name' && TIPOS_COM_NOME_TRADUZIDO.has(no['@type'])));
+    saida[chave] = traduzir ? traduzirTexto(valor) : traduzirDados(valor);
+  }
+  if (no['@type'] === 'WebSite') {
+    saida.url = no.url.replace(/(https:\/\/[^/]+)\//, '$1/en/');
+    saida.inLanguage = 'en';
+  }
+  return saida;
+}
+
 function traduzirPagina(html, caminho) {
   // caminho servido da página, ex.: "/" ou "/diagnostico/"
-  const rel = '/' + relative(DIST, caminho).replace(/index\.html$/, '').replace(/\.html$/, '/');
+  const rel = '/' + relative(DIST, caminho).replaceAll(sep, '/').replace(/index\.html$/, '').replace(/\.html$/, '/');
 
   let en = foraDeScripts(html, (parte) =>
     parte
@@ -71,12 +94,10 @@ function traduzirPagina(html, caminho) {
   en = en.replace(/(<link rel="canonical" href="https:\/\/[^"/]+)(\/[^"]*")/, '$1/en$2');
   en = en.replace(/(<meta property="og:url" content="https:\/\/[^"/]+)(\/[^"]*")/, '$1/en$2');
 
-  // dados estruturados (schema.org): só a descrição é texto visível
+  // dados estruturados (schema.org): os textos para pessoas passam pelo mesmo dicionário
+  // (as perguntas frequentes ficam assim iguais, palavra por palavra, às que estão à vista)
   en = en.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (m, corpo) => {
-    const dados = JSON.parse(corpo);
-    if (dados.description) dados.description = traduzirTexto(dados.description);
-    if (dados.url) dados.url = dados.url.replace(/(https:\/\/[^/]+)\//, '$1/en/');
-    return `<script type="application/ld+json">${JSON.stringify(dados)}</script>`;
+    return `<script type="application/ld+json">${JSON.stringify(traduzirDados(JSON.parse(corpo)))}</script>`;
   });
 
   // ligações internas passam para /en/ (menos a API, os ficheiros e o seletor de língua)
@@ -106,7 +127,7 @@ function hreflang(html, rel) {
 
 let geradas = 0;
 for (const f of paginas(DIST)) {
-  const rel = relative(DIST, f);
+  const rel = relative(DIST, f).replaceAll(sep, '/'); // no Windows o separador é outro
   if (rel.startsWith('en/') || SEM_EN.has(rel)) continue;
   const html = readFileSync(f, 'utf8');
   const { en, rel: caminho } = traduzirPagina(html, f);

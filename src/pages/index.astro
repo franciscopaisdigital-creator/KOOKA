@@ -14,8 +14,9 @@ import QuemSomos from '../components/QuemSomos.astro';
 import Perguntas from '../components/Perguntas.astro';
 import CTAFinal from '../components/CTAFinal.astro';
 import Rodape from '../components/Rodape.astro';
+import { PERGUNTAS } from '../data/perguntas';
 ---
-<Base>
+<Base perguntas={PERGUNTAS}>
 <Nav pagina="inicio" />
 <main>
 <Hero />

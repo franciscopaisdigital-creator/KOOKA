@@ -17,6 +17,9 @@ src/
     404.astro, robots.txt.ts
   components/            uma secção por ficheiro: Nav, Hero, Diagnostico, Projetos, EmSintonia,
                          PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario
+  data/
+    perguntas.ts         as perguntas frequentes (a secção e os dados estruturados saem desta lista)
+    schema.ts            dados estruturados schema.org (Organization, WebSite e FAQPage) do <head>
   styles/site.css        todos os estilos (computador, telemóvel até 699px, formulário)
   scripts/site.ts        todas as interações, sem bibliotecas
 public/img/              fotografias e capturas dos projetos

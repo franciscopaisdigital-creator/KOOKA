@@ -1,0 +1,105 @@
+// Dados estruturados (schema.org) em JSON-LD: dizem ao Google e aos assistentes de IA quem é a KOOKA Digital
+// (empresa portuguesa, em Lisboa) e evitam a confusão com outras empresas de nome parecido.
+//
+// Sai um só @graph por página, no <head> (layouts/Base.astro). Está escrito em português; a versão inglesa
+// é gerada no build por scripts/traduzir.mjs, com o mesmo dicionário do resto do site.
+import { CONTACTOS, EQUIPA } from '../config';
+import type { Pergunta } from './perguntas';
+
+const ID_ORGANIZACAO = '#organization';
+const ID_SITE = '#website';
+
+/** `site` é o domínio (Astro.site); `perguntas` só nas páginas que mostram as perguntas frequentes. */
+export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []) {
+  const url = (caminho: string) => new URL(caminho, site).href;
+  const organizacao = { '@id': url('/' + ID_ORGANIZACAO) };
+
+  const grafo: Record<string, unknown>[] = [
+    {
+      '@type': 'Organization',
+      ...organizacao,
+      name: 'KOOKA Digital',
+      alternateName: 'KOOKA',
+      url: url('/'),
+      description:
+        'Websites completos para pequenas e médias empresas: estratégia, design, código, Google e IA, tudo com a mesma equipa.',
+      disambiguatingDescription: 'Empresa portuguesa de websites e IA para PME, com base em Lisboa, Portugal.',
+      image: url('/og.png'),
+      // O ícone da marca (o K), 180 × 180. Trocar pelo logótipo completo quando houver um ficheiro em public/.
+      logo: url('/apple-touch-icon.png'),
+      email: CONTACTOS.email,
+      // Sem rua: a morada é privada.
+      address: { '@type': 'PostalAddress', addressLocality: 'Lisboa', addressCountry: 'PT' },
+      areaServed: [
+        { '@type': 'Country', name: 'Portugal' },
+        { '@type': 'Place', name: 'União Europeia' },
+      ],
+      knowsLanguage: ['pt-PT', 'en'],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        email: CONTACTOS.email,
+        telephone: '+' + CONTACTOS.whatsapp,
+        availableLanguage: ['pt-PT', 'en'],
+      },
+      founder: [
+        {
+          '@type': 'Person',
+          name: 'Francisco Pais',
+          jobTitle: 'Designer e gestor de projeto',
+          sameAs: [EQUIPA.francisco.instagram, EQUIPA.francisco.github],
+        },
+        {
+          '@type': 'Person',
+          name: 'Diogo Barbosa dos Santos',
+          jobTitle: 'Engenheiro informático',
+          sameAs: [EQUIPA.diogo.linkedin, EQUIPA.diogo.github],
+        },
+      ],
+      makesOffer: [
+        {
+          '@type': 'Offer',
+          name: 'Website completo',
+          itemOffered: { '@type': 'Service', name: 'Website completo' },
+          priceSpecification: { '@type': 'PriceSpecification', minPrice: 1000, priceCurrency: 'EUR' },
+        },
+        {
+          '@type': 'Offer',
+          name: 'Acompanhamento mensal (alojamento e manutenção)',
+          itemOffered: { '@type': 'Service', name: 'Acompanhamento mensal (alojamento e manutenção)' },
+          priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: 60, priceCurrency: 'EUR', unitText: 'mês' },
+        },
+        {
+          '@type': 'Offer',
+          name: 'Diagnóstico gratuito',
+          itemOffered: { '@type': 'Service', name: 'Diagnóstico gratuito' },
+          price: 0,
+          priceCurrency: 'EUR',
+        },
+      ],
+      // sameAs: [] — os perfis da empresa (Instagram, LinkedIn, Google Business…) entram aqui quando existirem.
+      // Por agora a KOOKA não tem perfis próprios; os dos fundadores estão em `founder`.
+    },
+    {
+      '@type': 'WebSite',
+      '@id': url('/' + ID_SITE),
+      url: url('/'),
+      name: 'KOOKA Digital',
+      inLanguage: 'pt-PT',
+      publisher: organizacao,
+    },
+  ];
+
+  if (perguntas.length > 0) {
+    grafo.push({
+      '@type': 'FAQPage',
+      mainEntity: perguntas.map((p) => ({
+        '@type': 'Question',
+        name: p.pergunta,
+        acceptedAnswer: { '@type': 'Answer', text: p.resposta },
+      })),
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': grafo };
+}

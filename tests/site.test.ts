@@ -2,7 +2,7 @@
 // Apanham o que costuma partir sem ninguém dar por isso: ligações e âncoras sem destino,
 // imagens em falta, marcadores por preencher, SEO em falta, o formulário e o worker desalinhados.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
@@ -30,7 +30,7 @@ let HTML: Record<string, string> = {};
 
 beforeAll(() => {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error('Falta a pasta dist/: corre primeiro `npm run build`.');
-  HTML = Object.fromEntries(paginas().map((f) => ['/' + relative(DIST, f), ler(f)]));
+  HTML = Object.fromEntries(paginas().map((f) => ['/' + relative(DIST, f).replaceAll(sep, '/'), ler(f)]));
 });
 
 describe('páginas', () => {
@@ -172,5 +172,84 @@ describe('formulário', () => {
     const objetivos = [...html.matchAll(/class="fd-chip"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
     expect(objetivos).toHaveLength(6);
     for (const o of objetivos) expect(worker, `o worker não conhece "${o}"`).toContain(`'${o}'`);
+  });
+});
+
+describe('dados estruturados (schema.org)', () => {
+  // Texto como uma pessoa o lê: sem etiquetas, entidades trocadas e espaços juntos.
+  const visivel = (s: string) =>
+    s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const grafo = (p: string) => {
+    const blocos = [...HTML[p].matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    expect(blocos.length, `${p}: um só bloco JSON-LD`).toBe(1);
+    const dados = JSON.parse(blocos[0][1]);
+    expect(dados['@context']).toBe('https://schema.org');
+    return dados['@graph'] as Record<string, any>[];
+  };
+  const no = (p: string, tipo: string) => grafo(p).find((n) => n['@type'] === tipo);
+  const vazios = (v: unknown, caminho = ''): string[] =>
+    v === '' || v === null || v === undefined || (Array.isArray(v) && v.length === 0)
+      ? [caminho]
+      : typeof v === 'object'
+        ? Object.entries(v as object).flatMap(([k, x]) => vazios(x, `${caminho}.${k}`))
+        : [];
+
+  it('todas as páginas têm a mesma organização e o site da sua língua, sem campos vazios', () => {
+    for (const p of Object.keys(HTML)) {
+      const en = p.startsWith('/en/');
+      const org = no(p, 'Organization')!;
+      expect(org['@id'], p).toBe(`${DOMINIO}/#organization`);
+      expect(org.name, p).toBe('KOOKA Digital');
+      expect(org.url, p).toBe(`${DOMINIO}/`);
+      expect(org.address, p).toEqual({ '@type': 'PostalAddress', addressLocality: 'Lisboa', addressCountry: 'PT' });
+      expect(org.contactPoint.telephone, p).toMatch(/^\+351\d{9}$/);
+      expect(org.founder.map((f: any) => f.name), p).toEqual(['Francisco Pais', 'Diogo Barbosa dos Santos']);
+      expect(org.makesOffer, p).toHaveLength(3);
+      expect(org.sameAs, `${p}: a organização ainda não tem perfis próprios`).toBeUndefined();
+      const site = no(p, 'WebSite')!;
+      expect(site.url, p).toBe(en ? `${DOMINIO}/en/` : `${DOMINIO}/`);
+      expect(site.inLanguage, p).toBe(en ? 'en' : 'pt-PT');
+      expect(site.publisher, p).toEqual({ '@id': org['@id'] });
+      expect(vazios(grafo(p)), p).toEqual([]);
+    }
+  });
+
+  it('em inglês, os textos dos dados estruturados estão traduzidos', () => {
+    const pt = no('/index.html', 'Organization')!;
+    const en = no('/en/index.html', 'Organization')!;
+    for (const campo of ['description', 'disambiguatingDescription']) expect(en[campo], campo).not.toBe(pt[campo]);
+    expect(en.founder[0].jobTitle).toBe('Designer and project manager');
+    expect(en.makesOffer[0].name).toBe('Complete website');
+    expect(en.makesOffer[1].priceSpecification.unitText).toBe('month');
+  });
+
+  it('a FAQPage existe só onde há perguntas e diz o mesmo que está à vista, palavra por palavra', () => {
+    for (const p of Object.keys(HTML)) {
+      const faq = no(p, 'FAQPage');
+      const aVista = [...HTML[p].matchAll(/<details\b[\s\S]*?<summary[^>]*><span[^>]*>([\s\S]*?)<\/span>[\s\S]*?<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/details>/g)]
+        .filter((m) => HTML[p].includes('id="perguntas"'))
+        .map((m) => ({ pergunta: visivel(m[1]), resposta: visivel(m[2]) }));
+      if (!HTML[p].includes('id="perguntas"')) {
+        expect(faq, p).toBeUndefined();
+        continue;
+      }
+      expect(aVista.length, p).toBeGreaterThan(5);
+      expect(
+        faq!.mainEntity.map((q: any) => ({ pergunta: q.name, resposta: q.acceptedAnswer.text })),
+        p
+      ).toEqual(aVista);
+    }
+  });
+
+  it('cada página tem canonical para si própria e hreflang pt-PT, en e x-default entre as duas versões', () => {
+    for (const [p, html] of Object.entries(HTML)) {
+      if (p.endsWith('/404.html')) continue;
+      const caminho = p.replace(/index\.html$/, '').replace(/\.html$/, '/');
+      const pt = caminho.replace(/^\/en\//, '/');
+      expect(html, p).toContain(`<link rel="canonical" href="${DOMINIO}${caminho}">`);
+      expect(html, p).toContain(`<link rel="alternate" hreflang="pt-PT" href="${DOMINIO}${pt}">`);
+      expect(html, p).toContain(`<link rel="alternate" hreflang="en" href="${DOMINIO}/en${pt}">`);
+      expect(html, p).toContain(`<link rel="alternate" hreflang="x-default" href="${DOMINIO}${pt}">`);
+    }
   });
 });
