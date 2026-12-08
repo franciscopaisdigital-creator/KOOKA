@@ -1,3 +1,7 @@
+---
+// Perguntas frequentes. O texto vem de data/perguntas.ts (a mesma lista alimenta os dados estruturados FAQPage).
+import { PERGUNTAS } from '../data/perguntas';
+---
 <section id="perguntas" data-sec="09-perguntas" style="position: relative; padding: clamp(88px, 9vw, 128px) 0; background: #FFFFFF">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
 <div class="k-g" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px">
@@ -9,50 +13,12 @@
 
 <div class="k-faq" style="grid-column: 6 / span 7; border-bottom: 1px solid #E3E8F0">
 
-<details open style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">Quanto custa um website?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Depende do que o teu negócio precisa, por isso não temos tabela de preços. Para teres uma ordem de grandeza: um website completo começa nos 1.000 € e o acompanhamento mensal (alojamento e manutenção) nos 60 € por mês. O diagnóstico já te diz quanto costuma custar o que recomendamos. O preço fechado vem na proposta, depois de uma conversa curta.</p>
+{PERGUNTAS.map((p, i) => (
+<details open={i === 0} style="border-top: 1px solid #E3E8F0">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">{p.pergunta}</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">{p.resposta}</p>
 </details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">Quanto tempo demora?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Depende do âmbito do projeto. Um website fica pronto em semanas, não em meses. Se o projeto for além do website, com automações ou software à medida, o prazo depende do que for preciso. Em qualquer caso, fica escrito na proposta.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">Quando começo a aparecer no Google?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">O site vai para o ar preparado para ser encontrado: rápido, bem estruturado e com o perfil no Google tratado. Subir nas pesquisas e começar a ser recomendado nas respostas da IA já leva mais tempo, normalmente alguns meses de trabalho contínuo. Desconfia de quem te promete o primeiro lugar no Google em poucas semanas. No diagnóstico, dizemos-te o que é realista para o teu caso.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">E se eu não gostar do resultado?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Não chegas ao fim sem ver. Mostramos-te logo a versão que achamos melhor para o teu negócio, e tens duas rondas de revisão incluídas: dás-nos todas as notas de uma vez e nós ajustamos. Quase sempre chega. Se precisares de mais, podes pedir rondas extra, pagas à parte.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">O site fica mesmo meu? E se eu quiser sair?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Fica. O site e o código são teus. Se preferires tratar dele sozinho, podemos preparar-te uma área simples para editares os textos e as imagens, sem mexer em código. Tem um custo inicial maior, e a manutenção passa a ficar a teu cargo.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">Posso fazer isto eu, com IA ou um construtor de sites?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Podes. Hoje qualquer pessoa faz um site. Um site que traz clientes é outra coisa: precisa de ser bem desenhado, de ter texto bem pensado, de aparecer no Google e nas respostas da IA, e de alguém que cuide dele todos os meses. O teu tempo vale mais no teu negócio.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">Quem trata do alojamento?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Nós. O alojamento faz parte do acompanhamento mensal, e no lançamento tratamos também do domínio e do email.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">Posso editar o site depois?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Como preferires. Podemos tratar nós de todas as alterações, dentro do acompanhamento mensal: pedes e fica feito. Ou preparamos o site para que possas mudar os conteúdos tu mesmo.</p>
-</details>
-
-<details style="border-top: 1px solid #E3E8F0">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">E se eu já tiver um site?</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">Melhor ainda: o diagnóstico começa por aí. Vemos o que vale a pena manter, o que falta e se compensa melhorar o que tens ou fazer de novo.</p>
-</details>
+))}
 
 </div>
 </div>
