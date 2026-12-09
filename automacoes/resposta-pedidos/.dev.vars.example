@@ -1,0 +1,25 @@
+# Variáveis para correr a demonstração no computador.
+# Copiar para ".dev.vars" nesta pasta (não vai para o GitHub) e preencher.
+
+# Chave da API da Anthropic (console.anthropic.com). SEGREDO.
+# Vazia: o pedido chega ao dono na mesma, mas sem rascunho.
+ANTHROPIC_API_KEY=
+
+# Modelo a usar. Vazio: o que está em src/ia.ts.
+IA_MODELO=
+
+# Chave da API do Resend. SEGREDO.
+RESEND_API_KEY=
+
+# Para onde vai o aviso de pedido novo (o email do arquiteto).
+# Sem domínio verificado no Resend, tem de ser o email da própria conta do Resend.
+DONO_EMAIL=
+
+# Remetente com domínio verificado no Resend, ex.: Atelier Exemplo <geral@atelier.pt>
+# Vazio: usa o remetente de teste do Resend, que só entrega no email da conta.
+# Para testar o envio ao cliente sem domínio, preencher o formulário com esse mesmo email.
+EMAIL_FROM=
+
+# Segredo dos links de revisão: uma frase longa qualquer. SEGREDO.
+# Vazio: o email ao dono traz o rascunho, mas sem o botão "Rever e enviar".
+SEGREDO_LINKS=

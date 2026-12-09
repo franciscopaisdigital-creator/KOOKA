@@ -1,0 +1,50 @@
+# Resposta rápida a novos pedidos — versão 1
+
+Protótipo da primeira automação do serviço de IA da KOOKA, pensado para ateliers de arquitetura.
+Vive nesta pasta e não toca no site da KOOKA.
+
+## O que faz
+
+1. O visitante preenche o formulário no site do atelier.
+2. O pedido é validado (com as mesmas proteções contra robôs do formulário de diagnóstico) e guardado durante 12 meses.
+3. A IA lê o pedido, tira o tipo de obra, a localização e se há terreno, vê o que falta e escreve o rascunho da resposta, com 3 perguntas no máximo.
+4. O arquiteto recebe um email com o resumo, o pedido, o rascunho e o botão "Rever e enviar".
+5. Na página de revisão lê, corrige se quiser e carrega em "Enviar resposta". Só aí o cliente recebe o email, que sai do endereço do atelier.
+
+Nada chega ao cliente sem uma pessoa a ver. Se a IA falhar, o arquiteto recebe o pedido na mesma, sem rascunho.
+
+## Ficheiros
+
+```
+src/
+  atelier.ts   o que muda de cliente para cliente: nome, assinatura, perguntas, resposta de exemplo
+  ia.ts        as instruções da IA e a chamada à API (só vão o primeiro nome e o texto do pedido)
+  pedido.ts    receber o pedido, guardar, avisar o dono, página de revisão e envio ao cliente
+  index.ts     o Worker da demonstração
+public/        formulário de exemplo ("Atelier Exemplo", inventado) e página de agradecimento
+```
+
+Os testes estão em `tests/pedido.test.ts`, na raiz do repositório, com a IA, o email e o armazém simulados.
+
+## Correr no computador
+
+```
+cd automacoes/resposta-pedidos
+cp .dev.vars.example .dev.vars     # e preencher
+npx wrangler dev                   # http://localhost:8787
+```
+
+Para o caso real de ponta a ponta são precisas três coisas no `.dev.vars`: `ANTHROPIC_API_KEY`, `RESEND_API_KEY` e `SEGREDO_LINKS`, mais o `DONO_EMAIL`.
+Sem domínio verificado no Resend, o email só é entregue no endereço da conta do Resend: usa esse endereço como `DONO_EMAIL` e também como email do "cliente" no formulário.
+
+Testes: `npx vitest run tests/pedido.test.ts` (na raiz).
+
+## O que ainda não foi verificado
+
+- **A chamada real à IA.** Os testes simulam a resposta do modelo. O nome do modelo em `src/ia.ts` tem de ser confirmado na documentação da API.
+- **A qualidade das respostas.** Só se vê com pedidos reais; a referência é a resposta de exemplo em `src/atelier.ts`, que ainda não foi validada por um arquiteto.
+- **RGPD.** A frase do formulário é um rascunho. Falta o acordo escrito com o atelier e a política de privacidade.
+
+## Fica para depois
+
+Ler a caixa de email do atelier, WhatsApp, envio automático sem aprovação, marcar a chamada numa agenda, follow-up a quem não respondeu, um painel de pedidos, Turnstile.

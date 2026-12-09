@@ -1,0 +1,18 @@
+// Worker da demonstração da automação "resposta rápida a novos pedidos".
+// Não é o Worker do site da KOOKA (esse é o wrangler.jsonc na raiz) e não é publicado
+// pelo GitHub Actions: corre-se à mão, a partir desta pasta.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kooka-pedidos-demo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  // Onde ficam os pedidos. No computador (wrangler dev) o armazém é local e este id não é usado.
+  // Antes de publicar: `npx wrangler kv namespace create PEDIDOS` e colar aqui o id que devolver.
+  "kv_namespaces": [{ "binding": "PEDIDOS", "id": "00000000000000000000000000000000" }],
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
