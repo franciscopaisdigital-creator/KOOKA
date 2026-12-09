@@ -16,9 +16,10 @@ on:
   push:
     branches: ['automacao/**']
     paths:
-      - 'automacoes/resposta-pedidos/src/**'
+      # Só o que muda o que a IA escreve. O resto do código não gasta chamadas à API.
+      - 'automacoes/resposta-pedidos/src/ia.ts'
+      - 'automacoes/resposta-pedidos/src/atelier.ts'
       - 'automacoes/resposta-pedidos/experiencia/**'
-      - '.github/workflows/experiencia-pedidos.yml'
   workflow_dispatch:
 
 permissions:
