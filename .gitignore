@@ -24,3 +24,6 @@ Thumbs.db
 # testes
 test-results/
 playwright-report/
+
+# relatório da experiência com a IA
+automacoes/resposta-pedidos/experiencia/resultado.md

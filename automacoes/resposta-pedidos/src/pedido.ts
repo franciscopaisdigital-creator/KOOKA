@@ -14,7 +14,7 @@
 // sem rascunho. A validação, as proteções e o envio vêm de worker/diagnostico.ts.
 //
 // Variáveis (ver .dev.vars.example): ANTHROPIC_API_KEY, IA_MODELO, RESEND_API_KEY, DONO_EMAIL,
-// EMAIL_FROM, SEGREDO_LINKS. Ligação KV: PEDIDOS.
+// EMAIL_FROM, SEGREDO_LINKS, TURNSTILE_SECRET. Ligação KV: PEDIDOS.
 import { ATELIER, type Atelier } from './atelier';
 import { analisarPedido, type Analise, type EnvIA } from './ia';
 
@@ -33,6 +33,8 @@ export interface Env extends EnvIA {
   EMAIL_FROM?: string;
   /** Segredo com que se assinam os links de revisão. Sem ele, o email ao dono não leva botão. */
   SEGREDO_LINKS?: string;
+  /** Chave secreta do Cloudflare Turnstile. Enquanto não existir, o Turnstile não é exigido. */
+  TURNSTILE_SECRET?: string;
 }
 
 export interface Contexto {
@@ -107,6 +109,27 @@ function mesmaOrigem(request: Request): boolean {
     return new URL(origem).host === new URL(request.url).host;
   } catch {
     return false; // origem inválida (ex.: "null")
+  }
+}
+
+// ---------------------------------------------------------------- Turnstile
+
+// Confirma o token do Cloudflare Turnstile. Se a própria Cloudflare não responder,
+// deixa passar (e regista): perder um pedido verdadeiro custa mais do que um robô ocasional.
+async function turnstileValido(token: string, ip: string | null, segredo: string): Promise<boolean> {
+  try {
+    const resposta = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: segredo, response: token, ...(ip ? { remoteip: ip } : {}) }),
+    });
+    const corpo = (await resposta.json().catch(() => ({}))) as { success?: boolean; 'error-codes'?: string[] };
+    if (corpo.success === true) return true;
+    console.warn('Turnstile recusou o pedido:', corpo['error-codes'] ?? resposta.status);
+    return false;
+  } catch (erro) {
+    console.error('Turnstile indisponível, o pedido segue sem confirmação:', erro);
+    return true;
   }
 }
 
@@ -281,6 +304,15 @@ export async function tratarPedido({ request, env, waitUntil, atelier = ATELIER 
 
   const { pedido, erros } = validar(campos);
   if (!pedido) return responder(request, 400, { ok: false, mensagem: 'Há campos por corrigir.', erros });
+
+  // Cloudflare Turnstile: só é exigido quando a chave secreta está configurada.
+  if (env.TURNSTILE_SECRET) {
+    const token = texto(campos['cf-turnstile-response'], 2048);
+    const ip = request.headers.get('cf-connecting-ip');
+    if (!token || !(await turnstileValido(token, ip, env.TURNSTILE_SECRET))) {
+      return responder(request, 403, { ok: false, mensagem: 'Não conseguimos confirmar que não é um robô. Atualize a página e tente outra vez.' });
+    }
+  }
 
   const registo: Registo = { id: crypto.randomUUID(), criado: new Date().toISOString(), estado: 'novo', ...pedido };
   const guardado = await guardar(registo, env);

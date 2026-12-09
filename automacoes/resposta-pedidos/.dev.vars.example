@@ -23,3 +23,7 @@ EMAIL_FROM=
 # Segredo dos links de revisão: uma frase longa qualquer. SEGREDO.
 # Vazio: o email ao dono traz o rascunho, mas sem o botão "Rever e enviar".
 SEGREDO_LINKS=
+
+# Chave secreta do Cloudflare Turnstile. SEGREDO.
+# Vazia: o Turnstile não é exigido (o campo-armadilha e o tempo mínimo continuam ativos).
+TURNSTILE_SECRET=

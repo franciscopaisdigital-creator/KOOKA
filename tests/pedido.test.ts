@@ -50,7 +50,7 @@ function ambiente(kv: Armazem, extra: Partial<Env> = {}): Env {
   };
 }
 
-function simularServicos(opcoes: { ia?: unknown; iaEstado?: number; resend?: number } = {}) {
+function simularServicos(opcoes: { ia?: unknown; iaEstado?: number; resend?: number; turnstile?: boolean } = {}) {
   const chamadas: Chamada[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
     chamadas.push({ url, cabecalhos: init.headers as Record<string, string>, corpo: JSON.parse(String(init.body)) });
@@ -58,6 +58,7 @@ function simularServicos(opcoes: { ia?: unknown; iaEstado?: number; resend?: num
       const texto = typeof opcoes.ia === 'string' ? opcoes.ia : JSON.stringify(opcoes.ia ?? ANALISE);
       return new Response(JSON.stringify({ content: [{ type: 'text', text: texto }] }), { status: opcoes.iaEstado ?? 200 });
     }
+    if (url.includes('turnstile')) return new Response(JSON.stringify({ success: opcoes.turnstile ?? true }));
     return new Response('{}', { status: opcoes.resend ?? 200 });
   }));
   return {
@@ -206,6 +207,27 @@ describe('proteções', () => {
     });
     const resposta = await tratarPedido({ request, env: ambiente(kv), waitUntil: () => {} });
     expect(resposta.status).toBe(403);
+  });
+});
+
+describe('Turnstile (quando a chave secreta existe)', () => {
+  it('sem token, ou com token recusado: 403 e nada é guardado', async () => {
+    for (const campos of [VALIDO, { ...VALIDO, 'cf-turnstile-response': 'token' }]) {
+      const { kv, registos } = armazem();
+      simularServicos({ turnstile: false });
+      const { estado } = await enviarPedido(campos, ambiente(kv, { TURNSTILE_SECRET: 'segredo' }));
+      expect(estado).toBe(403);
+      expect(registos()).toHaveLength(0);
+    }
+  });
+
+  it('com token aceite: o pedido segue', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularServicos();
+    const { estado } = await enviarPedido({ ...VALIDO, 'cf-turnstile-response': 'token' }, ambiente(kv, { TURNSTILE_SECRET: 'segredo' }));
+    expect(estado).toBe(200);
+    expect(registos()[0].estado).toBe('rascunho');
+    expect(servicos.chamadas.some((c) => c.url.includes('turnstile'))).toBe(true);
   });
 });
 

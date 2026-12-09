@@ -22,6 +22,7 @@ src/
   pedido.ts    receber o pedido, guardar, avisar o dono, página de revisão e envio ao cliente
   index.ts     o Worker da demonstração
 public/        formulário de exemplo ("Atelier Exemplo", inventado) e página de agradecimento
+experiencia/   pedidos de teste e o guião que os passa pela IA a sério
 ```
 
 Os testes estão em `tests/pedido.test.ts`, na raiz do repositório, com a IA, o email e o armazém simulados.
@@ -39,6 +40,17 @@ Sem domínio verificado no Resend, o email só é entregue no endereço da conta
 
 Testes: `npx vitest run tests/pedido.test.ts` (na raiz).
 
+## Experimentar a IA com pedidos de teste
+
+`experiencia/pedidos.json` tem 11 pedidos inventados: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo e uma tentativa de enganar a IA.
+
+`experiencia/correr.test.ts` passa-os pela IA a sério (só a parte da IA: não envia emails nem guarda nada), aplica verificações automáticas a cada rascunho e escreve um relatório com os rascunhos, o que falhou e o custo.
+
+- **No GitHub:** corre sozinho em cada push para um ramo `automacao/**` que mexa nas instruções ou nos pedidos (`.github/workflows/experiencia-pedidos.yml`). Precisa do segredo `ANTHROPIC_API_KEY` no repositório. O relatório fica no resumo da execução.
+- **No computador:** com `ANTHROPIC_API_KEY` no ambiente, `npx vitest run --config automacoes/resposta-pedidos/experiencia/vitest.config.ts` (na raiz). O relatório fica em `experiencia/resultado.md`.
+
+As verificações automáticas só medem o que se consegue medir (número de perguntas, preços, "você", tamanho). O tom tem de ser lido por uma pessoa.
+
 ## O que ainda não foi verificado
 
 - **A chamada real à IA.** Os testes simulam a resposta do modelo. O nome do modelo em `src/ia.ts` tem de ser confirmado na documentação da API.
@@ -47,4 +59,6 @@ Testes: `npx vitest run tests/pedido.test.ts` (na raiz).
 
 ## Fica para depois
 
-Ler a caixa de email do atelier, WhatsApp, envio automático sem aprovação, marcar a chamada numa agenda, follow-up a quem não respondeu, um painel de pedidos, Turnstile.
+Ler a caixa de email do atelier, WhatsApp, envio automático sem aprovação, marcar a chamada numa agenda, follow-up a quem não respondeu, um painel de pedidos.
+
+O Turnstile já é verificado no servidor quando `TURNSTILE_SECRET` existe; falta pôr o widget no formulário de cada cliente, com a chave pública dele.

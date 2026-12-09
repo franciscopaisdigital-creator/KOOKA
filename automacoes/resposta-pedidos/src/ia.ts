@@ -19,6 +19,8 @@ export interface EnvIA {
   ANTHROPIC_API_KEY?: string;
   /** Nome do modelo na API. Confirmar o nome atual na documentação antes de instalar. */
   IA_MODELO?: string;
+  /** Outro endereço para a API (um gateway, por exemplo). Vazio: o da Anthropic. */
+  IA_ENDERECO?: string;
 }
 
 const MODELO_POR_OMISSAO = 'claude-sonnet-5-5';
@@ -83,6 +85,58 @@ export function lerAnalise(texto: string): Analise | null {
   return analise;
 }
 
+export interface Uso {
+  entrada: number;
+  saida: number;
+}
+
+/** A chamada à API, sem interpretar a resposta. Devolve null se falhar. */
+export async function pedirAoModelo(
+  primeiroNome: string,
+  mensagem: string,
+  atelier: Atelier,
+  env: EnvIA,
+): Promise<{ texto: string; uso: Uso } | null> {
+  if (!env.ANTHROPIC_API_KEY) return null;
+  // Sem os sinais de maior e menor, o texto do cliente não consegue fechar a etiqueta <pedido>.
+  const limpo = (valor: string) => valor.replace(/[<>]/g, ' ');
+  let resposta: Response;
+  try {
+    resposta = await fetch(env.IA_ENDERECO || ENDERECO, {
+      method: 'POST',
+      headers: {
+        'x-api-key': env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: env.IA_MODELO || MODELO_POR_OMISSAO,
+        max_tokens: 1500,
+        system: instrucoes(atelier),
+        messages: [
+          {
+            role: 'user',
+            content: `Primeiro nome de quem escreve: ${limpo(primeiroNome)}\n<pedido>${limpo(mensagem)}</pedido>`,
+          },
+        ],
+      }),
+    });
+  } catch (erro) {
+    console.error('IA:', erro);
+    return null;
+  }
+  if (!resposta.ok) {
+    console.error('IA:', resposta.status, await resposta.text());
+    return null;
+  }
+  const corpo = (await resposta.json().catch(() => null)) as {
+    content?: { type?: string; text?: string }[];
+    usage?: { input_tokens?: number; output_tokens?: number };
+  } | null;
+  const texto = (corpo?.content ?? []).map((bloco) => (bloco.type === 'text' ? (bloco.text ?? '') : '')).join('');
+  return { texto, uso: { entrada: corpo?.usage?.input_tokens ?? 0, saida: corpo?.usage?.output_tokens ?? 0 } };
+}
+
 /** Devolve null se a IA não estiver configurada, falhar ou responder fora do formato. */
 export async function analisarPedido(
   primeiroNome: string,
@@ -90,35 +144,9 @@ export async function analisarPedido(
   atelier: Atelier,
   env: EnvIA,
 ): Promise<Analise | null> {
-  if (!env.ANTHROPIC_API_KEY) return null;
-  // Sem os sinais de maior e menor, o texto do cliente não consegue fechar a etiqueta <pedido>.
-  const limpo = (valor: string) => valor.replace(/[<>]/g, ' ');
-  const resposta = await fetch(ENDERECO, {
-    method: 'POST',
-    headers: {
-      'x-api-key': env.ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: env.IA_MODELO || MODELO_POR_OMISSAO,
-      max_tokens: 1500,
-      system: instrucoes(atelier),
-      messages: [
-        {
-          role: 'user',
-          content: `Primeiro nome de quem escreve: ${limpo(primeiroNome)}\n<pedido>${limpo(mensagem)}</pedido>`,
-        },
-      ],
-    }),
-  });
-  if (!resposta.ok) {
-    console.error('IA:', resposta.status, await resposta.text());
-    return null;
-  }
-  const corpo = (await resposta.json().catch(() => null)) as { content?: { type?: string; text?: string }[] } | null;
-  const texto = (corpo?.content ?? []).map((bloco) => (bloco.type === 'text' ? (bloco.text ?? '') : '')).join('');
-  const analise = lerAnalise(texto);
+  const resultado = await pedirAoModelo(primeiroNome, mensagem, atelier, env);
+  if (!resultado) return null;
+  const analise = lerAnalise(resultado.texto);
   if (!analise) console.error('IA: resposta fora do formato esperado.');
   return analise;
 }

@@ -1,0 +1,59 @@
+# Experiência da automação "resposta rápida a novos pedidos": passa os pedidos de teste
+# (automacoes/resposta-pedidos/experiencia/pedidos.json) pela IA a sério e deixa o relatório
+# no resumo da execução. Não envia emails, não guarda nada e não publica nada.
+#
+# Corre só nos ramos automacao/**, quando mudam as instruções da IA ou os pedidos de teste.
+# Precisa de um segredo no GitHub (Settings → Secrets and variables → Actions → New repository secret):
+#   ANTHROPIC_API_KEY   chave da API da Anthropic, com um limite de gasto baixo
+# Opcional, em Variables: IA_MODELO, para experimentar outro modelo.
+# Sem o segredo, a execução passa sem chamar a IA e deixa um aviso.
+#
+# O repositório é público, logo o relatório também: os pedidos de teste são todos inventados.
+
+name: Experiência com pedidos de teste
+
+on:
+  push:
+    branches: ['automacao/**']
+    paths:
+      - 'automacoes/resposta-pedidos/src/**'
+      - 'automacoes/resposta-pedidos/experiencia/**'
+      - '.github/workflows/experiencia-pedidos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiencia-pedidos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  experiencia:
+    name: Pedidos de teste pela IA
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      IA_MODELO: ${{ vars.IA_MODELO }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes da automação (IA e email simulados)
+        run: npx vitest run tests/pedido.test.ts
+
+      - name: Avisar que falta a chave
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "::warning::Falta o segredo ANTHROPIC_API_KEY. A experiência com a IA não correu."
+
+      - name: Pedidos de teste pela IA a sério
+        if: env.ANTHROPIC_API_KEY != ''
+        run: npx vitest run --config automacoes/resposta-pedidos/experiencia/vitest.config.ts
