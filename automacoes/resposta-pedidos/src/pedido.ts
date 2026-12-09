@@ -180,7 +180,10 @@ async function enviarEmail(
   env: Env,
   mensagem: { to: string; subject: string; html: string; text: string; reply_to?: string },
 ): Promise<boolean> {
-  if (!env.RESEND_API_KEY) return false;
+  if (!env.RESEND_API_KEY) {
+    console.warn('Resend: falta a RESEND_API_KEY, o email não foi enviado.');
+    return false;
+  }
   try {
     const resposta = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -298,9 +301,15 @@ export async function tratarPedido({ request, env, waitUntil, atelier = ATELIER 
   }
 
   // Campo-armadilha e tempo mínimo: responde-se como se tivesse corrido bem, sem guardar nada.
-  if (texto(campos.empresa_site, 200) !== '') return responder(request, 200, { ok: true });
+  if (texto(campos.empresa_site, 200) !== '') {
+    console.warn('Pedido ignorado: o campo-armadilha veio preenchido (robô ou preenchimento automático do browser).');
+    return responder(request, 200, { ok: true });
+  }
   const tempo = Number(campos.tempo);
-  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) return responder(request, 200, { ok: true });
+  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) {
+    console.warn(`Pedido ignorado: enviado ${Math.round(tempo)} ms depois de abrir a página (mínimo ${TEMPO_MINIMO_MS} ms).`);
+    return responder(request, 200, { ok: true });
+  }
 
   const { pedido, erros } = validar(campos);
   if (!pedido) return responder(request, 400, { ok: false, mensagem: 'Há campos por corrigir.', erros });
@@ -344,13 +353,17 @@ async function prepararRascunho(registo: Registo, origem: string, env: Env, atel
   registo.estado = !analise ? 'sem_rascunho' : analise.ePedido ? 'rascunho' : 'nao_e_pedido';
   await guardar(registo, env);
 
-  if (!env.DONO_EMAIL) return;
+  if (!env.DONO_EMAIL) {
+    console.warn(`Falta o DONO_EMAIL: o pedido ${registo.id} ficou guardado, mas ninguém foi avisado.`);
+    return;
+  }
   const link =
     registo.estado === 'rascunho' && env.SEGREDO_LINKS
       ? `${origem}/pedido/rever?id=${registo.id}&s=${await assinar(registo.id, env.SEGREDO_LINKS)}`
       : null;
   const avisado = await enviarEmail(env, { to: env.DONO_EMAIL, reply_to: registo.email, ...avisoAoDono(registo, atelier, link) });
   if (!avisado) console.error(`Aviso ao dono não seguiu (pedido ${registo.id} ficou guardado).`);
+  else console.log(`Aviso ao dono enviado (pedido ${registo.id}, estado ${registo.estado}).`);
 }
 
 // ---------------------------------------------------------------- 2. rever e enviar
