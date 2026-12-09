@@ -10,9 +10,12 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
-  // Onde ficam os pedidos. No computador (wrangler dev) o armazém é local e este id não é usado.
-  // Antes de publicar: `npx wrangler kv namespace create PEDIDOS` e colar aqui o id que devolver.
-  "kv_namespaces": [{ "binding": "PEDIDOS", "id": "00000000000000000000000000000000" }],
+  // Onde ficam os pedidos. Sem "id": o `wrangler deploy` cria o armazém na conta na primeira vez
+  // e liga-o a este Worker (aprovisionamento automático). No computador, o armazém é local.
+  "kv_namespaces": [{ "binding": "PEDIDOS" }],
+  // Endereço de teste em workers.dev. Sem endereços de pré-visualização por versão.
+  "workers_dev": true,
+  "preview_urls": false,
   "keep_vars": true,
   "observability": { "enabled": true }
 }

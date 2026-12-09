@@ -27,3 +27,6 @@ SEGREDO_LINKS=
 # Chave secreta do Cloudflare Turnstile. SEGREDO.
 # Vazia: o Turnstile não é exigido (o campo-armadilha e o tempo mínimo continuam ativos).
 TURNSTILE_SECRET=
+
+# Chave pública do mesmo widget do Turnstile (não é segredo). Só conta com a secreta preenchida.
+TURNSTILE_SITEKEY=

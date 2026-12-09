@@ -33,6 +33,7 @@
     <label>Email<input type="email" name="email" required autocomplete="email"></label>
     <label>Telemóvel <span>(opcional)</span><input type="tel" name="telemovel" autocomplete="tel"></label>
     <p class="legal">Usamos os seus dados só para responder a este pedido. A primeira resposta é preparada com ajuda de um assistente automático e revista pelo atelier antes de ser enviada.</p>
+    <div id="turnstile" style="margin: 0 0 20px"></div>
     <button type="submit">Enviar pedido</button>
   </form>
 </main>
@@ -42,5 +43,18 @@
   document.querySelector('form').addEventListener('submit', (evento) => {
     evento.target.elements.tempo.value = String(Date.now() - aberto);
   });
+
+  // Cloudflare Turnstile: só aparece quando o servidor tem as duas chaves (ver /api/config).
+  // Dentro do formulário, o widget junta sozinho o campo "cf-turnstile-response" ao envio.
+  fetch('/api/config')
+    .then((resposta) => resposta.json())
+    .then(({ turnstile }) => {
+      if (!turnstile) return;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload = () => window.turnstile.render('#turnstile', { sitekey: turnstile, language: 'pt', appearance: 'interaction-only' });
+      document.head.append(script);
+    })
+    .catch(() => {});
 </script>
 </html>

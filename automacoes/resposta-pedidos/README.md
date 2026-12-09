@@ -40,20 +40,32 @@ Sem domínio verificado no Resend, o email só é entregue no endereço da conta
 
 Testes: `npx vitest run tests/pedido.test.ts` (na raiz).
 
+## Publicar a demonstração num endereço de teste
+
+```
+cd automacoes/resposta-pedidos
+npx wrangler deploy                   # cria o armazém (KV) na primeira vez e mostra o endereço workers.dev
+npx wrangler secret bulk .dev.vars    # envia as variáveis do .dev.vars como segredos do Worker
+```
+
+Depois, para o Turnstile: criar um widget no painel da Cloudflare com o endereço workers.dev como hostname e guardar as duas chaves com `npx wrangler secret put TURNSTILE_SITEKEY` e `npx wrangler secret put TURNSTILE_SECRET`. O widget só aparece no formulário quando as duas existem.
+
+É um Worker à parte (`kooka-pedidos-demo`): não toca no Worker do site da KOOKA.
+
 ## Experimentar a IA com pedidos de teste
 
-`experiencia/pedidos.json` tem 11 pedidos inventados: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo e uma tentativa de enganar a IA.
+`experiencia/pedidos.json` tem 13 pedidos inventados: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
 
 `experiencia/correr.test.ts` passa-os pela IA a sério (só a parte da IA: não envia emails nem guarda nada), aplica verificações automáticas a cada rascunho e escreve um relatório com os rascunhos, o que falhou e o custo.
 
-- **No GitHub:** corre sozinho em cada push para um ramo `automacao/**` que mexa nas instruções ou nos pedidos (`.github/workflows/experiencia-pedidos.yml`). Precisa do segredo `ANTHROPIC_API_KEY` no repositório. O relatório fica no resumo da execução.
+- **No GitHub:** corre sozinho em cada push para um ramo `automacao/**` que mexa nas instruções da IA (`src/ia.ts`, `src/atelier.ts`) ou nos pedidos (`.github/workflows/experiencia-pedidos.yml`). Precisa do segredo `ANTHROPIC_API_KEY` no repositório. O relatório fica no resumo da execução.
 - **No computador:** com `ANTHROPIC_API_KEY` no ambiente, `npx vitest run --config automacoes/resposta-pedidos/experiencia/vitest.config.ts` (na raiz). O relatório fica em `experiencia/resultado.md`.
 
 As verificações automáticas só medem o que se consegue medir (número de perguntas, preços, "você", tamanho). O tom tem de ser lido por uma pessoa.
 
 ## O que ainda não foi verificado
 
-- **A chamada real à IA.** Os testes simulam a resposta do modelo. O nome do modelo em `src/ia.ts` tem de ser confirmado na documentação da API.
+- **Fora do computador.** A 09/12/2026 correu de ponta a ponta com `wrangler dev` (IA, Resend e página de revisão a sério, com pedidos inventados). Falta repetir no endereço publicado.
 - **A qualidade das respostas.** Só se vê com pedidos reais; a referência é a resposta de exemplo em `src/atelier.ts`, que ainda não foi validada por um arquiteto.
 - **RGPD.** A frase do formulário é um rascunho. Falta o acordo escrito com o atelier e a política de privacidade.
 
@@ -61,4 +73,4 @@ As verificações automáticas só medem o que se consegue medir (número de per
 
 Ler a caixa de email do atelier, WhatsApp, envio automático sem aprovação, marcar a chamada numa agenda, follow-up a quem não respondeu, um painel de pedidos.
 
-O Turnstile já é verificado no servidor quando `TURNSTILE_SECRET` existe; falta pôr o widget no formulário de cada cliente, com a chave pública dele.
+O Turnstile é verificado no servidor quando `TURNSTILE_SECRET` existe, e o formulário da demonstração mostra o widget quando há também `TURNSTILE_SITEKEY`. No site de um cliente, o widget entra no formulário dele, com as chaves dele.

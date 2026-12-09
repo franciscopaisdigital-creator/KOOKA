@@ -35,6 +35,8 @@ export interface Env extends EnvIA {
   SEGREDO_LINKS?: string;
   /** Chave secreta do Cloudflare Turnstile. Enquanto não existir, o Turnstile não é exigido. */
   TURNSTILE_SECRET?: string;
+  /** Chave pública do widget do Turnstile. Só é usada quando também há TURNSTILE_SECRET. */
+  TURNSTILE_SITEKEY?: string;
 }
 
 export interface Contexto {

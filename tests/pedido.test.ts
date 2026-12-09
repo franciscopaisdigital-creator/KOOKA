@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tratarPedido, tratarRevisao, type Armazem, type Env, type Registo } from '../automacoes/resposta-pedidos/src/pedido';
 import { ATELIER } from '../automacoes/resposta-pedidos/src/atelier';
 import { lerAnalise } from '../automacoes/resposta-pedidos/src/ia';
+import demo from '../automacoes/resposta-pedidos/src/index';
 
 const RASCUNHO = 'Boa noite, Rui,\n\nObrigada pelo contacto.\n\n1. Em que freguesia fica o terreno?\n\nCom os melhores cumprimentos,\nAna Ferreira\nAtelier Exemplo';
 const ANALISE = {
@@ -330,5 +331,18 @@ describe('rever e enviar', () => {
     expect(email.corpo.text).toContain(RASCUNHO);
     expect(linkNoEmail(email)).toBe('');
     expect((await rever('https://atelier.test/pedido/rever?id=x&s=y', env)).estado).toBe(403);
+  });
+});
+
+describe('demonstração: /api/config', () => {
+  const pedir = async (env: Record<string, string>) => {
+    const resposta = await demo.fetch(new Request('https://atelier.test/api/config'), env as never, { waitUntil: () => {} });
+    return (await resposta.json()) as { turnstile: string };
+  };
+
+  it('só entrega a chave pública do Turnstile quando a secreta também existe', async () => {
+    expect((await pedir({ TURNSTILE_SITEKEY: 'chave-publica', TURNSTILE_SECRET: 'chave-secreta' })).turnstile).toBe('chave-publica');
+    expect((await pedir({ TURNSTILE_SITEKEY: 'chave-publica' })).turnstile).toBe('');
+    expect((await pedir({ TURNSTILE_SECRET: 'chave-secreta' })).turnstile).toBe('');
   });
 });
