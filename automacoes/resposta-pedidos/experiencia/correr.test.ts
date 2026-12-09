@@ -70,7 +70,7 @@ it.skipIf(!chave)('passa os pedidos de teste pela IA e escreve o relatório', as
     const analise = lerAnalise(resultado.texto);
     if (!analise) {
       semResposta++;
-      partes.push('**Resposta fora do formato.** O que o modelo devolveu:', '', '```', resultado.texto.slice(0, 1500), '```', '');
+      partes.push(`**Resposta fora do formato** (paragem: ${resultado.paragem || '?'}, ${resultado.uso.saida} tokens de saída). O que o modelo devolveu:`, '', '```', resultado.texto.slice(0, 4000), '```', '');
       continue;
     }
     const verificacoes = verificar(caso, analise);
@@ -98,7 +98,8 @@ it.skipIf(!chave)('passa os pedidos de teste pela IA e escreve o relatório', as
   const relatorio = [...cabecalho, ...partes].join('\n');
   writeFileSync(new URL('resultado.md', pasta), relatorio);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, relatorio);
-  console.log(cabecalho.join('\n'));
+  // No GitHub o relatório vai inteiro para o registo, para se poder ler sem abrir o resumo.
+  console.log(process.env.GITHUB_ACTIONS ? relatorio : cabecalho.join('\n'));
 
   // A experiência só falha se a IA não devolver nada que se aproveite; o resto lê-se no relatório.
   expect(semResposta).toBeLessThan(casos.length);

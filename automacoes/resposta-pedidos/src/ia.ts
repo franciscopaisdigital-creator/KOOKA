@@ -96,7 +96,7 @@ export async function pedirAoModelo(
   mensagem: string,
   atelier: Atelier,
   env: EnvIA,
-): Promise<{ texto: string; uso: Uso } | null> {
+): Promise<{ texto: string; uso: Uso; paragem: string } | null> {
   if (!env.ANTHROPIC_API_KEY) return null;
   // Sem os sinais de maior e menor, o texto do cliente não consegue fechar a etiqueta <pedido>.
   const limpo = (valor: string) => valor.replace(/[<>]/g, ' ');
@@ -132,9 +132,14 @@ export async function pedirAoModelo(
   const corpo = (await resposta.json().catch(() => null)) as {
     content?: { type?: string; text?: string }[];
     usage?: { input_tokens?: number; output_tokens?: number };
+    stop_reason?: string;
   } | null;
   const texto = (corpo?.content ?? []).map((bloco) => (bloco.type === 'text' ? (bloco.text ?? '') : '')).join('');
-  return { texto, uso: { entrada: corpo?.usage?.input_tokens ?? 0, saida: corpo?.usage?.output_tokens ?? 0 } };
+  return {
+    texto,
+    uso: { entrada: corpo?.usage?.input_tokens ?? 0, saida: corpo?.usage?.output_tokens ?? 0 },
+    paragem: corpo?.stop_reason ?? '',
+  };
 }
 
 /** Devolve null se a IA não estiver configurada, falhar ou responder fora do formato. */
