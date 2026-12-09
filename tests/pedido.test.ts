@@ -95,6 +95,16 @@ const linkNoEmail = (email: Chamada) => /https:\/\/atelier\.test\/pedido\/rever\
 afterEach(() => vi.unstubAllGlobals());
 
 describe('pedido válido', () => {
+  it('encurta o tipo de obra no assunto do aviso, sem cortar palavras a meio', async () => {
+    const { kv } = armazem();
+    const tipo = 'Remodelação de prédio de 3 pisos (cerca de 90 m2 por piso): loja no rés do chão para arrendar e dois apartamentos T1 nos andares';
+    const servicos = simularServicos({ ia: { ...ANALISE, tipo_obra: tipo } });
+    await enviarPedido(VALIDO, ambiente(kv));
+    const [email] = servicos.emails();
+    expect(email.corpo.subject).toBe('Pedido novo: Rui Martins · Remodelação de prédio de 3 pisos (cerca de 90 m2 por piso)…');
+    expect(email.corpo.text).toContain(tipo);
+  });
+
   it('guarda, pede o rascunho à IA e avisa o dono com o botão de revisão', async () => {
     const { kv, registos } = armazem();
     const servicos = simularServicos();

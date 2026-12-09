@@ -207,6 +207,14 @@ const paragrafos = (valor: string) =>
     .map((p) => `<p style="margin:0 0 14px">${escapar(p).replace(/\n/g, '<br>')}</p>`)
     .join('');
 
+/** Corta um texto no fim de uma palavra, para o assunto do email caber no telemóvel. */
+function encurtar(valor: string, maximo: number): string {
+  if (valor.length <= maximo) return valor;
+  const corte = valor.slice(0, maximo);
+  const espaco = corte.lastIndexOf(' ');
+  return `${(espaco > maximo / 2 ? corte.slice(0, espaco) : corte).replace(/[\s,;:(]+$/, '')}…`;
+}
+
 function avisoAoDono(registo: Registo, atelier: Atelier, linkRever: string | null) {
   const a = registo.analise;
   const cabecalho: [string, string][] = [
@@ -222,7 +230,7 @@ function avisoAoDono(registo: Registo, atelier: Atelier, linkRever: string | nul
   const assunto =
     registo.estado === 'nao_e_pedido'
       ? `Mensagem pelo site (não parece um pedido): ${registo.nome}`
-      : `Pedido novo: ${registo.nome}${a && a.tipoObra !== 'não diz' ? ` · ${a.tipoObra}` : ''}`;
+      : `Pedido novo: ${registo.nome}${a && a.tipoObra !== 'não diz' ? ` · ${encurtar(a.tipoObra, 60)}` : ''}`;
 
   const textoPlano = [
     cabecalho.map(([campo, valor]) => `${campo}: ${valor}`).join('\n'),
