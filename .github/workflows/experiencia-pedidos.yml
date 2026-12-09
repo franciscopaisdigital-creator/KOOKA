@@ -19,6 +19,7 @@ on:
       # Só o que muda o que a IA escreve. O resto do código não gasta chamadas à API.
       - 'automacoes/resposta-pedidos/src/ia.ts'
       - 'automacoes/resposta-pedidos/src/atelier.ts'
+      - 'automacoes/resposta-pedidos/src/negocios.ts'
       - 'automacoes/resposta-pedidos/experiencia/**'
   workflow_dispatch:
 

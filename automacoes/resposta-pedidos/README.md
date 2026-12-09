@@ -40,6 +40,15 @@ Sem domínio verificado no Resend, o email só é entregue no endereço da conta
 
 Testes: `npx vitest run tests/pedido.test.ts` (na raiz).
 
+## Demonstrações com o nome de um negócio
+
+O mesmo Worker serve várias demonstrações. Cada uma é um conjunto de definições em `src/negocios.ts` e uma pasta em `public/` com o formulário, que envia para `/api/pedido?n=<chave>`.
+
+- `/`: o Atelier Exemplo, inventado.
+- `/paladim-alagoamar/`: reservas para o Paladim & Alagoamar Hotels, um lead verdadeiro. O que a IA sabe do hotel foi lido na página pública dele a 09/12/2026. Não há tarifas nem disponibilidade: o rascunho deixa `[a receção preenche: disponibilidade e valor]` e a resposta não sai enquanto esse texto lá estiver.
+
+Com um negócio verdadeiro, a página, a página de revisão e cada email ao cliente dizem que é uma demonstração da KOOKA (`demonstracao` nas definições). Os pedidos de teste são inventados e as respostas só devem seguir para endereços nossos.
+
 ## Publicar a demonstração num endereço de teste
 
 ```
@@ -54,11 +63,11 @@ Depois, para o Turnstile: criar um widget no painel da Cloudflare com o endereç
 
 ## Experimentar a IA com pedidos de teste
 
-`experiencia/pedidos.json` tem 13 pedidos inventados: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
+`experiencia/pedidos.json` tem 19 pedidos inventados, 13 para o atelier e 6 para o hotel: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
 
 `experiencia/correr.test.ts` passa-os pela IA a sério (só a parte da IA: não envia emails nem guarda nada), aplica verificações automáticas a cada rascunho e escreve um relatório com os rascunhos, o que falhou e o custo.
 
-- **No GitHub:** corre sozinho em cada push para um ramo `automacao/**` que mexa nas instruções da IA (`src/ia.ts`, `src/atelier.ts`) ou nos pedidos (`.github/workflows/experiencia-pedidos.yml`). Precisa do segredo `ANTHROPIC_API_KEY` no repositório. O relatório fica no resumo da execução.
+- **No GitHub:** corre sozinho em cada push para um ramo `automacao/**` que mexa nas instruções da IA (`src/ia.ts`, `src/atelier.ts`, `src/negocios.ts`) ou nos pedidos (`.github/workflows/experiencia-pedidos.yml`). Precisa do segredo `ANTHROPIC_API_KEY` no repositório. O relatório fica no resumo da execução.
 - **No computador:** com `ANTHROPIC_API_KEY` no ambiente, `npx vitest run --config automacoes/resposta-pedidos/experiencia/vitest.config.ts` (na raiz). O relatório fica em `experiencia/resultado.md`.
 
 As verificações automáticas só medem o que se consegue medir (número de perguntas, preços, "você", tamanho). O tom tem de ser lido por uma pessoa.

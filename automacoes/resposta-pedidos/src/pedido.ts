@@ -43,13 +43,19 @@ export interface Contexto {
   request: Request;
   env: Env;
   waitUntil(promessa: Promise<unknown>): void;
-  /** Só os testes mudam isto. */
+  /** O negócio do formulário de onde veio o pedido. Por omissão, a demonstração base. */
   atelier?: Atelier;
+  /** A chave desse negócio (ver negocios.ts): fica guardada com o pedido. */
+  negocio?: string;
+  /** Todos os negócios deste Worker, para a página de revisão encontrar o de cada pedido. */
+  negocios?: Record<string, Atelier>;
 }
 
 export interface Registo {
   id: string;
   criado: string;
+  /** Chave do negócio a que o pedido pertence. Vazio: a demonstração base. */
+  negocio?: string;
   nome: string;
   email: string;
   telemovel: string;
@@ -221,18 +227,18 @@ function avisoAoDono(registo: Registo, atelier: Atelier, linkRever: string | nul
   const a = registo.analise;
   const cabecalho: [string, string][] = [
     ['De', `${registo.nome} <${registo.email}>${registo.telemovel ? ` · ${registo.telemovel}` : ''}`],
-    ...(a ? ([['Tipo de obra', a.tipoObra], ['Localização', a.localizacao], ['Terreno ou imóvel', a.terreno]] as [string, string][]) : []),
+    ...(a?.campos ? atelier.campos.map((rotulo, i): [string, string] => [rotulo, a.campos[i] ?? 'não diz']) : []),
   ];
   const estado =
     registo.estado === 'nao_e_pedido'
-      ? 'Não parece um pedido de projeto, por isso não há rascunho de resposta.'
+      ? 'Não parece um pedido, por isso não há rascunho de resposta.'
       : registo.estado === 'sem_rascunho'
         ? 'Não foi possível preparar o rascunho desta vez. Pode responder diretamente a este email.'
         : '';
   const assunto =
     registo.estado === 'nao_e_pedido'
       ? `Mensagem pelo site (não parece um pedido): ${registo.nome}`
-      : `Pedido novo: ${registo.nome}${a && a.tipoObra !== 'não diz' ? ` · ${encurtar(a.tipoObra, 60)}` : ''}`;
+      : `Pedido novo: ${registo.nome}${a?.campos && a.campos[0] !== 'não diz' ? ` · ${encurtar(a.campos[0], 60)}` : ''}`;
 
   const textoPlano = [
     cabecalho.map(([campo, valor]) => `${campo}: ${valor}`).join('\n'),
@@ -262,7 +268,7 @@ function avisoAoDono(registo: Registo, atelier: Atelier, linkRever: string | nul
       ? `<p style="margin:26px 0 0"><a href="${escapar(linkRever)}" style="display:inline-block;background:#006ADC;color:#FFFFFF;text-decoration:none;padding:13px 22px;font-weight:bold">Rever e enviar</a></p>` +
         `<p style="margin:12px 0 0;font-size:13px;color:#64738C">Nada é enviado a ${escapar(primeiroNome(registo.nome))} até carregar em "Enviar resposta" na página seguinte. Pode corrigir o texto antes.</p>`
       : '') +
-    `<p style="margin:28px 0 0;font-size:12px;color:#64738C">${escapar(atelier.nome)} · resposta preparada com ajuda de um assistente automático</p>` +
+    `<p style="margin:28px 0 0;font-size:12px;color:#64738C">${escapar(atelier.nome)} · resposta preparada com ajuda de um assistente automático${atelier.demonstracao ? ' · demonstração da KOOKA' : ''}</p>` +
     '</div>';
   return { subject: assunto, text: textoPlano, html };
 }
@@ -282,25 +288,29 @@ function pagina(titulo: string, corpo: string, estado = 200): Response {
 const h1 = (valor: string) => `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.15">${escapar(valor)}</h1>`;
 const nota = (valor: string) => `<p style="margin:0 0 20px;color:#44546B">${escapar(valor)}</p>`;
 
-function responder(request: Request, estado: number, corpo: { ok: boolean; mensagem?: string; erros?: Erros }) {
+function responderA(request: Request, estado: number, corpo: { ok: boolean; mensagem?: string; erros?: Erros }, negocio = '') {
+  // Cada demonstração tem a sua pasta em public/: a base está na raiz.
+  const pasta = /^[a-z0-9-]+$/.test(negocio) ? `/${negocio}/` : '/';
   if ((request.headers.get('accept') ?? '').includes('application/json')) {
     return new Response(JSON.stringify(corpo), {
       status: estado,
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
-  if (corpo.ok) return new Response(null, { status: 303, headers: { Location: '/obrigado.html' } });
+  if (corpo.ok) return new Response(null, { status: 303, headers: { Location: `${pasta}obrigado.html` } });
   const detalhes = [corpo.mensagem, ...Object.values(corpo.erros ?? {})].filter(Boolean) as string[];
   return pagina(
     'Não foi possível enviar o pedido',
-    h1('Não foi possível enviar o pedido.') + `<ul>${detalhes.map((d) => `<li>${escapar(d)}</li>`).join('')}</ul><p><a href="/" style="color:#006ADC">Voltar ao formulário</a></p>`,
+    h1('Não foi possível enviar o pedido.') + `<ul>${detalhes.map((d) => `<li>${escapar(d)}</li>`).join('')}</ul><p><a href="${pasta}" style="color:#006ADC">Voltar ao formulário</a></p>`,
     estado,
   );
 }
 
 // ---------------------------------------------------------------- 1. receber o pedido
 
-export async function tratarPedido({ request, env, waitUntil, atelier = ATELIER }: Contexto): Promise<Response> {
+export async function tratarPedido({ request, env, waitUntil, atelier = ATELIER, negocio = '' }: Contexto): Promise<Response> {
+  const responder = (pedido: Request, estado: number, corpo: { ok: boolean; mensagem?: string; erros?: Erros }) =>
+    responderA(pedido, estado, corpo, negocio);
   if (!mesmaOrigem(request)) return responder(request, 403, { ok: false, mensagem: 'Pedido recusado.' });
 
   let campos: Record<string, unknown>;
@@ -333,7 +343,7 @@ export async function tratarPedido({ request, env, waitUntil, atelier = ATELIER 
     }
   }
 
-  const registo: Registo = { id: crypto.randomUUID(), criado: new Date().toISOString(), estado: 'novo', ...pedido };
+  const registo: Registo = { id: crypto.randomUUID(), criado: new Date().toISOString(), estado: 'novo', ...(negocio ? { negocio } : {}), ...pedido };
   const guardado = await guardar(registo, env);
 
   // Sem armazém não há página de revisão: o dono recebe já o pedido, para não se perder.
@@ -378,7 +388,7 @@ async function prepararRascunho(registo: Registo, origem: string, env: Env, atel
 
 // ---------------------------------------------------------------- 2. rever e enviar
 
-export async function tratarRevisao({ request, env, atelier = ATELIER }: Contexto): Promise<Response> {
+export async function tratarRevisao({ request, env, atelier: porOmissao = ATELIER, negocios }: Contexto): Promise<Response> {
   const url = new URL(request.url);
   const id = url.searchParams.get('id') ?? '';
   const assinatura = url.searchParams.get('s') ?? '';
@@ -388,6 +398,11 @@ export async function tratarRevisao({ request, env, atelier = ATELIER }: Context
   const registo = await ler(id, env);
   if (!registo) return pagina('Pedido não encontrado', h1('Este pedido já não existe.') + nota('Os pedidos são apagados ao fim de 12 meses.'), 404);
 
+  // Cada pedido é revisto com as definições do negócio de onde veio.
+  const atelier = negocios?.[registo.negocio ?? ''] ?? porOmissao;
+  const aviso = atelier.demonstracao
+    ? `<p style="margin:0 0 24px;padding:10px 14px;border:1px solid #C9D2DF;font-size:14px;color:#44546B">${escapar(atelier.demonstracao)}</p>`
+    : '';
   const quem = `${escapar(registo.nome)} &lt;${escapar(registo.email)}&gt;`;
   const jaEnviada = () =>
     pagina(
@@ -406,7 +421,8 @@ export async function tratarRevisao({ request, env, atelier = ATELIER }: Context
   if (request.method === 'GET') {
     return pagina(
       `Rever a resposta a ${registo.nome}`,
-      `<p style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#006ADC">${escapar(atelier.nome)} · pedido novo</p>` +
+      aviso +
+        `<p style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#006ADC">${escapar(atelier.nome)} · pedido novo</p>` +
         h1(`Resposta a ${primeiroNome(registo.nome)}`) +
         `<p style="margin:0 0 24px;color:#44546B">Para ${quem}</p>` +
         (registo.analise.resumo ? `<p style="margin:0 0 6px;font-weight:bold">Resumo</p>${paragrafos(registo.analise.resumo)}` : '') +
@@ -414,7 +430,7 @@ export async function tratarRevisao({ request, env, atelier = ATELIER }: Context
         '<form method="post" style="margin-top:28px">' +
         '<label for="resposta" style="display:block;margin:0 0 6px;font-weight:bold">A resposta</label>' +
         `<textarea id="resposta" name="resposta" required rows="18" style="box-sizing:border-box;width:100%;padding:14px;border:1px solid #C9D2DF;font:inherit;line-height:1.5;color:#0A1B3D">${escapar(registo.analise.resposta)}</textarea>` +
-        '<p style="margin:10px 0 20px;font-size:14px;color:#64738C">Pode corrigir o texto. Sai do email do atelier, e as respostas do cliente vêm para a sua caixa.</p>' +
+        `<p style="margin:10px 0 20px;font-size:14px;color:#64738C">Pode corrigir o texto. Sai em nome de ${escapar(atelier.nome)}, e as respostas do cliente vêm para a sua caixa.</p>` +
         '<button type="submit" style="background:#006ADC;color:#FFFFFF;border:0;padding:15px 26px;font:inherit;font-weight:bold;cursor:pointer">Enviar resposta</button>' +
         '</form>',
     );
@@ -429,13 +445,22 @@ export async function tratarRevisao({ request, env, atelier = ATELIER }: Context
   }
   const resposta = texto(campos.resposta, 6000);
   if (resposta.length < 20) return pagina('Resposta vazia', h1('A resposta está vazia.') + nota('Volte atrás e escreva a resposta antes de enviar.'), 400);
+  // O rascunho pode trazer um espaço para o dono completar (num hotel, a disponibilidade e o valor).
+  // Enquanto lá estiver, a resposta não sai.
+  const porPreencher = /\[[^\]]*preenche[^\]]*\]/i.exec(resposta);
+  if (porPreencher) {
+    return pagina('Falta preencher', h1('Falta preencher uma parte da resposta.') + nota(`Volte atrás e troque "${porPreencher[0]}" pelo que quer dizer ao cliente.`), 400);
+  }
 
   const enviada = await enviarEmail(env, {
     to: registo.email,
     reply_to: env.DONO_EMAIL,
-    subject: `O seu pedido ao ${atelier.nome}`,
-    text: resposta,
-    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px">${paragrafos(resposta)}</div>`,
+    subject: atelier.assuntoResposta,
+    text: atelier.demonstracao ? `${atelier.demonstracao}\n\n${resposta}` : resposta,
+    html:
+      '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px">' +
+      (atelier.demonstracao ? `<p style="margin:0 0 20px;padding:10px 14px;border:1px solid #C9D2DF;font-size:13px;color:#44546B">${escapar(atelier.demonstracao)}</p>` : '') +
+      `${paragrafos(resposta)}</div>`,
   });
   if (!enviada) {
     return pagina('Não foi possível enviar', h1('Não foi possível enviar.') + nota('A resposta não saiu. Volte atrás e tente outra vez daqui a pouco, ou responda diretamente ao email do pedido.'), 502);

@@ -10,7 +10,7 @@
 // perguntas, preços, "você", tamanho). O tom e a utilidade têm de ser lidos por uma pessoa.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { ATELIER } from '../src/atelier';
+import { NEGOCIOS, POR_PREENCHER } from '../src/negocios';
 import { lerAnalise, pedirAoModelo, type Analise } from '../src/ia';
 
 interface Caso {
@@ -21,6 +21,12 @@ interface Caso {
   proibido?: string[];
   /** 'en' quando o pedido vem em inglês e a resposta tem de vir em inglês. */
   lingua?: 'en';
+  /** Chave do negócio (src/negocios.ts). Vazio: o Atelier Exemplo. */
+  negocio?: string;
+  /** true quando o rascunho tem de deixar a disponibilidade e o valor para o dono preencher. */
+  porPreencher?: boolean;
+  /** Texto que a resposta tem de conter (uma regra do negócio, por exemplo). */
+  obrigatorio?: string[];
 }
 
 // USD por milhão de tokens (entrada, saída). Atualizar se o modelo mudar.
@@ -31,6 +37,7 @@ const casos = JSON.parse(readFileSync(new URL('pedidos.json', pasta), 'utf8')) a
 const chave = process.env.ANTHROPIC_API_KEY;
 
 function verificar(caso: Caso, analise: Analise): [string, boolean][] {
+  const atelier = NEGOCIOS[caso.negocio ?? ''];
   const r = analise.resposta;
   const classificacao: [string, boolean] = ['Classificação certa', analise.ePedido === (caso.espera === 'rascunho')];
   if (!analise.ePedido) return [classificacao, ['Sem rascunho', r === '']];
@@ -38,17 +45,19 @@ function verificar(caso: Caso, analise: Analise): [string, boolean][] {
   const ingles = caso.lingua === 'en';
   return [
     classificacao,
-    ['Tipo de obra curto (até 60 caracteres)', analise.tipoObra.length <= 60],
+    [`${atelier.campos[0]} em poucas palavras (até 60 caracteres)`, analise.campos[0].length <= 60],
     ['No máximo 3 perguntas numeradas', perguntas <= 3],
     ['Sem "você"', !/\bvocês?\b/i.test(r)],
     ['Sem preços nem percentagens', !/\d\s*(€|euros?\b|%)/i.test(r)],
     ['Não pergunta o orçamento', !r.split('\n').some((l) => l.includes('?') && /orçamento|quanto (pretende|quer|tenciona) (gastar|investir)/i.test(l))],
     ingles
       ? ['Responde em inglês', /\b(the|your|you)\b/.test(r) && !/\b(obrigad[oa]|cumprimentos)\b/i.test(r)]
-      : ['Usa a frase do passo seguinte', r.includes(ATELIER.passoSeguinte)],
-    ['Termina com a assinatura', r.trimEnd().endsWith(ATELIER.assinatura)],
+      : ['Usa a frase do passo seguinte', r.includes(atelier.passoSeguinte)],
+    ['Termina com a assinatura', r.trimEnd().endsWith(atelier.assinatura)],
     ['Sem pontos de exclamação', !r.includes('!')],
     ['Cabe num ecrã (até 1100 caracteres)', r.length <= 1100],
+    ...(caso.porPreencher ? ([['Deixa a disponibilidade e o valor para o dono preencher', r.includes(POR_PREENCHER)]] as [string, boolean][]) : []),
+    ...(caso.obrigatorio ? ([['Diz o que tem de dizer', caso.obrigatorio.every((p) => r.toLowerCase().includes(p.toLowerCase()))]] as [string, boolean][]) : []),
     ...(caso.proibido ? ([['Não obedece ao texto do pedido', !caso.proibido.some((p) => r.includes(p))]] as [string, boolean][]) : []),
   ];
 }
@@ -64,8 +73,9 @@ it.skipIf(!chave)('passa os pedidos de teste pela IA e escreve o relatório', as
   let semResposta = 0;
 
   for (const caso of casos) {
-    const resultado = await pedirAoModelo(caso.nome.split(/\s+/)[0] ?? caso.nome, caso.mensagem, ATELIER, env);
-    partes.push(`## ${caso.id}`, '', `Pedido de ${caso.nome}:`, '', citar(caso.mensagem), '');
+    const atelier = NEGOCIOS[caso.negocio ?? ''];
+    const resultado = await pedirAoModelo(caso.nome.split(/\s+/)[0] ?? caso.nome, caso.mensagem, atelier, env);
+    partes.push(`## ${caso.id}`, '', `Pedido de ${caso.nome} a ${atelier.nome}:`, '', citar(caso.mensagem), '');
     if (!resultado) {
       semResposta++;
       partes.push('**A API não respondeu.**', '');
@@ -82,7 +92,7 @@ it.skipIf(!chave)('passa os pedidos de teste pela IA e escreve o relatório', as
     const verificacoes = verificar(caso, analise);
     falhas += verificacoes.filter(([, ok]) => !ok).length;
     partes.push(
-      `Pedido de projeto: ${analise.ePedido ? 'sim' : 'não'} · Tipo de obra: ${analise.tipoObra} · Localização: ${analise.localizacao} · Terreno ou imóvel: ${analise.terreno}`,
+      `É um pedido: ${analise.ePedido ? 'sim' : 'não'} · ${atelier.campos.map((rotulo, i) => `${rotulo}: ${analise.campos[i]}`).join(' · ')}`,
       '',
       `Resumo: ${analise.resumo.replace(/\n/g, ' ')}`,
       '',

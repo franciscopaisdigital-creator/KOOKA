@@ -5,13 +5,14 @@ import { tratarPedido, tratarRevisao, type Armazem, type Env, type Registo } fro
 import { ATELIER } from '../automacoes/resposta-pedidos/src/atelier';
 import { lerAnalise } from '../automacoes/resposta-pedidos/src/ia';
 import demo from '../automacoes/resposta-pedidos/src/index';
+import { NEGOCIOS, PALADIM, POR_PREENCHER } from '../automacoes/resposta-pedidos/src/negocios';
 
 const RASCUNHO = 'Boa noite, Rui,\n\nObrigada pelo contacto.\n\n1. Em que freguesia fica o terreno?\n\nCom os melhores cumprimentos,\nAna Ferreira\nAtelier Exemplo';
 const ANALISE = {
   e_pedido: true,
-  tipo_obra: 'Moradia nova',
-  localizacao: 'Perto de Leiria',
-  terreno: 'Já comprado',
+  campo_1: 'Moradia nova',
+  campo_2: 'Perto de Leiria',
+  campo_3: 'Já comprado',
   resumo: 'Casal com terreno perto de Leiria quer construir uma moradia. Pergunta o preço.',
   resposta: RASCUNHO,
 };
@@ -99,7 +100,7 @@ describe('pedido válido', () => {
   it('encurta o tipo de obra no assunto do aviso, sem cortar palavras a meio', async () => {
     const { kv } = armazem();
     const tipo = 'Remodelação de prédio de 3 pisos (cerca de 90 m2 por piso): loja no rés do chão para arrendar e dois apartamentos T1 nos andares';
-    const servicos = simularServicos({ ia: { ...ANALISE, tipo_obra: tipo } });
+    const servicos = simularServicos({ ia: { ...ANALISE, campo_1: tipo } });
     await enviarPedido(VALIDO, ambiente(kv));
     const [email] = servicos.emails();
     expect(email.corpo.subject).toBe('Pedido novo: Rui Martins · Remodelação de prédio de 3 pisos (cerca de 90 m2 por piso)…');
@@ -115,7 +116,7 @@ describe('pedido válido', () => {
 
     const [registo] = registos();
     expect(registo.estado).toBe('rascunho');
-    expect(registo.analise?.tipoObra).toBe('Moradia nova');
+    expect(registo.analise?.campos).toEqual(['Moradia nova', 'Perto de Leiria', 'Já comprado']);
 
     const [email] = servicos.emails();
     expect(servicos.emails()).toHaveLength(1);
@@ -344,5 +345,74 @@ describe('demonstração: /api/config', () => {
     expect((await pedir({ TURNSTILE_SITEKEY: 'chave-publica', TURNSTILE_SECRET: 'chave-secreta' })).turnstile).toBe('chave-publica');
     expect((await pedir({ TURNSTILE_SITEKEY: 'chave-publica' })).turnstile).toBe('');
     expect((await pedir({ TURNSTILE_SECRET: 'chave-secreta' })).turnstile).toBe('');
+  });
+});
+
+describe('demonstração com o nome de um negócio verdadeiro (hotel)', () => {
+  const RESERVA = `Boa tarde, Teresa,\n\nAgradecemos o seu contacto.\n\n${POR_PREENCHER}\n\nCom os melhores cumprimentos,\nReceção\nPaladim & Alagoamar Hotels`;
+  const ia = { e_pedido: true, campo_1: '12 a 19 de julho', campo_2: '2 adultos e 1 criança', campo_3: 'Apartamento de um quarto', resumo: 'Reserva de uma semana em julho.', resposta: RESERVA };
+  const pedir = async (kv: Armazem) => {
+    const pendentes: Promise<unknown>[] = [];
+    const request = new Request('https://demo.test/api/pedido?n=paladim-alagoamar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: 'https://demo.test' },
+      body: JSON.stringify({ ...VALIDO, nome: 'Teresa Gomes', mensagem: 'Queria reservar um apartamento de 12 a 19 de julho para 2 adultos e 1 criança.' }),
+    });
+    const resposta = await demo.fetch(request, { ...ambiente(kv), ASSETS: { fetch: async () => new Response('') } } as never, { waitUntil: (p: Promise<unknown>) => pendentes.push(p) });
+    await Promise.all(pendentes);
+    return resposta;
+  };
+  const rever = async (link: string, kv: Armazem, resposta?: string) => {
+    const request = new Request(link, resposta === undefined ? { method: 'GET' } : {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://demo.test' },
+      body: JSON.stringify({ resposta }),
+    });
+    const pagina = await demo.fetch(request, { ...ambiente(kv), ASSETS: { fetch: async () => new Response('') } } as never, { waitUntil: () => {} });
+    return { estado: pagina.status, html: await pagina.text() };
+  };
+  const link = (email: Chamada) => /https:\/\/demo\.test\/pedido\/rever\?id=[0-9a-f-]{36}&s=[0-9a-f]{64}/.exec(email.corpo.text)?.[0] ?? '';
+
+  it('o pedido fica ligado ao hotel e o aviso usa os campos dele', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularServicos({ ia });
+    expect((await pedir(kv)).status).toBe(200);
+    expect(registos()[0].negocio).toBe('paladim-alagoamar');
+    expect(servicos.ia()[0].corpo.system).toContain('um hotel de apartamentos em Albufeira');
+    const [email] = servicos.emails();
+    expect(email.corpo.subject).toBe('Pedido novo: Teresa Gomes · 12 a 19 de julho');
+    expect(email.corpo.text).toContain('Datas: 12 a 19 de julho');
+    expect(email.corpo.text).toContain('Alojamento: Apartamento de um quarto');
+  });
+
+  it('a resposta não sai enquanto a receção não preencher a disponibilidade e o valor', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularServicos({ ia });
+    await pedir(kv);
+    const endereco = link(servicos.emails()[0]);
+    const pagina = await rever(endereco, kv);
+    expect(pagina.html).toContain('Esta mensagem não foi enviada pelo Paladim');
+    expect(pagina.html).toContain('Sai em nome de Paladim');
+
+    const recusada = await rever(endereco, kv, RESERVA);
+    expect(recusada.estado).toBe(400);
+    expect(servicos.emails()).toHaveLength(1);
+    expect(registos()[0].estado).toBe('rascunho');
+
+    const completa = RESERVA.replace(POR_PREENCHER, 'Temos disponibilidade para essas datas. Enviamos o valor em seguida.');
+    expect((await rever(endereco, kv, completa)).estado).toBe(200);
+    const paraOCliente = servicos.emails()[1];
+    expect(paraOCliente.corpo.subject).toBe(PALADIM.assuntoResposta);
+    expect(paraOCliente.corpo.text.startsWith(PALADIM.demonstracao!)).toBe(true);
+    expect(paraOCliente.corpo.html).toContain('não foi enviada pelo Paladim');
+  });
+
+  it('um formulário desconhecido é recusado', async () => {
+    const { kv } = armazem();
+    simularServicos();
+    const request = new Request('https://demo.test/api/pedido?n=nao-existe', { method: 'POST', headers: { Origin: 'https://demo.test' }, body: '{}' });
+    const resposta = await demo.fetch(request, ambiente(kv) as never, { waitUntil: () => {} });
+    expect(resposta.status).toBe(404);
+    expect(Object.keys(NEGOCIOS)).toEqual(['', 'paladim-alagoamar']);
   });
 });
