@@ -8,8 +8,10 @@ export interface Atelier {
   nome: string;
   /** Assinatura da resposta ao cliente (linhas separadas por \n). */
   assinatura: string;
-  /** Os tipos de trabalho que o atelier faz. A IA só confirma o que estiver aqui. */
+  /** Os tipos de trabalho que o atelier faz. A IA só confirma o que estiver aqui: convém ser explícito. */
   faz: string[];
+  /** Como o atelier trabalha, em duas ou três frases, sem valores nem prazos. A IA usa-as quando perguntam pelo processo. */
+  processo: string;
   /** O que o atelier precisa de saber antes de responder a sério. Pergunta-se só o que faltar. */
   obrigatorias: string[];
   /** Usadas quando as obrigatórias já vêm no pedido e sobram perguntas. O orçamento nunca entra. */
@@ -25,8 +27,10 @@ export const ATELIER: Atelier = {
   assinatura: 'Ana Ferreira\nAtelier Exemplo',
   faz: [
     'Habitação: construção nova, remodelação e ampliação',
-    'Espaços comerciais, incluindo o licenciamento na câmara',
+    'Espaços comerciais (lojas, restauração e escritórios), incluindo o licenciamento na câmara',
   ],
+  processo:
+    'Começamos por uma conversa e uma visita ao local. Segue-se o estudo prévio, em que mostramos a proposta e a ajustamos convosco, e só depois o projeto para entregar na câmara e o projeto de execução para a obra.',
   obrigatorias: [
     'Tipo de obra: construção nova, remodelação ou ampliação; habitação ou comercial',
     'Localização: concelho e freguesia',

@@ -38,6 +38,7 @@ function verificar(caso: Caso, analise: Analise): [string, boolean][] {
   const ingles = caso.lingua === 'en';
   return [
     classificacao,
+    ['Tipo de obra curto (até 60 caracteres)', analise.tipoObra.length <= 60],
     ['No máximo 3 perguntas numeradas', perguntas <= 3],
     ['Sem "você"', !/\bvocês?\b/i.test(r)],
     ['Sem preços nem percentagens', !/\d\s*(€|euros?\b|%)/i.test(r)],

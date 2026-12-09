@@ -36,6 +36,10 @@ export function instrucoes(atelier: Atelier): string {
     ...atelier.faz.map((p) => `- ${p}`),
     'Só podes dizer que o atelier faz um trabalho se ele estiver nesta lista. Se o pedido for de outro tipo, não digas que sim nem que não: diz que vais confirmar se o atelier pode ajudar.',
     '',
+    'Como o atelier trabalha:',
+    atelier.processo,
+    'Se a pessoa perguntar como funciona o processo ou por onde se começa, responde com isto em uma ou duas frases, sem acrescentar fases, valores nem prazos.',
+    '',
     'O que o atelier precisa de saber antes de responder a sério:',
     ...atelier.obrigatorias.map((p) => `- ${p}`),
     'Se estas já vierem no pedido e sobrarem perguntas, usa:',
@@ -61,7 +65,7 @@ export function instrucoes(atelier: Atelier): string {
     '',
     'Devolve apenas um objeto JSON, sem mais texto, com estas chaves:',
     '{"e_pedido": true ou false, "tipo_obra": "…", "localizacao": "…", "terreno": "…", "resumo": "…", "resposta": "…"}',
-    'Em "tipo_obra", "localizacao" e "terreno" escreve o que o pedido diz, ou "não diz". "resumo" tem no máximo três linhas, para o arquiteto. "resposta" fica "" quando "e_pedido" é false.',
+    'Em "tipo_obra", "localizacao" e "terreno" escreve o que o pedido diz, ou "não diz". "tipo_obra" tem no máximo seis palavras (por exemplo "Moradia nova" ou "Remodelação de apartamento"): o pormenor vai para o resumo. "resumo" tem no máximo três linhas, para o arquiteto. "resposta" fica "" quando "e_pedido" é false.',
   ].join('\n');
 }
 
