@@ -5,7 +5,7 @@ import { tratarPedido, tratarRevisao, type Armazem, type Env, type Registo } fro
 import { ATELIER } from '../automacoes/resposta-pedidos/src/atelier';
 import { lerAnalise } from '../automacoes/resposta-pedidos/src/ia';
 
-const RASCUNHO = 'Boa noite, Rui,\n\nObrigado pelo contacto.\n\n1. Em que freguesia fica o terreno?\n\nCom os melhores cumprimentos,\nAna Ferreira\nAtelier Exemplo';
+const RASCUNHO = 'Boa noite, Rui,\n\nObrigada pelo contacto.\n\n1. Em que freguesia fica o terreno?\n\nCom os melhores cumprimentos,\nAna Ferreira\nAtelier Exemplo';
 const ANALISE = {
   e_pedido: true,
   tipo_obra: 'Moradia nova',
@@ -278,7 +278,7 @@ describe('rever e enviar', () => {
 
   it('enviar: o cliente recebe o texto aprovado, do endereço do atelier', async () => {
     const { env, registos, servicos, link } = await comRascunho();
-    const corrigida = RASCUNHO.replace('Obrigado pelo contacto.', 'Obrigado pelo contacto, e parabéns pelo terreno.');
+    const corrigida = RASCUNHO.replace('Obrigada pelo contacto.', 'Obrigada pelo contacto, e parabéns pelo terreno.');
     const { estado, html } = await rever(link, env, corrigida);
     expect(estado).toBe(200);
     expect(html).toContain('Resposta enviada.');

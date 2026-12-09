@@ -8,6 +8,8 @@ export interface Atelier {
   nome: string;
   /** Assinatura da resposta ao cliente (linhas separadas por \n). */
   assinatura: string;
+  /** Os tipos de trabalho que o atelier faz. A IA só confirma o que estiver aqui. */
+  faz: string[];
   /** O que o atelier precisa de saber antes de responder a sério. Pergunta-se só o que faltar. */
   obrigatorias: string[];
   /** Usadas quando as obrigatórias já vêm no pedido e sobram perguntas. O orçamento nunca entra. */
@@ -21,6 +23,10 @@ export interface Atelier {
 export const ATELIER: Atelier = {
   nome: 'Atelier Exemplo',
   assinatura: 'Ana Ferreira\nAtelier Exemplo',
+  faz: [
+    'Habitação: construção nova, remodelação e ampliação',
+    'Espaços comerciais, incluindo o licenciamento na câmara',
+  ],
   obrigatorias: [
     'Tipo de obra: construção nova, remodelação ou ampliação; habitação ou comercial',
     'Localização: concelho e freguesia',
@@ -37,7 +43,7 @@ export const ATELIER: Atelier = {
       'Boa noite. Eu e a minha mulher comprámos um terreno perto de Leiria e queríamos construir uma moradia. Quanto custa um projeto convosco? Obrigado, Rui Martins',
     resposta: [
       'Boa noite, Rui,',
-      'Obrigado pelo contacto, e parabéns pelo terreno.',
+      'Obrigada pelo contacto, e parabéns pelo terreno.',
       'O valor de um projeto depende sobretudo da área da casa e do que o terreno permite construir, por isso prefiro não lhe dar um número às cegas. Com três respostas consigo dizer-lhe um intervalo realista:',
       '1. Em que freguesia fica o terreno, e que área tem?\n2. Que casa imaginam: quantos quartos, um piso ou dois?\n3. Quando gostariam de começar a obra?',
       'Se preferir, falamos 20 minutos por telefone: diga-me o dia e a hora que lhe dão mais jeito e para que número ligo.',

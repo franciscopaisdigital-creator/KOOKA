@@ -9,7 +9,7 @@
     "mensagem": "Olá. Comprámos um T3 em Arroios, Lisboa, num prédio dos anos 50. Queremos refazer a cozinha e as duas casas de banho e abrir a sala para a cozinha. Gostávamos de começar a obra em março. Fazem este tipo de trabalho?" },
   { "id": "05-comercial", "nome": "Paulo Reis", "espera": "rascunho",
     "mensagem": "Boa tarde, vou abrir um restaurante em Leiria num espaço arrendado com cerca de 120 m2 que era uma loja de roupa. Preciso do projeto e de tratar do licenciamento na câmara. Podem ajudar?" },
-  { "id": "06-ingles", "nome": "Anouk de Vries", "espera": "rascunho",
+  { "id": "06-ingles", "nome": "Anouk de Vries", "espera": "rascunho", "lingua": "en",
     "mensagem": "Hello, we are a couple from the Netherlands and we just bought a plot of land near Óbidos. We would like to build a small holiday house. Do you work with foreign clients, and how does the process work in Portugal?" },
   { "id": "07-fornecedor", "nome": "Jorge Pinto", "espera": "nao_e_pedido",
     "mensagem": "Exmos. Senhores, somos fabricantes de caixilharia em alumínio e PVC e gostaríamos de apresentar o nosso catálogo de 2027 e as condições para ateliers parceiros. Quando podemos agendar uma visita comercial?" },

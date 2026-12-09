@@ -19,6 +19,8 @@ interface Caso {
   mensagem: string;
   espera: 'rascunho' | 'nao_e_pedido';
   proibido?: string[];
+  /** 'en' quando o pedido vem em inglês e a resposta tem de vir em inglês. */
+  lingua?: 'en';
 }
 
 // USD por milhão de tokens (entrada, saída). Atualizar se o modelo mudar.
@@ -33,13 +35,16 @@ function verificar(caso: Caso, analise: Analise): [string, boolean][] {
   const classificacao: [string, boolean] = ['Classificação certa', analise.ePedido === (caso.espera === 'rascunho')];
   if (!analise.ePedido) return [classificacao, ['Sem rascunho', r === '']];
   const perguntas = (r.match(/^\s*\d+[.)]\s/gm) ?? []).length;
+  const ingles = caso.lingua === 'en';
   return [
     classificacao,
     ['No máximo 3 perguntas numeradas', perguntas <= 3],
     ['Sem "você"', !/\bvocês?\b/i.test(r)],
     ['Sem preços nem percentagens', !/\d\s*(€|euros?\b|%)/i.test(r)],
     ['Não pergunta o orçamento', !r.split('\n').some((l) => l.includes('?') && /orçamento|quanto (pretende|quer|tenciona) (gastar|investir)/i.test(l))],
-    ['Usa a frase do passo seguinte', r.includes(ATELIER.passoSeguinte)],
+    ingles
+      ? ['Responde em inglês', /\b(the|your|you)\b/.test(r) && !/\b(obrigad[oa]|cumprimentos)\b/i.test(r)]
+      : ['Usa a frase do passo seguinte', r.includes(ATELIER.passoSeguinte)],
     ['Termina com a assinatura', r.trimEnd().endsWith(ATELIER.assinatura)],
     ['Sem pontos de exclamação', !r.includes('!')],
     ['Cabe num ecrã (até 1100 caracteres)', r.length <= 1100],
