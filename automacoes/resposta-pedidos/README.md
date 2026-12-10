@@ -45,7 +45,7 @@ Testes: `npx vitest run tests/pedido.test.ts` (na raiz).
 O mesmo Worker serve várias demonstrações. Cada uma é um conjunto de definições em `src/negocios.ts` e uma pasta em `public/` com o formulário, que envia para `/api/pedido?n=<chave>`.
 
 - `/`: o Atelier Exemplo, inventado.
-- `/paladim-alagoamar/`: reservas para o Paladim & Alagoamar Hotels, um lead verdadeiro. O que a IA sabe do hotel foi lido na página pública dele a 09/12/2026. Não há tarifas nem disponibilidade: o rascunho deixa `[a receção preenche: disponibilidade e valor]` e a resposta não sai enquanto esse texto lá estiver.
+- `/paladim-alagoamar/`: reservas para o Paladim & Alagoamar Hotels, um lead verdadeiro. O que a IA sabe do hotel foi lido na página pública dele a 09/12/2026. Não há tarifas nem disponibilidade: o rascunho deixa `[a receção preenche: disponibilidade e valor]` e a resposta não sai enquanto esse texto lá estiver. A página é uma página inicial de demonstração (hero, pedido de reserva e os factos do hotel), com uma ilustração nossa em vez de fotografias; os campos do formulário (datas, pessoas, alojamento) são juntos no navegador num só texto, `mensagem`, que é o que o Worker lê.
 
 Com um negócio verdadeiro, a página, a página de revisão e cada email ao cliente dizem que é uma demonstração da KOOKA (`demonstracao` nas definições). Os pedidos de teste são inventados e as respostas só devem seguir para endereços nossos.
 

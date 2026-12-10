@@ -1,47 +1,433 @@
 <!doctype html>
 <html lang="pt-PT">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Paladim &amp; Alagoamar Hotels — pedido de reserva (demonstração da KOOKA)</title>
+<title>Paladim &amp; Alagoamar Hotels, Albufeira — demonstração da KOOKA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.55; color: #0A1B3D; background: #FFFFFF; }
-  main { max-width: 560px; margin: 0 auto; padding: 48px 24px 72px; }
-  .demo { margin: 0 0 32px; padding: 10px 14px; border: 1px solid #C9D2DF; font-size: 14px; color: #44546B; }
-  h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.15; }
-  .lead { margin: 0 0 32px; color: #44546B; }
-  label { display: block; margin: 0 0 20px; font-weight: bold; }
-  label span { font-weight: normal; color: #64738C; }
-  input, textarea { box-sizing: border-box; display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1px solid #C9D2DF; font: inherit; color: #0A1B3D; }
-  textarea { min-height: 150px; resize: vertical; }
-  input:focus, textarea:focus { outline: 2px solid #006ADC; outline-offset: 1px; }
-  button { background: #006ADC; color: #FFFFFF; border: 0; padding: 15px 26px; font: inherit; font-weight: bold; cursor: pointer; }
-  .legal { margin: 0 0 24px; font-size: 13px; color: #64738C; }
-  .armadilha { position: absolute; left: -9999px; }
+/* Demonstração da KOOKA para o Paladim & Alagoamar Hotels.
+   Ideia: um cartaz de Albufeira (casas caiadas, barras de cor, barcos na praia) e o pedido de reserva logo à vista.
+   Cores: cal, cobalto e ocre das barras das casas algarvias, o azul do mar. Letra: Bricolage Grotesque e Figtree.
+   A ilustração é original e de demonstração: no site final entram as fotografias do hotel. */
+:root {
+  --cal: #FFFFFF;
+  --tinta: #0F2440;
+  --texto: #43536B;
+  --cobalto: #1E4DB7;
+  --cobalto-escuro: #173E95;
+  --ocre: #E9B23A;
+  --mar: #1FA3B4;
+  --ceu: #D9EEF6;
+  --linha: #C8D3E0;
+  --faixa: max(360px, 36vw);
+  --titulo: "Bricolage Grotesque", "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --corpo: "Figtree", "Helvetica Neue", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--cal); color: var(--texto); font: 17px/1.6 var(--corpo); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; color: var(--tinta); font-family: var(--titulo); font-weight: 650; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--cobalto); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--ocre); outline-offset: 3px; }
+
+/* Aviso de demonstração: fica sempre no topo */
+.demo { background: var(--tinta); color: #FFFFFF; font-size: 14px; line-height: 1.45; padding: 10px max(24px, 5vw); }
+.demo b { font-weight: 600; }
+
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1304px; margin: 0 auto; padding: 22px 32px; }
+.marca { font: 650 21px/1.1 var(--titulo); letter-spacing: -0.02em; color: var(--tinta); text-decoration: none; }
+.topo nav { display: flex; align-items: center; gap: 28px; font-size: 16px; }
+.topo nav span { color: var(--texto); }
+.topo nav a { font-weight: 600; text-decoration: none; }
+.topo nav a:hover { text-decoration: underline; }
+
+/* Hero: texto à esquerda, pedido de reserva à direita, o cartaz por baixo dos dois */
+.hero { display: grid; grid-template-columns: minmax(32px, 1fr) minmax(0, 744px) 56px 440px minmax(32px, 1fr); grid-template-rows: auto minmax(var(--faixa), 1fr); padding-top: 4px; }
+.hero-texto { grid-column: 2; grid-row: 1; padding: 20px 0 56px; }
+.hero-texto h1 { font-size: clamp(40px, 4.7vw, 72px); line-height: 1; letter-spacing: -0.025em; }
+.hero-texto .lead { margin-top: 26px; max-width: 34em; font-size: 20px; line-height: 1.5; }
+.vantagens { margin: 30px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 16px; color: var(--tinta); }
+.vantagens li { display: flex; align-items: center; gap: 9px; }
+.vantagens li::before { content: ""; width: 9px; height: 9px; background: var(--ocre); }
+.cartaz { grid-column: 1 / -1; grid-row: 2; position: relative; overflow: hidden; background: var(--ceu); }
+.cartaz svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nota-cartaz { max-width: 1304px; margin: 0 auto; padding: 10px 32px 0; font-size: 13px; }
+
+.pedido { grid-column: 4; grid-row: 1 / span 2; align-self: start; position: relative; z-index: 1; margin-bottom: 56px; background: var(--cal); border-top: 8px solid var(--cobalto); border-radius: 4px 4px 18px 18px; padding: 22px 28px 26px; box-shadow: 0 0 0 1px rgba(15, 36, 64, 0.08), 0 30px 60px -28px rgba(15, 36, 64, 0.45); scroll-margin-top: 16px; }
+.pedido h2 { font-size: 28px; line-height: 1.1; }
+.pedido .sub { margin: 6px 0 16px; font-size: 15px; line-height: 1.45; }
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.campos .largo { grid-column: 1 / -1; }
+label, legend { display: block; padding: 0; font-size: 14px; font-weight: 600; color: var(--tinta); }
+label span, legend span { font-weight: 400; color: var(--texto); }
+input, textarea { display: block; width: 100%; margin-top: 5px; padding: 9px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--cal); font: 400 16px/1.4 var(--corpo); color: var(--tinta); }
+input { min-height: 42px; }
+textarea { min-height: 42px; resize: vertical; }
+input:hover, textarea:hover { border-color: #9FB0C6; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cobalto); outline-offset: 1px; border-color: var(--cobalto); }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.tipo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+.tipo label { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 42px; padding: 6px 10px; white-space: nowrap; border: 1px solid var(--linha); border-radius: 10px; font-size: 15px; font-weight: 500; line-height: 1.2; text-align: center; cursor: pointer; }
+.tipo input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.tipo label:hover { border-color: #9FB0C6; }
+.tipo label:has(input:checked) { border-color: var(--cobalto); background: #EEF3FD; color: var(--cobalto-escuro); box-shadow: inset 0 0 0 1px var(--cobalto); }
+.tipo label:has(input:focus-visible) { outline: 2px solid var(--cobalto); outline-offset: 2px; }
+.legal { margin: 12px 0 0; font-size: 12.5px; line-height: 1.45; }
+.pedido .botao { margin-top: 18px; }
+.botao { display: inline-block; width: 100%; min-height: 50px; padding: 13px 22px; border: 0; border-radius: 12px; background: var(--cobalto); color: #FFFFFF; font: 600 17px/1.3 var(--corpo); text-align: center; text-decoration: none; cursor: pointer; }
+.botao:hover { background: var(--cobalto-escuro); color: #FFFFFF; }
+.armadilha { position: absolute; left: -9999px; }
+
+/* O hotel: três colunas de factos */
+.hotel { max-width: 1304px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) 32px; }
+.hotel h2 { font-size: clamp(32px, 3.6vw, 50px); line-height: 1.04; letter-spacing: -0.03em; max-width: 16em; }
+.colunas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 56px; margin-top: clamp(40px, 5vw, 72px); }
+.colunas section { border-top: 6px solid var(--cobalto); padding-top: 22px; }
+.colunas section:nth-child(2) { border-top-color: var(--ocre); }
+.colunas section:nth-child(3) { border-top-color: var(--mar); }
+.colunas h3 { font-size: 24px; line-height: 1.15; }
+.colunas ul { margin: 16px 0 0; padding: 0; list-style: none; }
+.colunas li { padding: 11px 0; border-bottom: 1px solid #E3E9F0; line-height: 1.45; }
+.colunas li:last-child { border-bottom: 0; }
+
+/* Reservar diretamente: bloco estreito, centrado, em cobalto */
+.direto { background: var(--cobalto); color: #FFFFFF; padding: clamp(72px, 9vw, 120px) 32px; text-align: center; }
+.direto div { max-width: 680px; margin: 0 auto; }
+.direto h2 { color: #FFFFFF; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.04; letter-spacing: -0.03em; }
+.direto p { margin-top: 20px; font-size: 20px; line-height: 1.5; color: #E4ECFB; }
+.direto .botao { width: auto; margin-top: 34px; padding-inline: 34px; background: #FFFFFF; color: var(--cobalto-escuro); }
+.direto .botao:hover { background: var(--ocre); color: var(--tinta); }
+
+.fim { max-width: 1304px; margin: 0 auto; padding: 36px 32px 56px; font-size: 14px; line-height: 1.6; }
+.fim p { max-width: 76ch; }
+.fim p + p { margin-top: 6px; }
+.so-estreito { display: none; }
+
+@media (max-width: 1080px) {
+  .hero { grid-template-columns: 24px minmax(0, 1fr) 40px 400px 24px; }
+  .topo { padding-inline: 24px; }
+  .hotel, .fim, .nota-cartaz { padding-inline: 24px; }
+  .colunas { gap: 36px 32px; }
+}
+@media (max-width: 960px) {
+  .topo { padding: 16px 20px; flex-wrap: nowrap; }
+  .marca { font-size: 17px; }
+  .topo nav { font-size: 15px; white-space: nowrap; }
+  .topo nav span { display: none; }
+  .vantagens { margin-top: 20px; flex-direction: column; gap: 4px; font-size: 15px; }
+  .hero { grid-template-columns: 20px minmax(0, 1fr) 20px; grid-template-rows: auto max(38vw, 262px) auto; padding-top: 0; }
+  .hero-texto { grid-column: 2; padding: 8px 0 28px; }
+  .hero-texto .lead { font-size: 18px; }
+  .cartaz { grid-row: 2; }
+  .cartaz svg { inset: auto auto 0 0; width: max(100%, 700px); height: 100%; }
+  .nota-cartaz { display: none; }
+  .so-estreito { display: inline; }
+  .pedido { grid-column: 2; grid-row: 3; margin: 0; padding: 24px 20px 26px; border-radius: 0 0 18px 18px; }
+  .hotel { padding-inline: 20px; }
+  .colunas { grid-template-columns: minmax(0, 1fr); }
+  .direto { padding-inline: 20px; }
+  .fim { padding-inline: 20px; }
+}
+@media (max-width: 420px) {
+  .pedido h2 { font-size: 26px; }
+  .tipo label { font-size: 14px; }
+}
+@media (max-width: 380px) {
+  .pedido { padding-inline: 16px; }
+  .campos .data { grid-column: 1 / -1; }
+  .tipo { gap: 6px; }
+  .tipo label { font-size: 13.5px; padding-inline: 6px; }
+  .marca { font-size: 15.5px; }
+  .topo nav { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
+</head>
+<body>
+<p class="demo"><b>Demonstração feita pela KOOKA para o Paladim &amp; Alagoamar Hotels.</b> Esta página não é do hotel, e os pedidos feitos aqui não chegam à receção.</p>
+
+<header class="topo">
+  <a class="marca" href="#">Paladim &amp; Alagoamar Hotels</a>
+  <nav aria-label="Principal"><span>Albufeira, Algarve</span><a href="#pedido">Pedir reserva</a></nav>
+</header>
+
 <main>
-  <p class="demo">Demonstração da KOOKA, feita para mostrar ao Paladim &amp; Alagoamar Hotels. Esta página não é do hotel e os pedidos feitos aqui não chegam ao hotel.</p>
-  <h1>Peça a sua reserva.</h1>
-  <p class="lead">Diga-nos as datas e quantas pessoas são. A receção responde no próprio dia.</p>
-  <form method="post" action="/api/pedido?n=paladim-alagoamar">
-    <input type="hidden" name="tempo" value="">
-    <label class="armadilha" aria-hidden="true">Não preencha este campo<input type="text" name="empresa_site" tabindex="-1" autocomplete="off"></label>
-    <label>O seu pedido
-      <textarea name="mensagem" required minlength="10" placeholder="Ex.: uma semana em agosto para 2 adultos e 2 crianças."></textarea>
-    </label>
-    <label>Nome<input type="text" name="nome" required autocomplete="name"></label>
-    <label>Email<input type="email" name="email" required autocomplete="email"></label>
-    <label>Telemóvel <span>(opcional)</span><input type="tel" name="telemovel" autocomplete="tel"></label>
-    <p class="legal">Usamos os seus dados só para responder a este pedido. A primeira resposta é preparada com ajuda de um assistente automático e revista pela receção antes de ser enviada.</p>
-    <div id="turnstile" style="margin: 0 0 20px"></div>
-    <button type="submit">Enviar pedido</button>
-  </form>
+  <div class="hero">
+    <div class="hero-texto">
+      <h1>Apartamentos em Albufeira, a cerca de 1&nbsp;km da Praia dos Pescadores.</h1>
+      <p class="lead">Estúdios e apartamentos de um quarto com kitchenette, piscinas para adultos e para crianças, e a receção aberta 24 horas. Entre o centro histórico e a zona moderna de Albufeira.</p>
+      <ul class="vantagens" aria-label="Para quem reserva diretamente">
+        <li>Melhor preço garantido</li>
+        <li>10% de desconto no bar e no restaurante</li>
+        <li>Bebida de boas-vindas</li>
+      </ul>
+    </div>
+
+    <div class="cartaz">
+      <svg viewBox="0 0 1600 610" preserveAspectRatio="xMinYMax slice" role="img" aria-label="Ilustração: ao fundo, a vila branca de Albufeira sobre a falésia, a praia e os barcos de pesca; à frente, depois das casas e do jardim, o terraço do hotel com as piscinas e o bar">
+        <rect width="1600" height="340" fill="#D9EEF6"/>
+        <!-- ponta ao longe -->
+        <path d="M1140 330 L1230 304 L1330 296 L1450 312 L1600 300 V330 Z" fill="#E6BE7D"/>
+        <!-- mar, ao fundo -->
+        <rect y="330" width="1600" height="100" fill="#1FA3B4"/>
+        <rect y="330" width="1600" height="24" fill="#178D9E"/>
+        <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55">
+          <path d="M560 368h50M690 362h34M800 374h60M950 364h40M1080 376h56M1230 366h44M1380 374h60M1500 362h36"/>
+        </g>
+        <path d="M900 330 L900 290 L930 330 Z" fill="#FFFFFF"/>
+        <path d="M895 330 L895 302 L879 330 Z" fill="#F1F5F9"/>
+        <!-- praia dos Pescadores, ao fundo -->
+        <path d="M430 398 C640 384 900 392 1100 400 C1300 408 1470 404 1600 398 V432 H430 Z" fill="#F3DFB4"/>
+        <path d="M440 394 C640 381 900 389 1100 397 C1300 405 1470 401 1600 395 V401 C1470 407 1300 411 1100 403 C900 395 640 387 440 400 Z" fill="#FFFFFF" opacity="0.8"/>
+        <g transform="translate(560 402) rotate(-3) scale(0.5)"><path d="M0 0 H150 L128 34 H20 Z" fill="#1E4DB7"/><path d="M4 8 H145 L140 16 H9 Z" fill="#FFFFFF"/></g>
+        <g transform="translate(668 406) rotate(3) scale(0.5)"><path d="M0 0 H150 L128 34 H20 Z" fill="#FFFFFF"/><path d="M4 8 H145 L140 16 H9 Z" fill="#E0523F"/></g>
+        <g transform="translate(770 403) rotate(-2) scale(0.5)"><path d="M0 0 H150 L128 34 H20 Z" fill="#E9B23A"/><path d="M4 8 H145 L140 16 H9 Z" fill="#17325A"/></g>
+        <!-- a vila sobre a falésia -->
+        <g transform="translate(0 46) scale(0.85)">
+          <circle cx="352" cy="132" r="78" fill="#E9B23A"/>
+          <path d="M0 470 V258 L118 242 L250 254 L380 270 L472 294 L524 334 L566 470 Z" fill="#DB9C50"/>
+          <path d="M472 294 L524 334 L566 470 H486 L456 344 Z" fill="#C5843D"/>
+          <path d="M40 318h64M210 304h40M300 334h60M96 356h34M250 374h80M60 404h50M330 410h60" fill="none" stroke="#C98A42" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <!-- casas caiadas, com as barras de cor -->
+        <g>
+          <rect x="14" y="150" width="112" height="100" fill="#FFFFFF"/>
+          <rect x="104" y="150" width="22" height="100" fill="#E6EDF4"/>
+          <rect x="14" y="238" width="112" height="12" fill="#1E4DB7"/>
+          <rect x="32" y="172" width="20" height="26" fill="#17325A"/>
+          <rect x="68" y="172" width="20" height="26" fill="#17325A"/>
+          <rect x="44" y="206" width="24" height="32" fill="#1E4DB7"/>
+
+          <rect x="126" y="112" width="96" height="134" fill="#FFFFFF"/>
+          <rect x="204" y="112" width="18" height="134" fill="#E6EDF4"/>
+          <rect x="126" y="234" width="96" height="12" fill="#E9B23A"/>
+          <rect x="144" y="134" width="18" height="26" fill="#17325A"/>
+          <rect x="176" y="134" width="18" height="26" fill="#17325A"/>
+          <rect x="144" y="180" width="18" height="26" fill="#17325A"/>
+          <rect x="176" y="180" width="18" height="26" fill="#17325A"/>
+          <rect x="150" y="84" width="20" height="28" fill="#FFFFFF"/>
+          <path d="M146 84 L160 70 L174 84 Z" fill="#FFFFFF"/>
+          <path d="M154 92h12M154 99h12M154 106h12" stroke="#17325A" stroke-width="2.5"/>
+
+          <rect x="238" y="74" width="46" height="180" fill="#FFFFFF"/>
+          <rect x="272" y="74" width="12" height="180" fill="#E6EDF4"/>
+          <rect x="232" y="68" width="58" height="8" fill="#FFFFFF"/>
+          <circle cx="258" cy="106" r="11" fill="none" stroke="#17325A" stroke-width="3"/>
+          <path d="M258 99v7l5 3" fill="none" stroke="#17325A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M244 68 C244 38 278 38 278 68" fill="none" stroke="#17325A" stroke-width="3.5"/>
+          <path d="M261 46 V68" stroke="#17325A" stroke-width="3"/>
+          <circle cx="261" cy="57" r="5" fill="#17325A"/>
+          <rect x="250" y="140" width="14" height="30" fill="#17325A"/>
+          <rect x="238" y="244" width="46" height="12" fill="#1E4DB7"/>
+
+          <rect x="284" y="160" width="100" height="108" fill="#FFFFFF"/>
+          <rect x="364" y="160" width="20" height="108" fill="#E6EDF4"/>
+          <rect x="284" y="256" width="100" height="12" fill="#E9B23A"/>
+          <rect x="300" y="182" width="20" height="26" fill="#17325A"/>
+          <rect x="332" y="182" width="20" height="26" fill="#17325A"/>
+          <rect x="314" y="222" width="24" height="34" fill="#E9B23A"/>
+          <rect x="336" y="132" width="20" height="28" fill="#FFFFFF"/>
+          <path d="M332 132 L346 118 L360 132 Z" fill="#FFFFFF"/>
+          <path d="M340 140h12M340 147h12M340 154h12" stroke="#17325A" stroke-width="2.5"/>
+
+          <rect x="384" y="196" width="92" height="90" fill="#FFFFFF"/>
+          <rect x="458" y="196" width="18" height="90" fill="#E6EDF4"/>
+          <rect x="384" y="274" width="92" height="12" fill="#1E4DB7"/>
+          <rect x="400" y="216" width="18" height="24" fill="#17325A"/>
+          <rect x="430" y="216" width="18" height="24" fill="#17325A"/>
+          <rect x="412" y="250" width="22" height="24" fill="#1E4DB7"/>
+        </g>
+        </g>
+        <!-- as ruas entre a praia e o hotel -->
+        <g>
+          <rect x="0" y="430" width="1600" height="36" fill="#E3EAF1"/>
+          <rect x="-20" y="434" width="78" height="30" fill="#FFFFFF"/><rect x="49" y="434" width="9" height="30" fill="#E6EDF4"/><rect x="-10" y="441" width="10" height="11" fill="#17325A"/><rect x="12" y="441" width="10" height="11" fill="#17325A"/><rect x="30" y="422" width="10" height="12" fill="#FFFFFF"/><path d="M27 422 l8 -7 l8 7 Z" fill="#FFFFFF"/>
+          <rect x="70" y="442" width="60" height="22" fill="#FFFFFF"/><rect x="121" y="442" width="9" height="22" fill="#E6EDF4"/><rect x="80" y="449" width="10" height="11" fill="#17325A"/>
+          <rect x="142" y="428" width="92" height="36" fill="#FFFFFF"/><rect x="225" y="428" width="9" height="36" fill="#E6EDF4"/><rect x="152" y="435" width="10" height="11" fill="#17325A"/><rect x="174" y="435" width="10" height="11" fill="#17325A"/><rect x="196" y="435" width="10" height="11" fill="#17325A"/>
+          <rect x="246" y="438" width="66" height="26" fill="#FFFFFF"/><rect x="303" y="438" width="9" height="26" fill="#E6EDF4"/><rect x="256" y="445" width="10" height="11" fill="#17325A"/><rect x="278" y="445" width="10" height="11" fill="#17325A"/><rect x="284" y="426" width="10" height="12" fill="#FFFFFF"/><path d="M281 426 l8 -7 l8 7 Z" fill="#FFFFFF"/>
+          <rect x="324" y="432" width="84" height="32" fill="#FFFFFF"/><rect x="399" y="432" width="9" height="32" fill="#E6EDF4"/><rect x="334" y="439" width="10" height="11" fill="#17325A"/><rect x="356" y="439" width="10" height="11" fill="#17325A"/>
+          <rect x="420" y="442" width="58" height="22" fill="#FFFFFF"/><rect x="469" y="442" width="9" height="22" fill="#E6EDF4"/><rect x="430" y="449" width="10" height="11" fill="#17325A"/>
+          <rect x="490" y="426" width="96" height="38" fill="#FFFFFF"/><rect x="577" y="426" width="9" height="38" fill="#E6EDF4"/><rect x="500" y="433" width="10" height="11" fill="#17325A"/><rect x="522" y="433" width="10" height="11" fill="#17325A"/><rect x="544" y="433" width="10" height="11" fill="#17325A"/><rect x="558" y="414" width="10" height="12" fill="#FFFFFF"/><path d="M555 414 l8 -7 l8 7 Z" fill="#FFFFFF"/>
+          <rect x="598" y="437" width="70" height="27" fill="#FFFFFF"/><rect x="659" y="437" width="9" height="27" fill="#E6EDF4"/><rect x="608" y="444" width="10" height="11" fill="#17325A"/><rect x="630" y="444" width="10" height="11" fill="#17325A"/>
+          <rect x="680" y="431" width="88" height="33" fill="#FFFFFF"/><rect x="759" y="431" width="9" height="33" fill="#E6EDF4"/><rect x="690" y="438" width="10" height="11" fill="#17325A"/><rect x="712" y="438" width="10" height="11" fill="#17325A"/>
+          <rect x="780" y="441" width="62" height="23" fill="#FFFFFF"/><rect x="833" y="441" width="9" height="23" fill="#E6EDF4"/><rect x="790" y="448" width="10" height="11" fill="#17325A"/><rect x="814" y="429" width="10" height="12" fill="#FFFFFF"/><path d="M811 429 l8 -7 l8 7 Z" fill="#FFFFFF"/>
+          <rect x="854" y="429" width="90" height="35" fill="#FFFFFF"/><rect x="935" y="429" width="9" height="35" fill="#E6EDF4"/><rect x="864" y="436" width="10" height="11" fill="#17325A"/><rect x="886" y="436" width="10" height="11" fill="#17325A"/><rect x="908" y="436" width="10" height="11" fill="#17325A"/>
+          <rect x="956" y="437" width="72" height="27" fill="#FFFFFF"/><rect x="1019" y="437" width="9" height="27" fill="#E6EDF4"/><rect x="966" y="444" width="10" height="11" fill="#17325A"/><rect x="988" y="444" width="10" height="11" fill="#17325A"/>
+          <rect x="1040" y="433" width="84" height="31" fill="#FFFFFF"/><rect x="1115" y="433" width="9" height="31" fill="#E6EDF4"/><rect x="1050" y="440" width="10" height="11" fill="#17325A"/><rect x="1072" y="440" width="10" height="11" fill="#17325A"/><rect x="1096" y="421" width="10" height="12" fill="#FFFFFF"/><path d="M1093 421 l8 -7 l8 7 Z" fill="#FFFFFF"/>
+          <rect x="1136" y="440" width="64" height="24" fill="#FFFFFF"/><rect x="1191" y="440" width="9" height="24" fill="#E6EDF4"/><rect x="1146" y="447" width="10" height="11" fill="#17325A"/>
+          <rect x="1212" y="428" width="90" height="36" fill="#FFFFFF"/><rect x="1293" y="428" width="9" height="36" fill="#E6EDF4"/><rect x="1222" y="435" width="10" height="11" fill="#17325A"/><rect x="1244" y="435" width="10" height="11" fill="#17325A"/><rect x="1266" y="435" width="10" height="11" fill="#17325A"/>
+          <rect x="1314" y="438" width="70" height="26" fill="#FFFFFF"/><rect x="1375" y="438" width="9" height="26" fill="#E6EDF4"/><rect x="1324" y="445" width="10" height="11" fill="#17325A"/><rect x="1346" y="445" width="10" height="11" fill="#17325A"/><rect x="1356" y="426" width="10" height="12" fill="#FFFFFF"/><path d="M1353 426 l8 -7 l8 7 Z" fill="#FFFFFF"/>
+          <rect x="1396" y="432" width="86" height="32" fill="#FFFFFF"/><rect x="1473" y="432" width="9" height="32" fill="#E6EDF4"/><rect x="1406" y="439" width="10" height="11" fill="#17325A"/><rect x="1428" y="439" width="10" height="11" fill="#17325A"/>
+        </g>
+        <!-- jardim: sebe e palmeiras -->
+        <rect x="0" y="466" width="1600" height="18" fill="#2E8B6E"/>
+        <circle cx="-10" cy="470" r="13" fill="#2E8B6E"/><circle cx="16" cy="468" r="15" fill="#2E8B6E"/><circle cx="42" cy="466" r="17" fill="#2E8B6E"/><circle cx="68" cy="470" r="19" fill="#2E8B6E"/><circle cx="94" cy="468" r="13" fill="#2E8B6E"/><circle cx="120" cy="466" r="15" fill="#2E8B6E"/><circle cx="146" cy="470" r="17" fill="#2E8B6E"/><circle cx="172" cy="468" r="19" fill="#2E8B6E"/><circle cx="198" cy="466" r="13" fill="#2E8B6E"/><circle cx="224" cy="470" r="15" fill="#2E8B6E"/><circle cx="250" cy="468" r="17" fill="#2E8B6E"/><circle cx="276" cy="466" r="19" fill="#2E8B6E"/><circle cx="302" cy="470" r="13" fill="#2E8B6E"/><circle cx="328" cy="468" r="15" fill="#2E8B6E"/><circle cx="354" cy="466" r="17" fill="#2E8B6E"/><circle cx="380" cy="470" r="19" fill="#2E8B6E"/><circle cx="406" cy="468" r="13" fill="#2E8B6E"/><circle cx="432" cy="466" r="15" fill="#2E8B6E"/><circle cx="458" cy="470" r="17" fill="#2E8B6E"/><circle cx="484" cy="468" r="19" fill="#2E8B6E"/><circle cx="510" cy="466" r="13" fill="#2E8B6E"/><circle cx="536" cy="470" r="15" fill="#2E8B6E"/><circle cx="562" cy="468" r="17" fill="#2E8B6E"/><circle cx="588" cy="466" r="19" fill="#2E8B6E"/><circle cx="614" cy="470" r="13" fill="#2E8B6E"/><circle cx="640" cy="468" r="15" fill="#2E8B6E"/><circle cx="666" cy="466" r="17" fill="#2E8B6E"/><circle cx="692" cy="470" r="19" fill="#2E8B6E"/><circle cx="718" cy="468" r="13" fill="#2E8B6E"/><circle cx="744" cy="466" r="15" fill="#2E8B6E"/><circle cx="770" cy="470" r="17" fill="#2E8B6E"/><circle cx="796" cy="468" r="19" fill="#2E8B6E"/><circle cx="822" cy="466" r="13" fill="#2E8B6E"/><circle cx="848" cy="470" r="15" fill="#2E8B6E"/><circle cx="874" cy="468" r="17" fill="#2E8B6E"/><circle cx="900" cy="466" r="19" fill="#2E8B6E"/><circle cx="926" cy="470" r="13" fill="#2E8B6E"/><circle cx="952" cy="468" r="15" fill="#2E8B6E"/><circle cx="978" cy="466" r="17" fill="#2E8B6E"/><circle cx="1004" cy="470" r="19" fill="#2E8B6E"/><circle cx="1030" cy="468" r="13" fill="#2E8B6E"/><circle cx="1056" cy="466" r="15" fill="#2E8B6E"/><circle cx="1082" cy="470" r="17" fill="#2E8B6E"/><circle cx="1108" cy="468" r="19" fill="#2E8B6E"/><circle cx="1134" cy="466" r="13" fill="#2E8B6E"/><circle cx="1160" cy="470" r="15" fill="#2E8B6E"/><circle cx="1186" cy="468" r="17" fill="#2E8B6E"/><circle cx="1212" cy="466" r="19" fill="#2E8B6E"/><circle cx="1238" cy="470" r="13" fill="#2E8B6E"/><circle cx="1264" cy="468" r="15" fill="#2E8B6E"/><circle cx="1290" cy="466" r="17" fill="#2E8B6E"/><circle cx="1316" cy="470" r="19" fill="#2E8B6E"/><circle cx="1342" cy="468" r="13" fill="#2E8B6E"/><circle cx="1368" cy="466" r="15" fill="#2E8B6E"/><circle cx="1394" cy="470" r="17" fill="#2E8B6E"/><circle cx="1420" cy="468" r="19" fill="#2E8B6E"/><circle cx="1446" cy="466" r="13" fill="#2E8B6E"/><circle cx="1472" cy="470" r="15" fill="#2E8B6E"/><circle cx="1498" cy="468" r="17" fill="#2E8B6E"/><circle cx="1524" cy="466" r="19" fill="#2E8B6E"/><circle cx="1550" cy="470" r="13" fill="#2E8B6E"/><circle cx="1576" cy="468" r="15" fill="#2E8B6E"/><circle cx="1602" cy="466" r="17" fill="#2E8B6E"/><circle cx="1628" cy="470" r="19" fill="#2E8B6E"/>
+        <g transform="translate(44 480) scale(0.62)"><path d="M0 0 C-4 -44 2 -74 10 -104" fill="none" stroke="#A8743F" stroke-width="11" stroke-linecap="round"/><g fill="#2E8B6E"><path d="M10 -102 C-24 -128 -60 -118 -78 -92 C-48 -104 -20 -104 10 -102 Z"/><path d="M10 -102 C-4 -142 -34 -158 -64 -154 C-34 -142 -10 -126 10 -102 Z"/><path d="M10 -102 C18 -142 46 -160 76 -158 C48 -144 26 -126 10 -102 Z"/><path d="M10 -102 C44 -124 78 -116 96 -90 C66 -102 38 -104 10 -102 Z"/><path d="M10 -102 C14 -134 10 -158 0 -176 C18 -158 22 -128 10 -102 Z"/></g></g>
+        <g transform="translate(716 482) scale(0.58)"><path d="M0 0 C-4 -44 2 -74 10 -104" fill="none" stroke="#A8743F" stroke-width="11" stroke-linecap="round"/><g fill="#2E8B6E"><path d="M10 -102 C-24 -128 -60 -118 -78 -92 C-48 -104 -20 -104 10 -102 Z"/><path d="M10 -102 C-4 -142 -34 -158 -64 -154 C-34 -142 -10 -126 10 -102 Z"/><path d="M10 -102 C18 -142 46 -160 76 -158 C48 -144 26 -126 10 -102 Z"/><path d="M10 -102 C44 -124 78 -116 96 -90 C66 -102 38 -104 10 -102 Z"/><path d="M10 -102 C14 -134 10 -158 0 -176 C18 -158 22 -128 10 -102 Z"/></g></g>
+        <g transform="translate(1150 482) scale(0.6)"><path d="M0 0 C-4 -44 2 -74 10 -104" fill="none" stroke="#A8743F" stroke-width="11" stroke-linecap="round"/><g fill="#2E8B6E"><path d="M10 -102 C-24 -128 -60 -118 -78 -92 C-48 -104 -20 -104 10 -102 Z"/><path d="M10 -102 C-4 -142 -34 -158 -64 -154 C-34 -142 -10 -126 10 -102 Z"/><path d="M10 -102 C18 -142 46 -160 76 -158 C48 -144 26 -126 10 -102 Z"/><path d="M10 -102 C44 -124 78 -116 96 -90 C66 -102 38 -104 10 -102 Z"/><path d="M10 -102 C14 -134 10 -158 0 -176 C18 -158 22 -128 10 -102 Z"/></g></g>
+        <!-- terraço do hotel, fechado pelo muro: duas piscinas, duas piscinas de crianças e o bar -->
+        <rect x="0" y="474" width="1600" height="136" fill="#F6F0E6"/>
+        <rect x="0" y="472" width="1600" height="12" fill="#FFFFFF"/>
+        <rect x="0" y="482" width="1600" height="5" fill="#1E4DB7"/>
+        <path d="M70 510 H470 L508 586 H28 Z" fill="#45C3D6" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M112 528h64M240 524h46M340 532h56M88 552h52M204 550h78M356 556h50M130 572h60M300 574h70" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+        <rect x="624" y="542" width="190" height="46" rx="23" fill="#7DD8E6" stroke="#FFFFFF" stroke-width="8"/>
+        <path d="M662 560h40M730 570h44" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.75"/>
+        <path d="M604 550 V486" stroke="#17325A" stroke-width="4"/><path d="M556 488 A48 48 0 0 1 652 488 Z" fill="#E9B23A"/><path d="M588 488 A48 48 0 0 1 620 488 L604 442 Z" fill="#FFFFFF"/>
+        <g transform="translate(526 520)"><path d="M0 0 l22 -20 l8 6 l-16 16 h54 v8 h-68 Z" fill="#1E4DB7"/><path d="M6 10 v11 M60 10 v11" stroke="#17325A" stroke-width="4" stroke-linecap="round"/></g>
+        <g transform="translate(620 520)"><path d="M0 0 l22 -20 l8 6 l-16 16 h54 v8 h-68 Z" fill="#E9B23A"/><path d="M6 10 v11 M60 10 v11" stroke="#17325A" stroke-width="4" stroke-linecap="round"/></g>
+        <g transform="translate(838 566)"><path d="M0 0 l22 -20 l8 6 l-16 16 h54 v8 h-68 Z" fill="#1E4DB7"/><path d="M6 10 v11 M60 10 v11" stroke="#17325A" stroke-width="4" stroke-linecap="round"/></g>
+        <!-- bar da piscina -->
+        <g>
+          <rect x="938" y="500" width="124" height="34" fill="#DDE6EF"/>
+          <path d="M938 500 V560 M1062 500 V560" stroke="#17325A" stroke-width="5"/>
+          <path d="M920 502 H1080 L1066 476 H934 Z" fill="#1E4DB7"/>
+          <path d="M952 502 L958 476 H982 L980 502 Z M1010 502 L1008 476 H1032 L1040 502 Z" fill="#FFFFFF"/>
+          <rect x="928" y="532" width="144" height="30" fill="#FFFFFF"/>
+          <rect x="928" y="556" width="144" height="6" fill="#E9B23A"/>
+          <path d="M958 588 V572 M1042 588 V572" stroke="#17325A" stroke-width="4" stroke-linecap="round"/>
+          <path d="M948 570 h20 M1032 570 h20" stroke="#17325A" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <rect x="1118" y="552" width="132" height="40" rx="20" fill="#7DD8E6" stroke="#FFFFFF" stroke-width="8"/>
+        <path d="M1150 570h36M1204 576h26" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.75"/>
+        <path d="M1250 550 V486" stroke="#17325A" stroke-width="4"/><path d="M1202 488 A48 48 0 0 1 1298 488 Z" fill="#1E4DB7"/><path d="M1234 488 A48 48 0 0 1 1266 488 L1250 442 Z" fill="#FFFFFF"/>
+        <g transform="translate(1172 522)"><path d="M0 0 l22 -20 l8 6 l-16 16 h54 v8 h-68 Z" fill="#E9B23A"/><path d="M6 10 v11 M60 10 v11" stroke="#17325A" stroke-width="4" stroke-linecap="round"/></g>
+        <path d="M1318 512 H1608 V588 H1286 Z" fill="#45C3D6" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M1350 530h60M1470 526h46M1340 554h52M1440 552h76M1380 574h60M1530 570h40" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+        <!-- gaivotas -->
+        <path d="M560 170 q14 -14 26 0 q12 -14 26 0M664 132 q10 -10 19 0 q9 -10 19 0" fill="none" stroke="#17325A" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <form class="pedido" id="pedido" method="post" action="/api/pedido?n=paladim-alagoamar">
+      <h2>Pedido de reserva</h2>
+      <p class="sub">A receção responde por email, com a disponibilidade e o valor.</p>
+      <input type="hidden" name="tempo" value="">
+      <input type="hidden" name="mensagem" value="">
+      <label class="armadilha" aria-hidden="true">Não preencha este campo<input type="text" name="empresa_site" tabindex="-1" autocomplete="off"></label>
+      <div class="campos">
+        <label class="data">Entrada<input type="date" name="entrada" required></label>
+        <label class="data">Saída<input type="date" name="saida" required></label>
+        <label>Adultos<input type="number" name="adultos" min="1" max="12" value="2" inputmode="numeric" required></label>
+        <label>Crianças<input type="number" name="criancas" min="0" max="8" value="0" inputmode="numeric"></label>
+        <label class="largo" id="idades" hidden>Idades das crianças<input type="text" name="idades" placeholder="Ex.: 4 e 9 anos" maxlength="60"></label>
+        <fieldset class="largo">
+          <legend>Alojamento</legend>
+          <div class="tipo">
+            <label><input type="radio" name="alojamento" value="Estúdio">Estúdio</label>
+            <label><input type="radio" name="alojamento" value="Apartamento de um quarto (T1)">Apartamento T1</label>
+            <label><input type="radio" name="alojamento" value="Sem preferência: estúdio ou apartamento de um quarto" checked>Sem preferência</label>
+          </div>
+        </fieldset>
+        <label class="largo">Mais alguma coisa? <span>(opcional)</span><textarea name="notas" rows="1" maxlength="1500" placeholder="Ex.: garagem, pequeno-almoço."></textarea></label>
+        <label>Nome<input type="text" name="nome" required minlength="2" autocomplete="name"></label>
+        <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      </div>
+      <noscript><p class="legal">Este formulário precisa de JavaScript para juntar as datas ao pedido.</p></noscript>
+      <div id="turnstile"></div>
+      <button class="botao" type="submit">Enviar pedido</button>
+      <p class="legal">Usamos os seus dados só para responder a este pedido. A primeira resposta é preparada com a ajuda de um assistente automático e revista pela receção antes de ser enviada.</p>
+    </form>
+  </div>
+  <p class="nota-cartaz">Ilustração de demonstração. No site final entram as fotografias do hotel.</p>
+
+  <section class="hotel" aria-labelledby="hotel-titulo">
+    <h2 id="hotel-titulo">O que encontra no hotel.</h2>
+    <div class="colunas">
+      <section>
+        <h3>O alojamento</h3>
+        <ul>
+          <li>Estúdios e apartamentos de um quarto</li>
+          <li>Vista para a piscina ou para a rua</li>
+          <li>Kitchenette equipada e casa de banho privativa</li>
+          <li>Ar condicionado e Wi-Fi gratuito</li>
+          <li>O preço é por apartamento, não por pessoa</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Piscinas e restaurante</h3>
+        <ul>
+          <li>Duas piscinas para adultos e duas para crianças</li>
+          <li>Bar da piscina</li>
+          <li>Restaurante aberto todo o dia</li>
+          <li>Jardins e terraços</li>
+          <li>Estacionamento exterior gratuito em frente ao hotel; garagem com custo extra</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Convém saber</h3>
+        <ul>
+          <li>Check-in a partir das 15:00, check-out até às 11:00</li>
+          <li>Pequeno-almoço das 8:00 às 10:30, incluído em algumas tarifas</li>
+          <li>Receção aberta 24 horas</li>
+          <li>Não são aceites animais nem grupos de despedidas de solteiro</li>
+          <li>Idade mínima de 21 anos para fazer check-in sem acompanhante</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="direto" aria-labelledby="direto-titulo">
+    <div>
+      <h2 id="direto-titulo">Reserve diretamente com o hotel.</h2>
+      <p>Melhor preço garantido, 10% de desconto no bar e no restaurante e uma bebida de boas-vindas à chegada.</p>
+      <a class="botao" href="#pedido">Pedir reserva</a>
+    </div>
+  </section>
 </main>
+
+<footer class="fim">
+  <p>Demonstração feita pela <a href="https://kookadigital.com">KOOKA</a> para mostrar ao Paladim &amp; Alagoamar Hotels. Não é o site do hotel: os pedidos feitos aqui não chegam à receção e as respostas de teste só seguem para endereços nossos.</p>
+  <p>O que aqui se diz sobre o hotel foi lido na página pública dele a 9 de dezembro de 2026. <span class="so-estreito">A ilustração é de demonstração: no site final entram as fotografias do hotel.</span></p>
+</footer>
+
 <script>
+  const form = document.getElementById('pedido');
+  const campo = (nome) => form.elements[nome];
+
   // Tempo desde que a página abriu: o servidor usa-o para distinguir pessoas de robôs.
   const aberto = Date.now();
-  document.querySelector('form').addEventListener('submit', (evento) => {
-    evento.target.elements.tempo.value = String(Date.now() - aberto);
+
+  // Datas: a entrada não pode ser no passado e a saída tem de ser depois da entrada.
+  const iso = (data) => `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
+  const extenso = (valor) => valor.split('-').reverse().join('/');
+  campo('entrada').min = iso(new Date());
+  campo('saida').min = iso(new Date());
+  const acertarDatas = () => {
+    const entrada = campo('entrada').value;
+    if (entrada) campo('saida').min = entrada;
+    const saida = campo('saida').value;
+    campo('saida').setCustomValidity(entrada && saida && saida <= entrada ? 'A saída tem de ser depois da entrada.' : '');
+  };
+  campo('entrada').addEventListener('change', acertarDatas);
+  campo('saida').addEventListener('change', acertarDatas);
+
+  // As idades só se pedem quando há crianças.
+  const idades = document.getElementById('idades');
+  const acertarIdades = () => { idades.hidden = !(Number(campo('criancas').value) > 0); };
+  campo('criancas').addEventListener('input', acertarIdades);
+  acertarIdades();
+
+  // O servidor recebe um só texto ("mensagem"): junta-se aqui o que foi preenchido nos campos.
+  form.addEventListener('submit', () => {
+    const criancas = Number(campo('criancas').value) || 0;
+    const linhas = [
+      'Pedido de reserva feito na página do hotel.',
+      `Entrada: ${extenso(campo('entrada').value)}`,
+      `Saída: ${extenso(campo('saida').value)}`,
+      `Adultos: ${campo('adultos').value}`,
+      `Crianças: ${criancas}${criancas && campo('idades').value.trim() ? ` (idades: ${campo('idades').value.trim()})` : ''}`,
+      `Alojamento: ${campo('alojamento').value}`,
+    ];
+    const notas = campo('notas').value.trim();
+    if (notas) linhas.push(`Mensagem: ${notas}`);
+    campo('mensagem').value = linhas.join('\n');
+    campo('tempo').value = String(Date.now() - aberto);
   });
 
   // Cloudflare Turnstile: só aparece quando o servidor tem as duas chaves (ver /api/config).
@@ -52,9 +438,13 @@
       if (!turnstile) return;
       const script = document.createElement('script');
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.onload = () => window.turnstile.render('#turnstile', { sitekey: turnstile, language: 'pt', appearance: 'interaction-only' });
+      script.onload = () => {
+        document.getElementById('turnstile').style.margin = '16px 0 0';
+        window.turnstile.render('#turnstile', { sitekey: turnstile, language: 'pt', appearance: 'interaction-only' });
+      };
       document.head.append(script);
     })
     .catch(() => {});
 </script>
+</body>
 </html>
