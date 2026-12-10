@@ -53,7 +53,7 @@ function verificar(caso: Caso, analise: Analise): [string, boolean][] {
     ingles
       ? ['Responde em inglês', /\b(the|your|you)\b/.test(r) && !/\b(obrigad[oa]|cumprimentos)\b/i.test(r)]
       : ['Usa a frase do passo seguinte', r.includes(atelier.passoSeguinte)],
-    ['Termina com a assinatura', r.trimEnd().endsWith(atelier.assinatura)],
+    ['Termina com a assinatura', r.trimEnd().endsWith((ingles && atelier.assinaturaEn) || atelier.assinatura)],
     ['Sem pontos de exclamação', !r.includes('!')],
     ['Cabe num ecrã (até 1100 caracteres)', r.length <= 1100],
     ...(caso.porPreencher ? ([['Deixa a disponibilidade e o valor para o dono preencher', r.includes(POR_PREENCHER)]] as [string, boolean][]) : []),

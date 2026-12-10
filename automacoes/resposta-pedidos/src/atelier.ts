@@ -12,6 +12,8 @@ export interface Atelier {
   quemAprova: string;
   /** Assinatura da resposta ao cliente (linhas separadas por \n). */
   assinatura: string;
+  /** A mesma assinatura quando a resposta vai em inglês, se for diferente ("and" em vez de "e"). */
+  assinaturaEn?: string;
   /** O que o negócio faz ou oferece. A IA só confirma o que estiver aqui: convém ser explícito. */
   faz: string[];
   /** O que a IA pode explicar se perguntarem (como se trabalha, horários), sem valores nem prazos. */

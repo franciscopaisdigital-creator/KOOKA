@@ -54,6 +54,7 @@ export function instrucoes(atelier: Atelier): string {
     ...atelier.regras.map((regra) => `- ${regra}`),
     `- Depois das perguntas, usa esta frase tal como está: "${atelier.passoSeguinte}"`,
     `- Termina com "Com os melhores cumprimentos," e esta assinatura:\n${atelier.assinatura}`,
+    ...(atelier.assinaturaEn ? [`- Numa resposta em inglês, a assinatura é esta:\n${atelier.assinaturaEn}`] : []),
     '',
     'Exemplo de um pedido e da resposta certa:',
     `<pedido>${atelier.exemplo.pedido}</pedido>`,
