@@ -413,6 +413,6 @@ describe('demonstração com o nome de um negócio verdadeiro (hotel)', () => {
     const request = new Request('https://demo.test/api/pedido?n=nao-existe', { method: 'POST', headers: { Origin: 'https://demo.test' }, body: '{}' });
     const resposta = await demo.fetch(request, ambiente(kv) as never, { waitUntil: () => {} });
     expect(resposta.status).toBe(404);
-    expect(Object.keys(NEGOCIOS)).toEqual(['', 'paladim-alagoamar']);
+    expect(Object.keys(NEGOCIOS)).toEqual(['', 'paladim-alagoamar', 'kooka']);
   });
 });
