@@ -2,6 +2,7 @@
 // o Notion e o Resend são simulados.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tratarDiagnostico, type Env } from '../worker/diagnostico';
+import worker from '../worker/index';
 
 const ENV: Env = {
   NOTION_TOKEN: 'ntn_teste',
@@ -262,5 +263,137 @@ describe('anti-robôs: tempo e Turnstile', () => {
     const { estado } = await enviar({ ...VALIDO, 'cf-turnstile-response': 'token' }, ENV_TS);
     expect(estado).toBe(200);
     expect(chamadas.some((c) => c.url.includes('notion'))).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------- automação interna
+// O rascunho da primeira resposta (automacoes/resposta-pedidos), ligado ao formulário verdadeiro.
+describe('rascunho da primeira resposta', () => {
+  const RASCUNHO = 'Olá, Ana,\n\nRecebemos o pedido de diagnóstico para a Contabilidade Ribeiro.\n\nCom os melhores cumprimentos,\nFrancisco e Diogo\nKOOKA';
+  const ANALISE = { e_pedido: true, campo_1: 'Contabilidade Ribeiro', campo_2: 'contabilidaderibeiro.pt', campo_3: 'Aparecer no Google', resumo: 'Resumo.', resposta: RASCUNHO };
+
+  function armazem() {
+    const dados = new Map<string, string>();
+    return {
+      kv: { get: async (chave: string) => dados.get(chave) ?? null, put: async (chave: string, valor: string) => void dados.set(chave, valor) },
+      registos: () => [...dados.values()].map((v) => JSON.parse(v)),
+    };
+  }
+
+  function simularComIA(iaEstado = 200) {
+    const chamadas: Chamada[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      chamadas.push({ url, corpo: JSON.parse(String(init.body)) });
+      if (url.includes('anthropic')) return new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(ANALISE) }] }), { status: iaEstado });
+      return new Response('{}', { status: 200 });
+    }));
+    return {
+      ia: () => chamadas.filter((c) => c.url.includes('anthropic')),
+      emails: () => chamadas.filter((c) => c.url.includes('resend')),
+    };
+  }
+
+  const ligado = (kv: unknown): Env => ({ ...ENV, PEDIDOS: kv as Env['PEDIDOS'], ANTHROPIC_API_KEY: 'sk-teste', SEGREDO_LINKS: 'um segredo comprido só para os testes' });
+
+  it('desligado (faltam as variáveis): o formulário funciona como antes e a IA não é chamada', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    const { estado } = await enviar(VALIDO, { ...ENV, PEDIDOS: kv as Env['PEDIDOS'] });
+    expect(estado).toBe(200);
+    expect(servicos.ia()).toHaveLength(0);
+    expect(registos()).toHaveLength(0);
+    expect(servicos.emails()).toHaveLength(2); // o aviso habitual e a confirmação ao cliente
+  });
+
+  it('ligado: guarda o pedido, pede o rascunho e manda-no-lo com o botão de revisão', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    const { estado } = await enviar(VALIDO, ligado(kv));
+    expect(estado).toBe(200);
+
+    const [registo] = registos();
+    expect(registo).toMatchObject({ negocio: 'kooka', estado: 'rascunho', nome: 'Ana Ribeiro', email: 'ana@exemplo.pt' });
+    expect(registo.mensagem).toBe(
+      'Negócio: Contabilidade Ribeiro\nWebsite atual: https://contabilidaderibeiro.pt/\nQuer melhorar: Aparecer no Google, Poupar tempo com IA\n' +
+        'Tarefa que rouba tempo: Passar faturas para o Excel\nDepois do diagnóstico: prefere que liguemos para o explicar',
+    );
+
+    const rascunho = servicos.emails().find((e) => String(e.corpo.subject).startsWith('Pedido novo'));
+    expect(rascunho?.corpo.to).toBe('nos@kooka.test');
+    expect(rascunho?.corpo.reply_to).toBe('ana@exemplo.pt');
+    expect(rascunho?.corpo.text).toContain(RASCUNHO);
+    expect(rascunho?.corpo.text).toMatch(/https:\/\/kooka\.test\/pedido\/rever\?id=[0-9a-f-]{36}&s=[0-9a-f]{64}/);
+    // Para o cliente só seguiu a confirmação de sempre: o rascunho espera pela nossa aprovação.
+    expect(servicos.emails().filter((e) => e.corpo.to === 'ana@exemplo.pt')).toHaveLength(1);
+  });
+
+  it('para a IA vão só o primeiro nome e o texto do pedido', async () => {
+    const { kv } = armazem();
+    const servicos = simularComIA();
+    await enviar(VALIDO, ligado(kv));
+    const [chamada] = servicos.ia();
+    const enviado = JSON.stringify(chamada.corpo.messages);
+    expect(enviado).toContain('Primeiro nome de quem escreve: Ana');
+    expect(enviado).not.toContain('Ribeiro <');
+    expect(enviado).not.toContain('ana@exemplo.pt');
+    expect(enviado).not.toContain('912');
+    expect(String(chamada.corpo.system)).toContain('KOOKA');
+  });
+
+  it('sem website e em inglês: o texto diz o que o negócio faz e a língua do formulário', async () => {
+    const { kv, registos } = armazem();
+    simularComIA();
+    await enviar({ ...VALIDO, lang: 'en', sem_site: 'sim', website: '', atividade: 'Guesthouse near Tomar', objetivos: [], tarefa: '', ligar: 'nao', telemovel: '' }, ligado(kv));
+    expect(registos()[0].mensagem).toBe(
+      'Língua do formulário: inglês\nNegócio: Contabilidade Ribeiro\nWebsite atual: ainda não tem\nO que faz e onde: Guesthouse near Tomar\n' +
+        'Quer melhorar: não disse\nTarefa que rouba tempo: não disse\nDepois do diagnóstico: prefere receber só o email',
+    );
+  });
+
+  it('IA em baixo: o pedido não se perde e recebemos o aviso sem rascunho', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA(500);
+    const { estado } = await enviar(VALIDO, ligado(kv));
+    expect(estado).toBe(200);
+    expect(registos()[0].estado).toBe('sem_rascunho');
+    expect(servicos.emails().some((e) => String(e.corpo.subject).startsWith('Pedido de diagnóstico'))).toBe(true);
+  });
+
+  it('de ponta a ponta: abrimos o link, aprovamos e só então o cliente recebe a resposta', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    const env = ligado(kv);
+    await enviar(VALIDO, env);
+    const link = /https:\/\/kooka\.test\/pedido\/rever\?id=[0-9a-f-]{36}&s=[0-9a-f]{64}/.exec(
+      servicos.emails().find((e) => String(e.corpo.subject).startsWith('Pedido novo'))?.corpo.text ?? '',
+    )?.[0] ?? '';
+    const ambiente = { ...env, ASSETS: { fetch: async () => new Response('ficheiro') } } as never;
+    const ctx = { waitUntil() {} };
+
+    const ver = await worker.fetch(new Request(link), ambiente, ctx);
+    expect(ver.status).toBe(200);
+    expect(await ver.text()).toContain('Recebemos o pedido de diagnóstico para a Contabilidade Ribeiro.');
+    expect(servicos.emails().filter((e) => e.corpo.to === 'ana@exemplo.pt')).toHaveLength(1);
+
+    const aprovado = RASCUNHO.replace('Olá, Ana,', 'Olá, Ana, boa tarde,');
+    const enviar2 = await worker.fetch(
+      new Request(link, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://kooka.test' }, body: JSON.stringify({ resposta: aprovado }) }),
+      ambiente,
+      ctx,
+    );
+    expect(enviar2.status).toBe(200);
+    const resposta = servicos.emails().find((e) => e.corpo.subject === 'O seu pedido de diagnóstico · KOOKA');
+    expect(resposta?.corpo.to).toBe('ana@exemplo.pt');
+    expect(resposta?.corpo.reply_to).toBe('nos@kooka.test');
+    expect(resposta?.corpo.text).toBe(aprovado);
+    expect(registos()[0]).toMatchObject({ estado: 'enviado', editada: true });
+  });
+
+  it('robôs não chegam à IA', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    await enviar({ ...VALIDO, empresa_site: 'spam' }, ligado(kv));
+    expect(servicos.ia()).toHaveLength(0);
+    expect(registos()).toHaveLength(0);
   });
 });

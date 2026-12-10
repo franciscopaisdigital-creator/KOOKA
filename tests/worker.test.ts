@@ -23,3 +23,22 @@ describe('worker', () => {
     expect(r.status).toBe(405);
   });
 });
+
+describe('página de revisão do rascunho (/pedido/rever)', () => {
+  it('com a automação desligada não existe: vai para os ficheiros do site', async () => {
+    const r = await worker.fetch(new Request('https://kookadigital.com/pedido/rever?id=x&s=y'), env, ctx);
+    expect(await r.text()).toBe('ficheiro: /pedido/rever');
+  });
+
+  it('com a automação ligada, um link sem assinatura válida é recusado', async () => {
+    const ligado = {
+      ASSETS,
+      NOTIFY_EMAIL: 'nos@kooka.test',
+      ANTHROPIC_API_KEY: 'sk-teste',
+      SEGREDO_LINKS: 'um segredo comprido só para os testes',
+      PEDIDOS: { get: async () => null, put: async () => {} },
+    } as any;
+    const r = await worker.fetch(new Request('https://kookadigital.com/pedido/rever?id=x&s=y'), ligado, ctx);
+    expect(r.status).toBe(403);
+  });
+});

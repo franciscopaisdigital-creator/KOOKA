@@ -2,9 +2,13 @@
 //
 // Os ficheiros do site (a pasta dist/, gerada pelo Astro) são servidos diretamente pela
 // Cloudflare. Este código só corre quando o endereço pedido não corresponde a nenhum
-// ficheiro: é o caso de /api/diagnostico, para onde o formulário envia os dados.
+// ficheiro: é o caso de /api/diagnostico, para onde o formulário envia os dados, e de
+// /pedido/rever, a página onde revemos o rascunho da resposta antes de a enviar (só existe
+// com a automação ligada: ver worker/diagnostico.ts).
 // Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404.
-import { tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
+import { NEGOCIO_KOOKA, rascunhoLigado, tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
+import { tratarRevisao } from '../automacoes/resposta-pedidos/src/pedido';
+import { KOOKA } from '../automacoes/resposta-pedidos/src/negocios';
 
 interface Env extends EnvDiagnostico {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -30,6 +34,19 @@ export default {
         return new Response('Método não permitido.', { status: 405, headers: { Allow: 'POST' } });
       }
       return tratarDiagnostico({ request, env, waitUntil: (promessa) => ctx.waitUntil(promessa) });
+    }
+
+    if (pathname === '/pedido/rever' && rascunhoLigado(env)) {
+      if (request.method !== 'GET' && request.method !== 'POST') {
+        return new Response('Método não permitido.', { status: 405, headers: { Allow: 'GET, POST' } });
+      }
+      return tratarRevisao({
+        request,
+        env: { ...env, DONO_EMAIL: env.NOTIFY_EMAIL },
+        waitUntil: (promessa) => ctx.waitUntil(promessa),
+        atelier: KOOKA,
+        negocios: { [NEGOCIO_KOOKA]: KOOKA },
+      });
     }
 
     return env.ASSETS.fetch(request);

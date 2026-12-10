@@ -4,7 +4,9 @@
 //   1. valida os campos (e descarta spam óbvio);
 //   2. guarda o pedido na base de dados do Notion;
 //   3. avisa-nos por email (Resend);
-//   4. envia a confirmação a quem preencheu (só com domínio verificado no Resend).
+//   4. envia a confirmação a quem preencheu (só com domínio verificado no Resend);
+//   5. se a automação "resposta rápida a pedidos" estiver ligada (ver abaixo), prepara o rascunho
+//      da primeira resposta e manda-no-lo para rever. Nada sai para o cliente sem aprovarmos.
 //
 // Campos que chegam do formulário (src/components/Formulario.astro):
 //   negocio, website | sem_site=sim + atividade, objetivos[], tarefa, nome, email,
@@ -24,6 +26,18 @@
 //                           a confirmação ao cliente fica desligada.
 //   TURNSTILE_SECRET        chave secreta do widget Turnstile (segredo). Enquanto não existir,
 //                           o Turnstile não é exigido (o resto das proteções continua ativo).
+//
+// Rascunho da primeira resposta (automacoes/resposta-pedidos). Só fica ligado quando existem as
+// três coisas; sem elas, o formulário funciona exatamente como antes:
+//   PEDIDOS                 armazém Workers KV (ligação no wrangler.jsonc)
+//   ANTHROPIC_API_KEY       chave da API da Anthropic (segredo)
+//   SEGREDO_LINKS           segredo com que se assinam os links de "Rever e enviar"
+//   IA_MODELO               opcional: outro modelo
+// O rascunho vai para o NOTIFY_EMAIL. Para a IA seguem só o primeiro nome e o texto do pedido
+// (textoDoDiagnostico): o email e o telemóvel nunca saem daqui.
+
+import { registarPedido, type Armazem } from '../automacoes/resposta-pedidos/src/pedido';
+import { KOOKA } from '../automacoes/resposta-pedidos/src/negocios';
 
 export interface Env {
   NOTION_TOKEN?: string;
@@ -32,7 +46,18 @@ export interface Env {
   NOTIFY_EMAIL?: string;
   EMAIL_FROM?: string;
   TURNSTILE_SECRET?: string;
+  PEDIDOS?: Armazem;
+  ANTHROPIC_API_KEY?: string;
+  IA_MODELO?: string;
+  SEGREDO_LINKS?: string;
 }
+
+/** Chave das definições da KOOKA em automacoes/resposta-pedidos/src/negocios.ts. */
+export const NEGOCIO_KOOKA = 'kooka';
+
+/** A automação só corre com o armazém, a chave da IA e o segredo dos links. */
+export const rascunhoLigado = (env: Env): env is Env & { PEDIDOS: Armazem } =>
+  Boolean(env.PEDIDOS && env.ANTHROPIC_API_KEY && env.SEGREDO_LINKS && env.NOTIFY_EMAIL);
 
 export interface Contexto {
   request: Request;
@@ -303,6 +328,24 @@ function avisoInterno(pedido: Pedido) {
   };
 }
 
+/**
+ * O pedido num só texto, uma linha por campo: é o que a IA lê para preparar o rascunho.
+ * Não leva o nome, o email nem o telemóvel. O formato é o dos pedidos de teste
+ * (automacoes/resposta-pedidos/experiencia/pedidos.json): mudar aqui é mudar lá.
+ */
+export function textoDoDiagnostico(pedido: Pedido): string {
+  const numaLinha = (valor: string) => valor.replace(/\s+/g, ' ').trim();
+  return [
+    ...(pedido.lang === 'en' ? ['Língua do formulário: inglês'] : []),
+    `Negócio: ${numaLinha(pedido.negocio)}`,
+    `Website atual: ${pedido.semSite ? 'ainda não tem' : pedido.website}`,
+    ...(pedido.semSite ? [`O que faz e onde: ${numaLinha(pedido.atividade)}`] : []),
+    `Quer melhorar: ${pedido.objetivos.join(', ') || 'não disse'}`,
+    `Tarefa que rouba tempo: ${numaLinha(pedido.tarefa) || 'não disse'}`,
+    `Depois do diagnóstico: ${pedido.ligar ? 'prefere que liguemos para o explicar' : 'prefere receber só o email'}`,
+  ].join('\n');
+}
+
 // Confirmação para quem preencheu (só sai com domínio verificado no Resend).
 function confirmacao(pedido: Pedido) {
   const primeiroNome = pedido.nome.split(/\s+/)[0];
@@ -424,6 +467,24 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
       enviarEmail(env, { to: pedido.email, reply_to: env.NOTIFY_EMAIL, ...confirmacao(pedido) }).catch((erro) =>
         console.error('Resend (confirmação):', erro),
       ),
+    );
+  }
+
+  // Automação interna: o rascunho da primeira resposta chega-nos por email, com o botão para
+  // rever e enviar. Corre depois de responder a quem preencheu e nunca estraga o pedido.
+  if (rascunhoLigado(env)) {
+    waitUntil(
+      registarPedido(
+        { nome: pedido.nome, email: pedido.email, telemovel: pedido.telemovel, mensagem: textoDoDiagnostico(pedido) },
+        new URL(request.url).origin,
+        { ...env, DONO_EMAIL: env.NOTIFY_EMAIL },
+        KOOKA,
+        NEGOCIO_KOOKA,
+      )
+        .then((guardado) => {
+          if (!guardado) console.error('Rascunho da resposta: o armazém falhou, fica só o aviso habitual.');
+        })
+        .catch((erro) => console.error('Rascunho da resposta:', erro)),
     );
   }
 

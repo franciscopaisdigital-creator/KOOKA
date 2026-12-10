@@ -19,6 +19,11 @@
     { "pattern": "kookadigital.com", "custom_domain": true },
     { "pattern": "www.kookadigital.com", "custom_domain": true }
   ],
+  // Armazém dos pedidos de diagnóstico com rascunho de resposta (automacoes/resposta-pedidos),
+  // guardados 12 meses. Sem "id": o `wrangler deploy` cria-o na conta na primeira vez.
+  // A automação só corre quando também existem os segredos ANTHROPIC_API_KEY e SEGREDO_LINKS
+  // (ver worker/diagnostico.ts); até lá, o formulário funciona como sempre.
+  "kv_namespaces": [{ "binding": "PEDIDOS" }],
   // As variáveis criadas no painel da Cloudflare não são apagadas a cada deploy.
   "keep_vars": true,
   "observability": {

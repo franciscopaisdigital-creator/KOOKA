@@ -364,6 +364,24 @@ export async function tratarPedido({ request, env, waitUntil, atelier = ATELIER,
   return responder(request, 200, { ok: true });
 }
 
+/**
+ * Para um formulário que já tem o seu próprio tratamento (o de diagnóstico da KOOKA, em
+ * worker/diagnostico.ts): guarda o pedido e prepara o rascunho, sem validar nem responder a
+ * quem preencheu. Devolve false se não foi possível guardar: sem armazém não há página de revisão.
+ */
+export async function registarPedido(
+  dados: Pick<Registo, 'nome' | 'email' | 'telemovel' | 'mensagem'>,
+  origem: string,
+  env: Env,
+  atelier: Atelier,
+  negocio: string,
+): Promise<boolean> {
+  const registo: Registo = { id: crypto.randomUUID(), criado: new Date().toISOString(), estado: 'novo', ...(negocio ? { negocio } : {}), ...dados };
+  if (!(await guardar(registo, env))) return false;
+  await prepararRascunho(registo, origem, env, atelier);
+  return true;
+}
+
 async function prepararRascunho(registo: Registo, origem: string, env: Env, atelier: Atelier): Promise<void> {
   const analise = await analisarPedido(primeiroNome(registo.nome), registo.mensagem, atelier, env).catch((erro) => {
     console.error('IA:', erro);

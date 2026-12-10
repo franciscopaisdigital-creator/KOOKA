@@ -1,7 +1,7 @@
 # Resposta rápida a novos pedidos — versão 1
 
 Protótipo da primeira automação do serviço de IA da KOOKA, pensado para ateliers de arquitetura.
-Vive nesta pasta e não toca no site da KOOKA.
+Vive nesta pasta. Desde 10/12/2026 o formulário de diagnóstico do site da KOOKA também a usa (ver "O caso interno"), mas só quando for ligada.
 
 ## O que faz
 
@@ -49,6 +49,25 @@ O mesmo Worker serve várias demonstrações. Cada uma é um conjunto de defini�
 
 Com um negócio verdadeiro, a página, a página de revisão e cada email ao cliente dizem que é uma demonstração da KOOKA (`demonstracao` nas definições). Os pedidos de teste são inventados e as respostas só devem seguir para endereços nossos.
 
+## O caso interno: os pedidos de diagnóstico da KOOKA
+
+As definições `KOOKA`, em `src/negocios.ts`, foram escritas a partir de `kooka/oferta.md` (segundo cérebro, versão de 08/12/2026): a primeira resposta não leva preços e o diagnóstico chega em até 2 dias úteis.
+
+O formulário do site não tem texto livre. `textoDoDiagnostico`, em `worker/diagnostico.ts`, junta os campos num só texto, uma linha por campo, sem o nome, o email nem o telemóvel. Os 8 pedidos de teste `k1` a `k8` usam o mesmo formato.
+
+O que muda no site quando a automação está ligada: depois de guardar o pedido no Notion e de enviar o aviso e a confirmação de sempre, o Worker guarda o pedido no armazém, pede o rascunho à IA e manda-o para o `NOTIFY_EMAIL`, com o botão "Rever e enviar" (`/pedido/rever`). A resposta sai em nome da KOOKA só depois de aprovada.
+
+Está desligada por omissão. Para ligar, no Worker `kooka`:
+
+```
+npx wrangler secret put ANTHROPIC_API_KEY     # na raiz do repositório
+npx wrangler secret put SEGREDO_LINKS         # um texto comprido e aleatório
+```
+
+O armazém (`PEDIDOS`) é criado no primeiro deploy depois de este ramo chegar ao `main`. Sem um dos dois segredos, o formulário funciona como antes e `/pedido/rever` não existe.
+
+Antes de ligar: a página de privacidade do site tem de dizer que o texto do pedido passa por um assistente de IA (Anthropic) e fica guardado 12 meses.
+
 ## Publicar a demonstração num endereço de teste
 
 ```
@@ -63,7 +82,7 @@ Depois, para o Turnstile: criar um widget no painel da Cloudflare com o endereç
 
 ## Experimentar a IA com pedidos de teste
 
-`experiencia/pedidos.json` tem 19 pedidos inventados, 13 para o atelier e 6 para o hotel: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
+`experiencia/pedidos.json` tem 27 pedidos inventados, 13 para o atelier, 6 para o hotel e 8 pedidos de diagnóstico para a KOOKA. Os do atelier: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
 
 `experiencia/correr.test.ts` passa-os pela IA a sério (só a parte da IA: não envia emails nem guarda nada), aplica verificações automáticas a cada rascunho e escreve um relatório com os rascunhos, o que falhou e o custo.
 
