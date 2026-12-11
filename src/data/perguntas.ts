@@ -14,6 +14,11 @@ export const PERGUNTAS: Pergunta[] = [
       'Depende do que o teu negócio precisa, por isso não temos tabela de preços. Para teres uma ordem de grandeza: um website completo começa nos 1.000 € e o acompanhamento mensal (alojamento e manutenção) nos 60 € por mês. O diagnóstico já te diz quanto costuma custar o que recomendamos. O preço fechado vem na proposta, depois de uma conversa curta.',
   },
   {
+    pergunta: 'Quanto custa manter um site?',
+    resposta:
+      'O acompanhamento mensal começa nos 60 € por mês e inclui o alojamento e a manutenção do site. O valor certo depende do que o teu site tem e do que queres que façamos todos os meses, e fica escrito na proposta.',
+  },
+  {
     pergunta: 'Quanto tempo demora?',
     resposta:
       'Depende do âmbito do projeto. Um website fica pronto em semanas, não em meses. Se o projeto for além do website, com automações ou software à medida, o prazo depende do que for preciso. Em qualquer caso, fica escrito na proposta.',
