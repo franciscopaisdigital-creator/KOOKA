@@ -9,15 +9,15 @@
 //      quem mudar copy do site tem de acrescentar a tradução ao dicionário.
 //
 // Fora da tradução (de propósito): atributos value (vão para o worker em português),
-// data-cta, metas técnicas, e a página 404 (o alojamento serve uma só, em português).
+// data-cta e metas técnicas. A 404 também tem versão inglesa (o worker serve-a nos endereços /en/).
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 
 const DIST = 'dist';
 const DIC = JSON.parse(readFileSync(new URL('./traducoes.json', import.meta.url), 'utf8'));
 
-// A página 404 fica só em português (o alojamento serve uma única página 404).
-const SEM_EN = new Set(['404.html']);
+// Páginas sem versão inglesa (nenhuma, por agora).
+const SEM_EN = new Set([]);
 
 const paginas = (d) =>
   readdirSync(d).flatMap((f) => {
@@ -133,8 +133,13 @@ for (const f of paginas(DIST)) {
   const { en, rel: caminho } = traduzirPagina(html, f);
   const destino = join(DIST, 'en', rel);
   mkdirSync(dirname(destino), { recursive: true });
-  writeFileSync(destino, hreflang(en, caminho));
-  writeFileSync(f, hreflang(html, caminho));
+  if (rel === '404.html') {
+    // a 404 não é uma página com par noutra língua: o seletor de língua leva ao início de cada versão
+    writeFileSync(destino, en.replaceAll('href="/en/404/"', 'href="/en/"').replaceAll('href="/404/"', 'href="/"'));
+  } else {
+    writeFileSync(destino, hreflang(en, caminho));
+    writeFileSync(f, hreflang(html, caminho));
+  }
   geradas++;
 }
 
