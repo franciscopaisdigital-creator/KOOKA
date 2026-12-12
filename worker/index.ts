@@ -3,7 +3,8 @@
 // Os ficheiros do site (a pasta dist/, gerada pelo Astro) são servidos diretamente pela
 // Cloudflare. Este código só corre quando o endereço pedido não corresponde a nenhum
 // ficheiro: é o caso de /api/diagnostico, para onde o formulário envia os dados.
-// Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404.
+// Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404
+// (a inglesa, se o endereço começar por /en/).
 import { tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
 
 interface Env extends EnvDiagnostico {
@@ -32,6 +33,12 @@ export default {
       return tratarDiagnostico({ request, env, waitUntil: (promessa) => ctx.waitUntil(promessa) });
     }
 
-    return env.ASSETS.fetch(request);
+    const resposta = await env.ASSETS.fetch(request);
+    // Endereço inexistente na versão inglesa: a 404 em inglês, em vez da portuguesa
+    if (resposta.status === 404 && (pathname === '/en' || pathname.startsWith('/en/'))) {
+      const en = await env.ASSETS.fetch(new Request(new URL('/en/404', url), request));
+      if (en.ok) return new Response(en.body, { status: 404, headers: en.headers });
+    }
+    return resposta;
   },
 };
