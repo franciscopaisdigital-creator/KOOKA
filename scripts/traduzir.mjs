@@ -29,10 +29,12 @@ const falta = new Set();
 
 function traduzirTexto(texto) {
   const limpo = texto.replace(/\s+/g, ' ').trim();
-  if (!limpo || !/[A-Za-zÀ-ÿ]/.test(limpo)) return texto;
+  if (!limpo) return texto;
   const en = DIC[limpo];
   if (en === undefined) {
-    falta.add(limpo);
+    // Texto sem letras (números, sinais) fica como está, a não ser que o dicionário o tenha:
+    // é o caso dos valores em euros («1.000 €» passa a «€1,000»).
+    if (/[A-Za-zÀ-ÿ]/.test(limpo)) falta.add(limpo);
     return texto;
   }
   // preserva o espaço em branco à volta do texto original
@@ -49,9 +51,11 @@ function foraDeScripts(html, fn) {
 
 // Dados estruturados em inglês. A organização é a mesma (mesmo @id e url); o WebSite passa a ser o de /en/.
 // Traduz-se o texto para pessoas: descrições, cargos, respostas, e os nomes de serviços, perguntas e lugares.
-// Os nomes próprios (KOOKA Digital, pessoas) ficam como estão.
-const CAMPOS_DE_TEXTO = new Set(['description', 'disambiguatingDescription', 'jobTitle', 'text', 'unitText']);
-const TIPOS_COM_NOME_TRADUZIDO = new Set(['Offer', 'Service', 'Question', 'Country', 'Place']);
+// Os nomes próprios (KOOKA Digital, pessoas) ficam como estão. Um Service com página própria (o da página
+// de websites) passa a apontar para a página inglesa.
+const CAMPOS_DE_TEXTO = new Set(['description', 'disambiguatingDescription', 'jobTitle', 'text', 'unitText', 'serviceType']);
+const TIPOS_COM_NOME_TRADUZIDO = new Set(['Offer', 'OfferCatalog', 'Service', 'Question', 'Country', 'Place']);
+const paraEn = (url) => url.replace(/(https:\/\/[^/]+)\//, '$1/en/');
 
 function traduzirDados(no) {
   if (Array.isArray(no)) return no.map(traduzirDados);
@@ -64,9 +68,10 @@ function traduzirDados(no) {
     saida[chave] = traduzir ? traduzirTexto(valor) : traduzirDados(valor);
   }
   if (no['@type'] === 'WebSite') {
-    saida.url = no.url.replace(/(https:\/\/[^/]+)\//, '$1/en/');
+    saida.url = paraEn(no.url);
     saida.inLanguage = 'en';
   }
+  if (no['@type'] === 'Service' && typeof no.url === 'string') saida.url = paraEn(no.url);
   return saida;
 }
 

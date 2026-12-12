@@ -3,13 +3,22 @@
 > KOOKA Digital é uma empresa portuguesa, com base em Lisboa, que faz websites completos para pequenas e médias empresas: estratégia, design, código, Google e IA, tudo com a mesma equipa. Trabalha em todo o Portugal e, à distância, na União Europeia. Não confundir com a Kooka Digital da Austrália (kookadigital.com.au), que é outra empresa.
 
 ## O que fazemos
-- Websites completos: estratégia (incluindo o texto), design, desenvolvimento, SEO, GEO (aparecer nas respostas de assistentes de IA) e Google Business Profile, tratados por uma só equipa. A partir de 1.000 €.
-- Acompanhamento mensal: alojamento e manutenção, com SEO e GEO à escolha. A partir de 60 €/mês.
+- Websites completos: estratégia (incluindo o texto), design, desenvolvimento, SEO, GEO (aparecer nas respostas de assistentes de IA) e Google Business Profile, tratados por uma só equipa. Investimento a partir de 1.000 € (landing page a partir de 500 €).
+- Acompanhamento mensal: alojamento e manutenção, com SEO e GEO à escolha. A partir de 80 €/mês.
 - IA no dia a dia do negócio: automações e software à medida para PME.
-- Preços sem IVA. O site e o código ficam do cliente. Duas rondas de revisão incluídas.
+- Valores sem IVA. O site e o código ficam do cliente.
+
+## Websites: pacotes e investimento
+- Landing page: investimento a partir de 500 €. 1 página, cerca de 1 semana, 1 ronda de revisão. Para uma campanha, um serviço, um evento, ou para quem está a começar.
+- Website: investimento a partir de 1.000 €. Até 5 páginas, cerca de 2 semanas, 2 rondas de revisão. O website completo de uma PME: apresenta o negócio, convence e traz pedidos de contacto.
+- Website que capta clientes: investimento a partir de 2.000 €. Até 8 páginas, cerca de 3 a 4 semanas, 2 rondas de revisão. O website, mais resposta rápida aos pedidos com IA, emails automáticos de seguimento e os contactos registados num só sítio.
+- À medida: websites grandes, várias línguas, software interno, várias automações juntas. Começa por um levantamento e tem orçamento fechado.
+- Plano mensal, a partir do lançamento: Essencial, 80 €/mês ou 800 €/ano (alojamento, segurança, cópias de segurança, pequenas alterações); Crescimento, 200 €/mês ou 2.000 €/ano (tudo do Essencial, mais SEO e GEO todos os meses, Google Business e relatório mensal).
+- O valor sobe com páginas a mais, uma segunda língua, loja ou automações, e fica escrito na proposta. Valores sem IVA (isenção do art. 53.º do CIVA).
+- [Pacotes e investimento](https://kookadigital.com/websites/)
 
 ## Como começar
-- Diagnóstico gratuito e sem compromisso: em até 2 dias úteis, dizemos o que está bem, o que falta, o que recomendamos e quanto costuma custar. Segue-se uma conversa de cerca de 20 minutos e, se fizer sentido, uma proposta com preço fechado.
+- Diagnóstico gratuito e sem compromisso: em até 2 dias úteis, dizemos o que está bem, o que falta, o que recomendamos e quanto costuma custar. Segue-se uma conversa de cerca de 20 minutos e, se fizer sentido, uma proposta com valor fechado.
 - [Pedir diagnóstico gratuito](https://kookadigital.com/diagnostico/)
 
 ## Quem somos
@@ -18,6 +27,7 @@
 
 ## Páginas
 - [Início](https://kookadigital.com/): a oferta, o processo, projetos, perguntas frequentes.
+- [Websites](https://kookadigital.com/websites/): os pacotes, os planos mensais e o investimento de cada um.
 - [Diagnóstico gratuito](https://kookadigital.com/diagnostico/)
 - [Política de privacidade](https://kookadigital.com/privacidade/)
 
@@ -27,6 +37,8 @@
 
 ## English
 - KOOKA Digital is a Portuguese company based in Lisbon, Portugal. It builds complete websites for small and medium-sized businesses (strategy, design, code, Google and AI) with one team, and works across Portugal and remotely across the European Union. Not to be confused with Kooka Digital in Australia.
+- Website packages: landing page, investment from €500; website, investment from €1,000; website that wins clients, investment from €2,000; custom projects on quote. Monthly plans from €80 a month.
 - [Home (EN)](https://kookadigital.com/en/)
+- [Websites: packages and investment (EN)](https://kookadigital.com/en/websites/)
 - [Free diagnosis (EN)](https://kookadigital.com/en/diagnostico/)
 - [Privacy policy (EN)](https://kookadigital.com/en/privacidade/)

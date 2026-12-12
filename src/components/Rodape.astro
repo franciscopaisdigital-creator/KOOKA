@@ -3,7 +3,7 @@
 // (na página inicial funde-se com o CTA final, que tem o mesmo fundo).
 // Os contactos, as redes e as páginas legais vêm de src/config.ts:
 // enquanto um campo estiver vazio, a ligação não aparece (em vez de mostrar um marcador).
-import { CONTACTOS, LEGAL, RODAPE, WHATSAPP_URL } from '../config';
+import { CONTACTOS, LEGAL, RODAPE, SERVICOS, WHATSAPP_URL } from '../config';
 interface Props { pagina: 'inicio' | 'outra' }
 const { pagina } = Astro.props;
 const inicio = pagina === 'inicio';
@@ -22,7 +22,7 @@ const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTA
 <nav aria-label="Rodapé" style="display: flex; flex-direction: column; min-width: 130px">
 <p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Navegação</p>
 <a class="k-fl" href={base + "#projetos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Projetos</a>
-<a class="k-fl" href={base + "#servicos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Serviços</a>
+{SERVICOS.map((s) => <a class="k-fl" href={s.href} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">{s.nome}</a>)}
 <a class="k-fl" href={base + "#ia"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">IA</a>
 <a class="k-fl" href={base + "#quem-somos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Quem somos</a>
 </nav>

@@ -23,14 +23,16 @@ interface Props {
   noindex?: boolean;
   /** As perguntas frequentes, nas páginas que as mostram: entram nos dados estruturados como FAQPage. */
   perguntas?: Pergunta[];
+  /** Mais nós para os dados estruturados desta página (ex.: o Service da página de websites). */
+  dadosExtra?: Record<string, unknown>[];
 }
 
-const { titulo = SITE.titulo, descricao = SITE.descricao, noindex = false, perguntas = [] } = Astro.props;
+const { titulo = SITE.titulo, descricao = SITE.descricao, noindex = false, perguntas = [], dadosExtra = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imagemPartilha = new URL('/og.png', Astro.site);
 
 // Organization + WebSite em todas as páginas; FAQPage só onde há perguntas (ver data/schema.ts).
-const dadosEstruturados = gerarDadosEstruturados(Astro.site!, perguntas);
+const dadosEstruturados = gerarDadosEstruturados(Astro.site!, perguntas, dadosExtra);
 ---
 <!doctype html>
 <html lang={SITE.idioma}>
@@ -64,12 +66,13 @@ const dadosEstruturados = gerarDadosEstruturados(Astro.site!, perguntas);
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(dadosEstruturados)} />
 
-<!-- Sem JavaScript: o que depende de animações de entrada fica visível e o formulário mostra os três passos. -->
+<!-- Sem JavaScript: o que depende de animações de entrada fica visível, o formulário mostra os três passos
+     e o botão Por mês / Por ano da página de websites sai (os dois valores continuam à vista). -->
 <noscript>
 <style>
 .pp-t, .pp-it, .pp-stage { opacity: 1 !important; transform: none !important; }
 .fd-step { display: flex !important; flex-direction: column; min-height: 0 !important; }
-.fd-pg, .fd-acts > button[type=button] { display: none !important; }
+.fd-pg, .fd-acts > button[type=button], .ws-seg { display: none !important; }
 </style>
 </noscript>
 </head>

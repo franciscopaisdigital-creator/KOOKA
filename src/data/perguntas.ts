@@ -1,22 +1,30 @@
 // As perguntas frequentes, num só sítio: a secção (components/Perguntas.astro) e os dados estruturados
 // FAQPage (data/schema.ts) saem desta lista, por isso o Google lê sempre o mesmo texto que está à vista.
 // Texto simples, sem HTML. Quem mudar uma frase tem de acrescentar a tradução a scripts/traducoes.json.
+// Regra de texto (12/12/2026): nunca a palavra «preço». Usa-se «investimento» ou «valor».
 
 export interface Pergunta {
   pergunta: string;
   resposta: string;
+  /**
+   * Opcional: um pedaço da resposta que fica como ligação (o `texto` tem de existir, tal e qual, na resposta).
+   * Na página, a resposta sai em três bocados (antes, ligação, depois): os três, e a resposta inteira,
+   * precisam de tradução em scripts/traducoes.json, e os três bocados em inglês têm de dar a resposta inteira.
+   */
+  ligacao?: { texto: string; href: string };
 }
 
 export const PERGUNTAS: Pergunta[] = [
   {
     pergunta: 'Quanto custa um website?',
     resposta:
-      'Depende do que o teu negócio precisa, por isso não temos tabela de preços. Para teres uma ordem de grandeza: um website completo começa nos 1.000 € e o acompanhamento mensal (alojamento e manutenção) nos 60 € por mês. O diagnóstico já te diz quanto costuma custar o que recomendamos. O preço fechado vem na proposta, depois de uma conversa curta.',
+      'Trabalhamos com pacotes: a landing page a partir de 500 € e o website a partir de 1.000 €. Na página dos websites vês o que cada pacote inclui. O diagnóstico diz-te qual recomendamos para o teu caso, e o valor fechado vem na proposta, depois de uma conversa curta.',
+    ligacao: { texto: 'página dos websites', href: '/websites/' },
   },
   {
     pergunta: 'Quanto custa manter um site?',
     resposta:
-      'O acompanhamento mensal começa nos 60 € por mês e inclui o alojamento e a manutenção do site. O valor certo depende do que o teu site tem e do que queres que façamos todos os meses, e fica escrito na proposta.',
+      'O acompanhamento mensal começa nos 80 € por mês e inclui o alojamento e a manutenção do site. Há também um plano com SEO e GEO todos os meses, a 200 € por mês. O plano certo para o teu site fica escrito na proposta.',
   },
   {
     pergunta: 'Quanto tempo demora?',

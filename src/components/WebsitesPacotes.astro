@@ -1,0 +1,48 @@
+---
+// Os quatro pacotes, lado a lado (um por linha no telemóvel). O texto e os valores vêm de data/websites.ts.
+// O «O que inclui» é um <details>: abre e fecha com o rato, o toque ou o teclado, sem JavaScript.
+import { PACOTES, euros } from '../data/websites';
+---
+<section id="pacotes" data-sec="w2-pacotes" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Do mais simples ao mais completo.</h2>
+
+<ul class="ws-pcs">
+{PACOTES.map((p) => (
+<li class:list={['ws-pc', { 'ws-pc-on': p.destaque }]}>
+{p.destaque && <span class="ws-pc-fr" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span>}
+<h3 class="ws-pc-nome">{p.nome}</h3>
+{p.destaque && <p class="k-eye ws-mono ws-pc-tag">Para a maioria das PME</p>}
+{p.valor
+  ? <p class="ws-pc-val"><span class="ws-pc-de">Investimento a partir de</span> <span class="ws-pc-num">{euros(p.valor)}</span></p>
+  : <p class="ws-pc-val"><span class="ws-pc-de">Investimento</span> <span class="ws-pc-num ws-pc-txt">Sob orçamento</span></p>}
+<p class="ws-pc-quem">{p.quem}</p>
+{p.factos && (
+<dl class="ws-fx">
+<div><dt class="ws-mono">Páginas</dt><dd>{p.factos.paginas}</dd></div>
+<div><dt class="ws-mono">Prazo</dt><dd>{p.factos.prazo}</dd></div>
+<div><dt class="ws-mono">Revisões</dt><dd>{p.factos.revisoes}</dd></div>
+</dl>
+)}
+{p.inclui && (
+<details class="ws-inc">
+<summary><span>O que inclui</span><span class="k-pm" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
+{p.incluiAntes && <p class="ws-inc-antes">{p.incluiAntes}</p>}
+<ul class="ws-ck">
+{p.inclui.map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+</details>
+)}
+{p.levantamento && <p class="ws-lev">{p.levantamento}</p>}
+{p.nota && <p class="ws-lev-n">{p.nota}</p>}
+</li>
+))}
+</ul>
+
+<p class="ws-nota">O valor sobe com páginas a mais, uma segunda língua, loja ou automações. Fica tudo escrito na proposta.</p>
+
+</div>
+</section>

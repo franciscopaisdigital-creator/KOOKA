@@ -86,6 +86,21 @@ function janelas(kooka: boolean, el: HTMLElement) {
 ACOES.pickAntes = (el) => janelas(false, el);
 ACOES.pickKooka = (el) => janelas(true, el);
 
+// ------------------------------------------------------------------ página de websites: planos por mês ou por ano
+// O botão põe a classe .ano na secção e o CSS troca o valor que se vê (os dois estão sempre no HTML).
+function periodo(ano: boolean, el: HTMLElement) {
+  const sec = el.closest('section');
+  if (!sec) return;
+  sec.classList.toggle('ano', ano);
+  const [m, a] = $$('.k-seg', sec);
+  m?.classList.toggle('on', !ano);
+  a?.classList.toggle('on', ano);
+  m?.setAttribute('aria-pressed', String(!ano));
+  a?.setAttribute('aria-pressed', String(ano));
+}
+ACOES.pickMes = (el) => periodo(false, el);
+ACOES.pickAno = (el) => periodo(true, el);
+
 // ------------------------------------------------------------------ peça a peça
 // A secção fica presa ao topo enquanto se faz scroll por ela. Primeiro gesto (>40px): o título
 // sai e a Estratégia entra em foco. Depois, uma peça por cada 260px; oito estados (sete peças e o

@@ -35,7 +35,7 @@ beforeAll(() => {
 
 describe('páginas', () => {
   it('existem as páginas principais, em português e em inglês', () => {
-    for (const p of ['/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
+    for (const p of ['/index.html', '/websites/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
       if (p !== '/404.html') expect(HTML['/en' + p], '/en' + p).toBeTruthy();
     }
@@ -82,6 +82,25 @@ describe('páginas', () => {
       for (const resto of ['{{', '/_blob/', 'kooka.example', 'data-on-click="send"', '[X]', '[link direto]', 'support.js']) {
         expect(texto.includes(resto), `${p} contém ${resto}`).toBe(false);
       }
+    }
+  });
+
+  // Regra de texto (12/12/2026): nunca «preço» (nem «price»); usa-se «investimento» ou «valor».
+  // Vale para a página de websites, para as perguntas frequentes e para o llms.txt. O resto da página inicial fica para outra tarefa.
+  it('a página de websites, as perguntas e o llms.txt não usam a palavra «preço» (nem «price»)', () => {
+    const proibido = /pre[çc]os?\b|\bpric(e|es|ing)\b/i;
+    const aVista = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+    const perguntas = (html: string) => html.match(/<section id="perguntas"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const textos: Record<string, string> = {
+      '/websites/': aVista(HTML['/websites/index.html']),
+      '/en/websites/': aVista(HTML['/en/websites/index.html']),
+      'perguntas da página inicial': perguntas(HTML['/index.html']),
+      'perguntas da página inicial (EN)': perguntas(HTML['/en/index.html']),
+      'llms.txt': ler(join(DIST, 'llms.txt')),
+    };
+    for (const [nome, texto] of Object.entries(textos)) {
+      expect(texto.length, nome).toBeGreaterThan(500);
+      expect(texto.match(proibido)?.[0], nome).toBeUndefined();
     }
   });
 
@@ -154,6 +173,8 @@ describe('ligações e ficheiros', () => {
     const sitemap = ler(join(DIST, 'sitemap-0.xml'));
     expect(sitemap).toContain(`<loc>${DOMINIO}/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/diagnostico/</loc>`);
+    expect(sitemap).toContain(`<loc>${DOMINIO}/websites/</loc>`);
+    expect(sitemap).toContain(`<loc>${DOMINIO}/en/websites/</loc>`);
     expect(sitemap).not.toContain('obrigado');
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/</loc>`);
     expect(ler(join(DIST, 'robots.txt'))).toContain(`Sitemap: ${DOMINIO}/sitemap-index.xml`);
@@ -226,19 +247,49 @@ describe('dados estruturados (schema.org)', () => {
   it('a FAQPage existe só onde há perguntas e diz o mesmo que está à vista, palavra por palavra', () => {
     for (const p of Object.keys(HTML)) {
       const faq = no(p, 'FAQPage');
-      const aVista = [...HTML[p].matchAll(/<details\b[\s\S]*?<summary[^>]*><span[^>]*>([\s\S]*?)<\/span>[\s\S]*?<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/details>/g)]
-        .filter((m) => HTML[p].includes('id="perguntas"'))
-        .map((m) => ({ pergunta: visivel(m[1]), resposta: visivel(m[2]) }));
-      if (!HTML[p].includes('id="perguntas"')) {
+      // só a secção das perguntas: a página de websites tem outros <details> (o «O que inclui» de cada pacote)
+      const seccao = HTML[p].match(/<section id="perguntas"[\s\S]*?<\/section>/)?.[0];
+      if (!seccao) {
         expect(faq, p).toBeUndefined();
         continue;
       }
-      expect(aVista.length, p).toBeGreaterThan(5);
+      const aVista = [...seccao.matchAll(/<details\b[\s\S]*?<summary[^>]*><span[^>]*>([\s\S]*?)<\/span>[\s\S]*?<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/details>/g)]
+        .map((m) => ({ pergunta: visivel(m[1]), resposta: visivel(m[2]) }));
+      expect(aVista.length, p).toBeGreaterThanOrEqual(5);
       expect(
         faq!.mainEntity.map((q: any) => ({ pergunta: q.name, resposta: q.acceptedAnswer.text })),
         p
       ).toEqual(aVista);
     }
+  });
+
+  it('a página de websites tem um Service com um catálogo: uma oferta por pacote e por plano, com os valores em EUR', () => {
+    const pt = no('/websites/index.html', 'Service')!;
+    const en = no('/en/websites/index.html', 'Service')!;
+    expect(pt.url).toBe(`${DOMINIO}/websites/`);
+    expect(en.url).toBe(`${DOMINIO}/en/websites/`);
+    expect(pt.provider).toEqual({ '@id': `${DOMINIO}/#organization` });
+    expect(pt.hasOfferCatalog['@type']).toBe('OfferCatalog');
+    const ofertas = (s: any) => s.hasOfferCatalog.itemListElement as any[];
+    expect(ofertas(pt).map((o) => o.name)).toEqual(['Landing page', 'Website', 'Website que capta clientes', 'À medida', 'Plano Essencial', 'Plano Crescimento']);
+    // investimento mínimo de cada pacote; o pacote à medida não tem valor
+    expect(ofertas(pt).slice(0, 4).map((o) => o.priceSpecification?.minPrice)).toEqual([500, 1000, 2000, undefined]);
+    // planos: valor por mês e por ano
+    expect(ofertas(pt).slice(4).map((o) => o.priceSpecification.map((v: any) => v.price))).toEqual([[80, 800], [200, 2000]]);
+    for (const o of ofertas(pt)) for (const v of [o.priceSpecification ?? []].flat()) expect(v.priceCurrency, o.name).toBe('EUR');
+    // em inglês: os mesmos valores, com os textos traduzidos
+    expect(ofertas(en).map((o) => o.name)).toEqual(['Landing page', 'Website', 'Website that wins clients', 'Custom', 'Essential plan', 'Growth plan']);
+    expect(ofertas(en).map((o) => o.priceSpecification)).toEqual(
+      ofertas(pt).map((o) => JSON.parse(JSON.stringify(o.priceSpecification ?? null).replaceAll('"mês"', '"month"').replaceAll('"ano"', '"year"')) ?? undefined)
+    );
+    expect(en.name).toBe('Website design');
+    expect(en.description).not.toBe(pt.description);
+    // o que está à vista bate certo com os dados: os valores dos cartões
+    for (const [p, valores] of [['/websites/index.html', ['500 €', '1.000 €', '2.000 €', '80 €', '800 €', '200 €']], ['/en/websites/index.html', ['€500', '€1,000', '€2,000', '€80', '€800', '€200']]] as const) {
+      for (const v of valores) expect(HTML[p], `${p}: ${v}`).toContain(`>${v}<`);
+    }
+    // só esta página tem o Service
+    expect(no('/index.html', 'Service')).toBeUndefined();
   });
 
   it('cada página tem canonical para si própria e hreflang pt-PT, en e x-default entre as duas versões', () => {

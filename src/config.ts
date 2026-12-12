@@ -10,6 +10,11 @@ export const SITE = {
   corTema: '#FFFFFF',
 };
 
+// As páginas de serviços. Com uma só, o link «Serviços» da navegação leva lá diretamente; quando entrar
+// a segunda (as automações), acrescenta-se aqui e o link passa a abrir um menu com as duas
+// (ver components/Nav.astro). O rodapé mostra uma ligação por página.
+export const SERVICOS = [{ nome: 'Websites', href: '/websites/' }];
+
 // Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {
   email: 'ola@kookadigital.com', // reencaminha para o Gmail (Cloudflare → Email Routing)

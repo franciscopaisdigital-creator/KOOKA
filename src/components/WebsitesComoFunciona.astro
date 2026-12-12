@@ -1,0 +1,27 @@
+---
+// Como funciona, em passos sobre uma linha (texto, sem caixas), e o que é igual em todos os pacotes.
+// Os passos e as condições vêm de data/websites.ts.
+import { IGUAL_EM_TODOS, PASSOS } from '../data/websites';
+---
+<section id="como-funciona" data-sec="w4-como-funciona" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Do pedido ao site no ar.</h2>
+
+<ol class="ws-ps">
+{PASSOS.map((p) => (
+<li><p class="ws-ps-t">{p.passo}</p>{p.nota && <p class="ws-ps-n">{p.nota}</p>}</li>
+))}
+</ol>
+
+<div class="ws-ig">
+<h3>Igual em todos os pacotes</h3>
+<ul>
+{IGUAL_EM_TODOS.map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+</div>
+
+</div>
+</section>

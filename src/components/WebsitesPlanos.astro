@@ -1,0 +1,41 @@
+---
+// Os dois planos mensais, com o botão Por mês / Por ano (ACOES.pickMes e pickAno, em scripts/site.ts).
+// Os dois valores estão sempre no HTML: sem JavaScript vê-se o valor por mês e, por baixo, o valor por ano.
+import { PLANOS, euros } from '../data/websites';
+const BOTAO = "height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #44546B; cursor: pointer";
+---
+<section id="planos" data-sec="w3-planos" class="ws-sec ws-planos">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div class="ws-estreito">
+
+<div class="ws-planos-top">
+<h2 class="ws-h2">Depois do lançamento, um plano mensal.</h2>
+<p class="ws-lead">É o que mantém o site no ar, seguro e atualizado. Começa a contar no dia em que o site é lançado.</p>
+<div class="ws-tog">
+<div class="ws-seg" role="group" aria-label="Ver os planos por mês ou por ano">
+<button type="button" class="k-seg on" aria-pressed="true" data-on-click="pickMes" style={BOTAO}>Por mês</button>
+<button type="button" class="k-seg" aria-pressed="false" data-on-click="pickAno" style={BOTAO}>Por ano</button>
+</div>
+<p class="ws-tog-n">Por ano, dois meses são oferecidos.</p>
+</div>
+</div>
+
+<ul class="ws-pls">
+{PLANOS.map((p) => (
+<li class:list={['ws-pl', { 'ws-pl-sem': !p.etiqueta }]}>
+{p.etiqueta && <p class="k-eye ws-mono ws-pl-tag">{p.etiqueta}</p>}
+<h3 class="ws-pl-nome">{p.nome}</h3>
+<p class="ws-pl-val"><span class="ws-par ws-m"><span class="ws-pl-num">{euros(p.mes)}</span> <span class="ws-pl-un">por mês</span></span><span class="ws-par ws-a"><span class="ws-pl-num">{euros(p.ano)}</span> <span class="ws-pl-un">por ano</span></span></p>
+<p class="ws-pl-alt"><span class="ws-m">{`ou ${euros(p.ano)} por ano`}</span><span class="ws-a">{`ou ${euros(p.mes)} por mês`}</span></p>
+<ul class="ws-ck">
+{p.inclui.map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+</li>
+))}
+</ul>
+
+</div>
+</div>
+</section>
