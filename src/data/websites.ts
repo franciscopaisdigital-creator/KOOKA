@@ -33,7 +33,7 @@ export const PACOTES: Pacote[] = [
     nome: 'Landing page',
     valor: 500,
     quem: 'Para uma campanha, um serviço, um evento, ou para quem está a começar.',
-    factos: { paginas: '1', prazo: '~1 semana', revisoes: '1 ronda' },
+    factos: { paginas: '1', prazo: '1 semana', revisoes: '1 ronda' },
     inclui: [
       'Texto e estrutura, a partir de uma conversa',
       'Design e versão para telemóvel',
@@ -48,7 +48,7 @@ export const PACOTES: Pacote[] = [
     valor: 1000,
     destaque: true,
     quem: 'O website completo de uma PME: apresenta o negócio, convence e traz pedidos de contacto.',
-    factos: { paginas: 'até 5', prazo: '~2 semanas', revisoes: '2 rondas' },
+    factos: { paginas: 'até 5', prazo: '2 semanas', revisoes: '2 rondas' },
     inclui: [
       'Estratégia: o objetivo do site e o texto',
       'Design à medida e versão para telemóvel',
