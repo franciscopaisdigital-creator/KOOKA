@@ -701,7 +701,7 @@ body{margin:0;background:#FFFFFF}
 .ws-pc-val{display:flex;flex-direction:column;gap:8px;margin:16px 0 0}
 .ws-pc-de{font-size:13px;line-height:1.4;color:#006ADC}
 .ws-pc-num{font-family:'Space Grotesk',Inter,sans-serif;font-size:46px;font-weight:500;line-height:1;letter-spacing:-.035em;color:#0A1B3D;white-space:nowrap}
-.ws-pc-txt{font-size:26px;line-height:46px;letter-spacing:-.025em}
+.ws-pc-txt{font-size:min(34px,calc((100vw - 328px) / 26));line-height:46px}
 .ws-pc-quem{flex:1 0 auto;margin:20px 0 var(--ws-folga,0px);font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty}
 .ws-fx{margin:22px 0 0}
 .ws-fx>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #E3E8F0}
@@ -720,7 +720,7 @@ body{margin:0;background:#FFFFFF}
 .ws-ck svg{flex:none;margin-top:2px;color:#006ADC}
 .ws-inc .ws-ck{padding:0 0 24px}
 /* à medida: de outra natureza (sob orçamento), por isso em tracejado, sem fundo nem sombra: não disputa o destaque do Website */
-.ws-pc-med{background:none;box-shadow:none;outline:1px dashed #8FA2BD;outline-offset:-1px}
+.ws-pc-med{background:none;box-shadow:none;outline:1px dashed #006ADC;outline-offset:-1px}
 .ws-pc-med .ws-fx dt{color:#5B6A82}
 .ws-pc-med .ws-fx>div{border-top-color:#D5DEEA}
 .ws-lev-n{display:flex;align-items:center;min-height:56px;box-sizing:border-box;margin:0;padding:10px 0;border-top:1px solid #D5DEEA;font-size:13px;line-height:1.45;color:#5B6A82;text-wrap:pretty}
@@ -788,6 +788,7 @@ body{margin:0;background:#FFFFFF}
 
 @media (max-width:1099px){
 .ws-pcs{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 24px}
+.ws-pc-txt{font-size:40px}
 /* os passos ao alto: o quadrado à esquerda, o texto à direita, e a linha a descer de um quadrado ao seguinte */
 .ws-pr{gap:48px;margin-top:56px}
 .ws-pr-l{margin-bottom:24px}
@@ -804,6 +805,7 @@ body{margin:0;background:#FFFFFF}
 @media (max-width:699px){
 .ws-h1{font-size:min(40px,9.2vw)}
 .ws-pcs{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:64px}
+.ws-pc-txt{font-size:min(40px,calc((100vw - 104px) / 6.4))}
 .ws-pc-on{margin-top:32px;margin-bottom:8px}
 .ws-pls{grid-template-columns:minmax(0,1fr);gap:20px;margin-top:48px}
 .ws-pl{padding:28px 24px 32px}
