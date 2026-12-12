@@ -52,11 +52,11 @@ export const PACOTES: Pacote[] = [
     inclui: [
       'Estratégia: o objetivo do site e o texto',
       'Design à medida e versão para telemóvel',
-      'Desenvolvimento rápido, sem construtores',
-      'SEO e GEO de base, com dados estruturados',
+      'Um site rápido, feito à medida',
+      'Preparado para aparecer no Google e nas respostas de IA (SEO e GEO)',
       'Google Business Profile criado ou afinado',
       'Formulário com aviso imediato',
-      'Medição de visitas sem cookies',
+      'Análise de visitas sem aviso de cookies',
       'Domínio, email e lançamento',
     ],
   },
@@ -64,21 +64,21 @@ export const PACOTES: Pacote[] = [
     id: 'website-que-capta-clientes',
     nome: 'Website que capta clientes',
     valor: 2000,
-    quem: 'O website, mais o que acontece depois de alguém deixar o contacto: ninguém fica sem resposta.',
-    factos: { paginas: 'até 8', prazo: '~3 a 4 semanas', revisoes: '2 rondas' },
+    quem: 'O Website, e o que acontece depois de alguém deixar o contacto: ninguém fica sem resposta.',
+    factos: { paginas: 'até 8', prazo: '3 a 4 semanas', revisoes: '2 rondas' },
     incluiAntes: 'Tudo do Website, e:',
     inclui: [
-      'Uma página de oferta ou de isca',
-      'Resposta rápida aos pedidos, com IA',
+      'Uma página para uma oferta ou um guia gratuito',
+      'Resposta aos pedidos em minutos, com IA',
       'Emails automáticos de seguimento',
-      'Os contactos registados num só sítio',
+      'Todos os contactos num só sítio',
       'Resumo mensal dos pedidos',
     ],
   },
   {
     id: 'a-medida',
     nome: 'À medida',
-    quem: 'Websites grandes, várias línguas, software interno, várias automações juntas.',
+    quem: 'Para sites grandes, em várias línguas, software interno ou várias automações juntas.',
     caminho: [
       { quando: 'Começa por', oque: 'Levantamento' },
       { quando: 'Depois', oque: 'Solução proposta' },
@@ -106,7 +106,7 @@ export const PLANOS: Plano[] = [
     mes: 80,
     ano: 800,
     inclui: [
-      'Alojamento, segurança e cópias de segurança',
+      'Alojamento, proteção e cópias de segurança',
       'Pequenas alterações, até 1 hora por mês',
       'Domínio e email a funcionar',
       'Resposta em 2 dias úteis',
@@ -120,8 +120,8 @@ export const PLANOS: Plano[] = [
     etiqueta: 'Recomendado para aparecer no Google',
     inclui: [
       'Tudo do Essencial',
-      'SEO e GEO todos os meses',
-      'Google Business com publicações e avaliações',
+      'Trabalho todos os meses para subires no Google e nas respostas de IA',
+      'Perfil no Google com publicações e resposta às avaliações',
       'Relatório mensal com o que mudou',
     ],
   },
@@ -131,20 +131,20 @@ export const PLANOS: Plano[] = [
     Dois grupos, como no «Processo» da página inicial: até à proposta e depois de a aprovares. */
 export interface Passo { passo: string; texto: string }
 export const PASSOS_ANTES: Passo[] = [
-  { passo: 'Pedes o diagnóstico gratuito', texto: 'Um formulário curto. A resposta chega ao teu email em até 2 dias úteis.' },
-  { passo: 'Conversa de 20 minutos', texto: 'Falamos do teu negócio e recomendamos-te um pacote.' },
+  { passo: 'Pedes o diagnóstico gratuito', texto: 'Um formulário curto. A resposta chega ao teu email em 2 dias úteis, no máximo.' },
+  { passo: 'Conversa de 20 minutos', texto: 'Se quiseres, falamos do teu negócio e recomendamos-te um pacote.' },
   { passo: 'Proposta com valor fechado', texto: 'O valor, o prazo e o que está incluído ficam escritos.' },
 ];
 export const PASSOS_DEPOIS: Passo[] = [
   { passo: 'Arranque', texto: 'Envias-nos os teus materiais e começamos a trabalhar.' },
-  { passo: 'Aprovas três momentos', texto: 'A estrutura, o design e a versão final. Dás as notas de uma vez.' },
+  { passo: 'Aprovas três momentos', texto: 'A estrutura, o design e a versão final. Dás os teus apontamentos.' },
   { passo: 'Lançamento', texto: 'O site fica no ar, no teu domínio.' },
   { passo: 'Plano mensal', texto: 'Começa no dia do lançamento e mantém o site seguro e atualizado.' },
 ];
 
 export const IGUAL_EM_TODOS: string[] = [
   'O site e o código são teus.',
-  'Três aprovações, com as notas dadas de uma vez.',
+  'Três aprovações; em cada uma, as notas chegam todas de uma vez.',
   'O prazo depende de recebermos os materiais a tempo.',
   'Valores sem IVA: estamos isentos (art. 53.º do CIVA).',
 ];
