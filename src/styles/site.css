@@ -699,7 +699,7 @@ body{margin:0;background:#FFFFFF}
 .ws-pc-tag{position:absolute;left:-8px;bottom:calc(100% + 20px);display:flex;align-items:center;gap:10px;margin:0;color:#006ADC;white-space:nowrap}
 .ws-pc-nome{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:500;line-height:1.2;letter-spacing:-.02em;color:#0A1B3D;text-wrap:balance}
 .ws-pc-val{display:flex;flex-direction:column;gap:8px;margin:16px 0 0}
-.ws-pc-de{font-size:13px;line-height:1.4;color:#64738C}
+.ws-pc-de{font-size:13px;line-height:1.4;color:#006ADC}
 .ws-pc-num{font-family:'Space Grotesk',Inter,sans-serif;font-size:46px;font-weight:500;line-height:1;letter-spacing:-.035em;color:#0A1B3D;white-space:nowrap}
 .ws-pc-txt{font-size:26px;line-height:46px;letter-spacing:-.025em}
 .ws-pc-quem{flex:1 0 auto;margin:20px 0 var(--ws-folga,0px);font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty}
@@ -721,7 +721,7 @@ body{margin:0;background:#FFFFFF}
 .ws-inc .ws-ck{padding:0 0 24px}
 /* à medida: de outra natureza (sob orçamento), por isso em tracejado, sem fundo nem sombra: não disputa o destaque do Website */
 .ws-pc-med{background:none;box-shadow:none;outline:1px dashed #8FA2BD;outline-offset:-1px}
-.ws-pc-med .ws-pc-de,.ws-pc-med .ws-fx dt{color:#5B6A82}
+.ws-pc-med .ws-fx dt{color:#5B6A82}
 .ws-pc-med .ws-fx>div{border-top-color:#D5DEEA}
 .ws-lev-n{display:flex;align-items:center;min-height:56px;box-sizing:border-box;margin:0;padding:10px 0;border-top:1px solid #D5DEEA;font-size:13px;line-height:1.45;color:#5B6A82;text-wrap:pretty}
 /* a nota dos extras: pequena, de propósito */

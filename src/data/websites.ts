@@ -144,7 +144,7 @@ export const PASSOS_DEPOIS: Passo[] = [
 
 export const IGUAL_EM_TODOS: string[] = [
   'O site e o código são teus.',
-  'Três aprovações; em cada uma, as notas chegam todas de uma vez.',
+  'Três aprovações; em cada uma, os apontamentos chegam todos de uma vez.',
   'O prazo depende de recebermos os materiais a tempo.',
   'Valores sem IVA: estamos isentos (art. 53.º do CIVA).',
 ];
