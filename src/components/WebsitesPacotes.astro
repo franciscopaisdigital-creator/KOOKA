@@ -1,6 +1,9 @@
 ---
 // Os quatro pacotes, lado a lado (um por linha no telemóvel). O texto e os valores vêm de data/websites.ts.
-// O «O que inclui» é um <details>: abre e fecha com o rato, o toque ou o teclado, sem JavaScript.
+// O «O que inclui» é um <details>: abre e fecha com o rato, o toque ou o teclado, mesmo sem JavaScript
+// (com JavaScript, abre com a mesma transição das perguntas frequentes).
+// O «À medida» é de outra natureza (não tem valor nem factos): cartão em tracejado, sem fundo nem sombra,
+// com o caminho do levantamento no lugar dos factos.
 import { PACOTES, euros } from '../data/websites';
 ---
 <section id="pacotes" data-sec="w2-pacotes" class="ws-sec ws-cinza">
@@ -10,7 +13,7 @@ import { PACOTES, euros } from '../data/websites';
 
 <ul class="ws-pcs">
 {PACOTES.map((p) => (
-<li class:list={['ws-pc', { 'ws-pc-on': p.destaque }]}>
+<li class:list={['ws-pc', { 'ws-pc-on': p.destaque, 'ws-pc-med': !p.valor }]}>
 {p.destaque && <span class="ws-pc-fr" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span>}
 <h3 class="ws-pc-nome">{p.nome}</h3>
 {p.destaque && <p class="k-eye ws-mono ws-pc-tag">Para a maioria das PME</p>}
@@ -36,7 +39,13 @@ import { PACOTES, euros } from '../data/websites';
 </ul>
 </details>
 )}
-{p.levantamento && <p class="ws-lev">{p.levantamento}</p>}
+{p.caminho && (
+<dl class="ws-fx">
+{p.caminho.map((c) => (
+<div><dt class="ws-mono">{c.quando}</dt><dd>{c.oque}</dd></div>
+))}
+</dl>
+)}
 {p.nota && <p class="ws-lev-n">{p.nota}</p>}
 </li>
 ))}

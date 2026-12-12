@@ -22,8 +22,8 @@ export interface Pacote {
   /** Frase que abre a lista do «O que inclui» (ex.: «Tudo do Website, e:»). */
   incluiAntes?: string;
   inclui?: string[];
-  /** Só no pacote à medida: como começa e a nota do levantamento. */
-  levantamento?: string;
+  /** Só no pacote à medida: em vez de factos, o caminho (começa por um levantamento) e a nota. */
+  caminho?: { quando: string; oque: string }[];
   nota?: string;
 }
 
@@ -79,7 +79,11 @@ export const PACOTES: Pacote[] = [
     id: 'a-medida',
     nome: 'À medida',
     quem: 'Websites grandes, várias línguas, software interno, várias automações juntas.',
-    levantamento: 'Começa por um levantamento: mapeamos o processo, propomos a solução e damos-te um orçamento fechado.',
+    caminho: [
+      { quando: 'Começa por', oque: 'Levantamento' },
+      { quando: 'Depois', oque: 'Solução proposta' },
+      { quando: 'No fim', oque: 'Orçamento fechado' },
+    ],
     nota: 'O valor do levantamento é descontado se o projeto avançar.',
   },
 ];
@@ -123,15 +127,19 @@ export const PLANOS: Plano[] = [
   },
 ];
 
-/** Como funciona, do pedido ao plano mensal. `nota` é o pormenor entre parênteses, mais apagado. */
-export const PASSOS: { passo: string; nota?: string }[] = [
-  { passo: 'Pedes o diagnóstico gratuito', nota: 'chega em até 2 dias úteis' },
-  { passo: 'Conversa de 20 minutos', nota: 'recomendamos-te um pacote' },
-  { passo: 'Proposta com valor fechado' },
-  { passo: 'Arranque' },
-  { passo: 'Aprovas três momentos', nota: 'estrutura, design e versão final' },
-  { passo: 'Lançamento' },
-  { passo: 'Plano mensal' },
+/** Como funciona, do pedido ao plano mensal: o passo e, por baixo, uma frase a explicá-lo.
+    Dois grupos, como no «Processo» da página inicial: até à proposta e depois de a aprovares. */
+export interface Passo { passo: string; texto: string }
+export const PASSOS_ANTES: Passo[] = [
+  { passo: 'Pedes o diagnóstico gratuito', texto: 'Um formulário curto. A resposta chega ao teu email em até 2 dias úteis.' },
+  { passo: 'Conversa de 20 minutos', texto: 'Falamos do teu negócio e recomendamos-te um pacote.' },
+  { passo: 'Proposta com valor fechado', texto: 'O valor, o prazo e o que está incluído ficam escritos.' },
+];
+export const PASSOS_DEPOIS: Passo[] = [
+  { passo: 'Arranque', texto: 'Envias-nos os teus materiais e começamos a trabalhar.' },
+  { passo: 'Aprovas três momentos', texto: 'A estrutura, o design e a versão final. Dás as notas de uma vez.' },
+  { passo: 'Lançamento', texto: 'O site fica no ar, no teu domínio.' },
+  { passo: 'Plano mensal', texto: 'Começa no dia do lançamento e mantém o site seguro e atualizado.' },
 ];
 
 export const IGUAL_EM_TODOS: string[] = [

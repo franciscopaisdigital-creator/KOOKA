@@ -40,6 +40,8 @@ Notas para quem mexe no código:
 - O HTML não é comprimido (`compressHTML: false`): o editor de código desenhado na peça "Desenvolvimento" depende dos espaços.
 - A página de websites (`/websites/`) usa classes `ws-…` (parte 6 do `site.css`) em vez de estilos inline, com os mesmos valores do resto do site. Para mudar um valor ou uma frase, basta o `src/data/websites.ts` (e a tradução em `scripts/traducoes.json`).
 - As páginas de serviços estão em `SERVICOS` (`src/config.ts`). Com uma só, o link «Serviços» da navegação leva lá diretamente; quando entrar a segunda, falta fazer o menu no `Nav.astro` (o rodapé já mostra uma ligação por página).
+- Sombras: estão definidas num só sítio, no topo do `src/styles/site.css` (`--k-sombra-p`, `-m`, `-g` e as três dos botões). Os componentes usam `var(--k-sombra-…)`; para as afinar, muda-se só aí.
+- Tudo o que abre e fecha (perguntas frequentes, «O que inclui» dos pacotes) usa a mesma transição de altura, a do `initPerguntas` em `src/scripts/site.ts` (280 ms, `cubic-bezier(.2,.7,.2,1)`), e não pode fazer mexer o que está ao lado.
 - Regra de texto: nunca a palavra «preço» (nem «price»); usa-se «investimento» ou «valor». Há um teste que o confirma na página de websites, nas perguntas e no `llms.txt`.
 
 ## Trabalhar no computador
