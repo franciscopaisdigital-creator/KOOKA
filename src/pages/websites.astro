@@ -1,0 +1,34 @@
+---
+// Página de websites (/websites/): os pacotes, os planos mensais e como funciona, com os valores à vista.
+// O texto e os valores estão em src/data/websites.ts (as secções e os dados estruturados saem de lá).
+// A versão inglesa (/en/websites/) é gerada no build por scripts/traduzir.mjs.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import WebsitesTopo from '../components/WebsitesTopo.astro';
+import WebsitesPacotes from '../components/WebsitesPacotes.astro';
+import WebsitesPlanos from '../components/WebsitesPlanos.astro';
+import WebsitesComoFunciona from '../components/WebsitesComoFunciona.astro';
+import Perguntas from '../components/Perguntas.astro';
+import CTAFinal from '../components/CTAFinal.astro';
+import Rodape from '../components/Rodape.astro';
+import { PERGUNTAS_WEBSITES } from '../data/websites';
+import { servicoWebsites } from '../data/schema';
+---
+<Base
+  titulo="Criação de websites para empresas: pacotes e investimento · KOOKA Digital"
+  descricao="Criação de websites para empresas, com o valor explícito desde o início: landing page a partir de 500 €, website a partir de 1.000 €. Em Lisboa, para todo o país."
+  perguntas={PERGUNTAS_WEBSITES}
+  dadosExtra={servicoWebsites(Astro.site!)}
+>
+<Nav pagina="websites" />
+<main>
+<WebsitesTopo />
+<WebsitesPacotes />
+<WebsitesPlanos />
+<WebsitesComoFunciona />
+<Perguntas perguntas={PERGUNTAS_WEBSITES} />
+<CTAFinal>
+<Rodape pagina="outra" />
+</CTAFinal>
+</main>
+</Base>

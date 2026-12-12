@@ -1,0 +1,21 @@
+---
+// Topo da página de websites: o mesmo desenho do topo da página inicial (carris, sobretítulo, título com
+// a moldura de seleção, botão principal), sem a animação. Por baixo do botão, a linha discreta do WhatsApp.
+import ContactoDireto from './ContactoDireto.astro';
+---
+<section id="topo" data-sec="w1-topo" class="ws-topo">
+<div aria-hidden="true" class="k-rails" style="position: absolute; top: 0; bottom: 0; left: 50%; width: min(1200px, calc(100% - 64px)); transform: translateX(-50%); border-left: 1px solid rgba(0,106,220,0.14); border-right: 1px solid rgba(0,106,220,0.14); pointer-events: none"><span style="position: absolute; left: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span><span style="position: absolute; right: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span></div>
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center">
+
+<p class="k-eye ws-mono" style="display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 20px; color: #006ADC">Um website à tua medida</p>
+
+<h1 class="ws-h1"><span>Websites com um</span><span><span class="ws-mold">valor explícito<span class="ws-mold-l" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span></span></span></h1>
+
+<p class="k-sub" style="font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #44546B; text-wrap: balance; margin: 28px 0 0; max-width: 720px">Quatro pacotes e dois planos mensais, com o que cada um inclui e quanto custa.</p>
+
+<a class="k-btn" data-cta="websites-topo" href="/diagnostico/" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 40px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), var(--k-sombra-botao); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap; margin-top: 48px">Pedir diagnóstico gratuito</a>
+
+<ContactoDireto style="margin-top: 24px; text-align: center" />
+
+</div>
+</section>

@@ -1,6 +1,19 @@
 ---
-// Perguntas frequentes. O texto vem de data/perguntas.ts (a mesma lista alimenta os dados estruturados FAQPage).
-import { PERGUNTAS } from '../data/perguntas';
+// Perguntas frequentes. Por omissão, as da página inicial (data/perguntas.ts); a página de websites passa as suas.
+// A mesma lista alimenta os dados estruturados FAQPage (a página entrega-a também ao layout Base).
+import { PERGUNTAS, type Pergunta } from '../data/perguntas';
+
+interface Props { perguntas?: Pergunta[] }
+const { perguntas = PERGUNTAS } = Astro.props;
+
+// Uma resposta com ligação sai em três bocados: o texto antes, a ligação e o texto depois.
+function bocados(p: Pergunta) {
+  if (!p.ligacao) return null;
+  const i = p.resposta.indexOf(p.ligacao.texto);
+  if (i < 0) throw new Error(`Perguntas: «${p.ligacao.texto}» não está na resposta a «${p.pergunta}».`);
+  return { antes: p.resposta.slice(0, i), ...p.ligacao, depois: p.resposta.slice(i + p.ligacao.texto.length) };
+}
+const RESPOSTA = 'margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px';
 ---
 <section id="perguntas" data-sec="09-perguntas" style="position: relative; padding: clamp(88px, 9vw, 128px) 0; background: #FFFFFF">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
@@ -13,12 +26,12 @@ import { PERGUNTAS } from '../data/perguntas';
 
 <div class="k-faq" style="grid-column: 6 / span 7; border-bottom: 1px solid #E3E8F0">
 
-{PERGUNTAS.map((p, i) => (
+{perguntas.map((p, i) => { const b = bocados(p); return (
 <details open={i === 0} style="border-top: 1px solid #E3E8F0">
 <summary style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; padding: 18px 0"><span style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0A1B3D">{p.pergunta}</span><span class="k-pm" aria-hidden="true" style="display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; color: #006ADC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty; max-width: 600px; padding-bottom: 28px">{p.resposta}</p>
+{b ? <p style={RESPOSTA}>{b.antes}<a class="k-cd" href={b.href} style="color: #006ADC">{b.texto}</a>{b.depois}</p> : <p style={RESPOSTA}>{p.resposta}</p>}
 </details>
-))}
+); })}
 
 </div>
 </div>

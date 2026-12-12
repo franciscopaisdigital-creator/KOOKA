@@ -86,6 +86,21 @@ function janelas(kooka: boolean, el: HTMLElement) {
 ACOES.pickAntes = (el) => janelas(false, el);
 ACOES.pickKooka = (el) => janelas(true, el);
 
+// ------------------------------------------------------------------ página de websites: planos por mês ou por ano
+// O botão põe a classe .ano na secção e o CSS troca o valor que se vê (os dois estão sempre no HTML).
+function periodo(ano: boolean, el: HTMLElement) {
+  const sec = el.closest('section');
+  if (!sec) return;
+  sec.classList.toggle('ano', ano);
+  const [m, a] = $$('.k-seg', sec);
+  m?.classList.toggle('on', !ano);
+  a?.classList.toggle('on', ano);
+  m?.setAttribute('aria-pressed', String(!ano));
+  a?.setAttribute('aria-pressed', String(ano));
+}
+ACOES.pickMes = (el) => periodo(false, el);
+ACOES.pickAno = (el) => periodo(true, el);
+
 // ------------------------------------------------------------------ peça a peça
 // A secção fica presa ao topo enquanto se faz scroll por ela. Primeiro gesto (>40px): o título
 // sai e a Estratégia entra em foco. Depois, uma peça por cada 260px; oito estados (sete peças e o
@@ -501,13 +516,14 @@ document.addEventListener('focusin', (e) => {
 });
 $$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => ACOES[el.dataset.onEnter!]?.(el, e)));
 
-// ------------------------------------------------------------------ perguntas
-// Os <details> abrem e fecham com uma transição de altura. Sem JavaScript, ou com
-// movimento reduzido, abrem e fecham como sempre.
+// ------------------------------------------------------------------ acordeões
+// Os <details> (perguntas frequentes e «O que inclui» dos pacotes) abrem e fecham com uma
+// transição de altura. Sem JavaScript, ou com movimento reduzido, abrem e fecham como sempre.
+// Regra do site: tudo o que abre e fecha usa esta mesma transição (280 ms, cubic-bezier(.2,.7,.2,1)).
 function initPerguntas() {
   const DURACAO = 280;
   const CURVA = 'cubic-bezier(.2,.7,.2,1)';
-  $$<HTMLDetailsElement>('.k-faq details').forEach((d) => {
+  $$<HTMLDetailsElement>('.k-faq details, details.ws-inc').forEach((d) => {
     const resumo = $<HTMLElement>('summary', d);
     if (!resumo) return;
     let anim: Animation | null = null;
@@ -536,9 +552,48 @@ function initPerguntas() {
   });
 }
 
+// ------------------------------------------------------------------ pacotes (/websites/)
+// Com tudo fechado, os cartões de cada linha têm a mesma altura. Para que nada mude de sítio quando
+// se abre o «O que inclui» de um deles (nem nesse, nem nos outros), cada cartão guarda a folga que
+// lhe falta para chegar ao mais alto da linha (--ws-folga, usada no CSS por baixo da frase «para quem é»).
+function initPacotes() {
+  const lista = $<HTMLElement>('.ws-pcs');
+  if (!lista) return;
+  const cartoes = $$<HTMLElement>('.ws-pc', lista);
+  const igualar = () => {
+    cartoes.forEach((c) => c.style.removeProperty('--ws-folga'));
+    lista.style.alignItems = 'start'; // para medir a altura que cada cartão tem por si
+    const linhas = new Map<number, { cartao: HTMLElement; altura: number }[]>();
+    cartoes.forEach((cartao) => {
+      // a altura do cartão fechado: se o «O que inclui» estiver aberto, desconta-se a parte aberta
+      const d = $<HTMLDetailsElement>('details', cartao);
+      const resumo = d && $<HTMLElement>('summary', d);
+      const aberto = d && resumo && d.open ? d.getBoundingClientRect().height - resumo.getBoundingClientRect().height : 0;
+      const caixa = cartao.getBoundingClientRect();
+      const topo = Math.round(caixa.top + window.scrollY);
+      if (!linhas.has(topo)) linhas.set(topo, []);
+      linhas.get(topo)!.push({ cartao, altura: caixa.height - aberto });
+    });
+    lista.style.alignItems = '';
+    linhas.forEach((linha) => {
+      const maxima = Math.max(...linha.map((x) => x.altura));
+      linha.forEach((x) => x.cartao.style.setProperty('--ws-folga', `${Math.max(0, maxima - x.altura)}px`));
+    });
+  };
+  igualar();
+  let largura = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === largura) return;
+    largura = window.innerWidth;
+    igualar();
+  });
+  document.fonts?.ready.then(igualar);
+}
+
 initSintonia();
 initPecas();
 initQuemSomos();
 initIA();
 initFormulario();
 initPerguntas();
+initPacotes();

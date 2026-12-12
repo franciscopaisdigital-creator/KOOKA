@@ -1,14 +1,19 @@
 ---
 // Barra de navegação, presa ao topo. No telemóvel, os links passam para o menu ☰.
 // Na página inicial os links são âncoras (#ia); nas outras páginas apontam para a inicial (/#ia).
-// O botão "Pedir diagnóstico" só aparece na página inicial (na página do pedido seria redundante).
+// «Serviços» é uma ligação normal para a página de websites. Quando houver uma segunda página de serviços
+// (SERVICOS em src/config.ts), passa a ser um botão que abre um menu com as duas, como o das línguas (.k-lang).
+// O botão "Pedir diagnóstico" aparece na página inicial e nas de serviços (na página do pedido seria redundante).
 // KOOKA e as línguas ficam juntos à esquerda; os links ao centro do ecrã;
 // o botão do pedido é sempre o elemento mais à direita. O globo abre o menu de línguas. Nas páginas portuguesas os destinos são
 // calculados aqui; nas cópias inglesas (geradas por scripts/traduzir.mjs) são acertados no build.
-interface Props { pagina: 'inicio' | 'outra' }
+import { SERVICOS } from '../config';
+interface Props { pagina: 'inicio' | 'websites' | 'outra' }
 const { pagina } = Astro.props;
 const inicio = pagina === 'inicio';
 const base = inicio ? '' : '/';
+const servicos = SERVICOS[0].href;
+const emServicos = pagina === 'websites';
 // Na página 404 o seletor aponta para as páginas iniciais (não há /404/ publicada).
 const caminho = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 ---
@@ -28,12 +33,12 @@ const caminho = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 </div>
 <nav aria-label="Principal" class="k-links" style="display: flex; align-items: center; gap: 34px">
 <a class="k-navl" href={base + "#projetos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Projetos</a>
-<a class="k-navl" href={base + "#servicos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Serviços</a>
+<a class="k-navl" href={servicos} aria-current={emServicos ? 'page' : undefined} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Serviços</a>
 <a class="k-navl" href={base + "#ia"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">IA</a>
 <a class="k-navl" href={base + "#quem-somos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Quem somos</a>
 </nav>
-{inicio && (<a class="k-btnnav k-btn" data-cta="nav" href="/diagnostico/" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 18px -10px rgba(0,82,180,0.6); font-size: 15px; font-weight: 500; color: #FFFFFF; text-decoration: none; white-space: nowrap">Pedir diagnóstico</a>)}
+{(inicio || emServicos) && (<a class="k-btnnav k-btn" data-cta="nav" href="/diagnostico/" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), var(--k-sombra-botao-p); font-size: 15px; font-weight: 500; color: #FFFFFF; text-decoration: none; white-space: nowrap">Pedir diagnóstico</a>)}
 <button type="button" class="k-mb" aria-label="Menu" aria-expanded="false" data-on-click="toggleMenu"><span></span><span></span></button>
 </div>
-<nav class="k-mp" aria-label="Principal"><a href={base + "#projetos"} data-on-click="closeMenu">Projetos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#servicos"} data-on-click="closeMenu">Serviços<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#ia"} data-on-click="closeMenu">IA<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#quem-somos"} data-on-click="closeMenu">Quem somos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></nav>
+<nav class="k-mp" aria-label="Principal"><a href={base + "#projetos"} data-on-click="closeMenu">Projetos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={servicos} aria-current={emServicos ? 'page' : undefined} data-on-click="closeMenu">Serviços<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#ia"} data-on-click="closeMenu">IA<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#quem-somos"} data-on-click="closeMenu">Quem somos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></nav>
 </header>

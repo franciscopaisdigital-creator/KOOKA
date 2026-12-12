@@ -3,7 +3,7 @@
 // (na página inicial funde-se com o CTA final, que tem o mesmo fundo).
 // Os contactos, as redes e as páginas legais vêm de src/config.ts:
 // enquanto um campo estiver vazio, a ligação não aparece (em vez de mostrar um marcador).
-import { CONTACTOS, LEGAL, RODAPE, WHATSAPP_URL } from '../config';
+import { CONTACTOS, LEGAL, RODAPE, SERVICOS, WHATSAPP_URL } from '../config';
 interface Props { pagina: 'inicio' | 'outra' }
 const { pagina } = Astro.props;
 const inicio = pagina === 'inicio';
@@ -16,12 +16,13 @@ const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTA
 <div style="max-width: 340px">
 <p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; color: #FFFFFF">KOOKA</p>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 14px">Websites completos para negócios ambiciosos. Estratégia, design, código, Google e IA, tudo com a mesma equipa.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 10px">Estamos em Lisboa e trabalhamos com empresas de todo o país. Na União Europeia, à distância.</p>
 <a class="k-tl k-fw k-fl" data-cta="rodape" href="/diagnostico/" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; text-decoration: none; margin-top: 8px; font-size: 15px; color: #94C0F5">Pedir diagnóstico<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
 </div>
 <nav aria-label="Rodapé" style="display: flex; flex-direction: column; min-width: 130px">
 <p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Navegação</p>
 <a class="k-fl" href={base + "#projetos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Projetos</a>
-<a class="k-fl" href={base + "#servicos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Serviços</a>
+{SERVICOS.map((s) => <a class="k-fl" href={s.href} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">{s.nome}</a>)}
 <a class="k-fl" href={base + "#ia"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">IA</a>
 <a class="k-fl" href={base + "#quem-somos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Quem somos</a>
 </nav>

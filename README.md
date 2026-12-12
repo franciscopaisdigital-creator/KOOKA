@@ -13,13 +13,18 @@ src/
   layouts/Base.astro     <head>, fontes, SEO e o contentor de todas as páginas
   pages/
     index.astro          página inicial (a ordem das secções)
+    websites.astro       página de websites: pacotes, planos mensais e como funciona
     diagnostico/         página do pedido + página de agradecimento (envio sem JavaScript)
     404.astro, robots.txt.ts
   components/            uma secção por ficheiro: Nav, Hero, Diagnostico, Projetos, EmSintonia,
-                         PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario
+                         PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario,
+                         e as da página de websites (WebsitesTopo, WebsitesPacotes, WebsitesPlanos,
+                         WebsitesComoFunciona)
   data/
     perguntas.ts         as perguntas frequentes (a secção e os dados estruturados saem desta lista)
-    schema.ts            dados estruturados schema.org (Organization, WebSite e FAQPage) do <head>
+    websites.ts          a página de websites: pacotes, planos, passos e perguntas (texto e valores)
+    schema.ts            dados estruturados schema.org do <head>: Organization, WebSite e FAQPage;
+                         na página de websites, mais um Service com uma oferta por pacote e por plano
   styles/site.css        todos os estilos (computador, telemóvel até 699px, formulário)
   scripts/site.ts        todas as interações, sem bibliotecas
 public/img/              fotografias e capturas dos projetos
@@ -33,6 +38,11 @@ Notas para quem mexe no código:
 - Os componentes trazem os estilos inline, tal como saíram do design. Os estados (ativo, aberto, etc.) são classes que o `site.ts` liga e desliga; os elementos interativos estão marcados com `data-on-click="acao"` e `data-k-*="n"` (está explicado no topo do `site.ts`).
 - Na secção Peça a peça, os desenhos vivem dentro de cada item (como no telemóvel); no computador o script leva-os para o palco à direita.
 - O HTML não é comprimido (`compressHTML: false`): o editor de código desenhado na peça "Desenvolvimento" depende dos espaços.
+- A página de websites (`/websites/`) usa classes `ws-…` (parte 6 do `site.css`) em vez de estilos inline, com os mesmos valores do resto do site. Para mudar um valor ou uma frase, basta o `src/data/websites.ts` (e a tradução em `scripts/traducoes.json`).
+- As páginas de serviços estão em `SERVICOS` (`src/config.ts`). Com uma só, o link «Serviços» da navegação leva lá diretamente; quando entrar a segunda, falta fazer o menu no `Nav.astro` (o rodapé já mostra uma ligação por página).
+- Sombras: estão definidas num só sítio, no topo do `src/styles/site.css` (`--k-sombra-p`, `-m`, `-g` e as três dos botões). Os componentes usam `var(--k-sombra-…)`; para as afinar, muda-se só aí.
+- Tudo o que abre e fecha (perguntas frequentes, «O que inclui» dos pacotes) usa a mesma transição de altura, a do `initPerguntas` em `src/scripts/site.ts` (280 ms, `cubic-bezier(.2,.7,.2,1)`), e não pode fazer mexer o que está ao lado.
+- Regra de texto: nunca a palavra «preço» (nem «price»); usa-se «investimento» ou «valor». Há um teste que o confirma na página de websites, nas perguntas e no `llms.txt`.
 
 ## Trabalhar no computador
 

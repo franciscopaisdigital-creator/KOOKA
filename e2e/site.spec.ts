@@ -147,6 +147,66 @@ test('formulário: sem chamada não pede o telemóvel; se o envio falhar, mostra
   await expect(page.locator('.fd')).not.toHaveClass(/\bsent\b/);
 });
 
+test('página de websites: abre sem erros, mostra os pacotes e troca os planos entre mês e ano', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/websites/');
+  await expect(page.locator('h1')).toContainText('Websites');
+  await expect(page.locator('#pacotes .ws-pc')).toHaveCount(4);
+  for (const id of ['pacotes', 'planos', 'como-funciona', 'perguntas', 'diagnostico']) {
+    await expect(page.locator('#' + id)).toBeAttached();
+  }
+  // percorre a página toda e confirma que nada sai fora do ecrã na horizontal
+  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < altura; y += 600) await page.evaluate((y) => window.scrollTo(0, y), y);
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largura, 'a página tem scroll horizontal').toBeLessThanOrEqual(0);
+
+  // planos: à partida o valor por mês; o botão «Por ano» troca-o pelo valor por ano
+  const essencial = page.locator('#planos .ws-pl').first();
+  await expect(essencial.locator('.ws-pl-num:visible')).toHaveText('80 €');
+  await page.locator('#planos .k-seg', { hasText: 'Por ano' }).click();
+  await expect(page.locator('#planos')).toHaveClass(/\bano\b/);
+  await expect(page.locator('#planos .k-seg').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(essencial.locator('.ws-pl-num:visible')).toHaveText('800 €');
+  await page.locator('#planos .k-seg', { hasText: 'Por mês' }).click();
+  await expect(essencial.locator('.ws-pl-num:visible')).toHaveText('80 €');
+  expect(erros).toEqual([]);
+});
+
+test('página de websites: o «O que inclui» e os botões funcionam só com o teclado', async ({ page }) => {
+  await page.goto('/websites/');
+  // «O que inclui» do pacote Website: Enter abre, Enter fecha
+  const inclui = page.locator('#pacotes details').nth(1);
+  await inclui.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(inclui).toHaveAttribute('open', '');
+  await expect(inclui.locator('li').first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(inclui).not.toHaveAttribute('open', '');
+  // Por mês / Por ano com a barra de espaços
+  await page.locator('#planos .k-seg').nth(1).focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#planos')).toHaveClass(/\bano\b/);
+  // o Tab chega ao botão final
+  await page.locator('#diagnostico .k-mega').focus();
+  await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
+});
+
+test('o link «Serviços» da navegação leva à página de websites', async ({ page }) => {
+  await page.goto('/');
+  const links = telemovel(page) ? '.k-mp a' : '.k-links a';
+  if (telemovel(page)) await page.locator('.k-mb').click();
+  await page.locator(links, { hasText: 'Serviços' }).click();
+  await expect(page).toHaveURL(/\/websites\/$/);
+  await expect(page.locator(links + '[aria-current="page"]')).toContainText('Serviços');
+  // em inglês, o mesmo link leva à página inglesa
+  await page.goto('/en/');
+  if (telemovel(page)) await page.locator('.k-mb').click();
+  await page.locator(links, { hasText: 'Services' }).click();
+  await expect(page).toHaveURL(/\/en\/websites\/$/);
+  await expect(page.locator('h1')).toContainText('clear investment');
+});
+
 test('o seletor de língua troca entre português e inglês', async ({ page }) => {
   await page.goto('/');
   await page.locator('.k-lang .k-langb').click();
