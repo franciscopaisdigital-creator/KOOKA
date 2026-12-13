@@ -352,13 +352,18 @@ describe('pedido de proposta', () => {
     // as mesmas oito peças e frases da página inicial
     const inicio = HTML['/index.html'];
     for (const peca of PECAS) {
-      expect(sec, peca.nome).toContain(`<h3 class="wq-t">${peca.nome}</h3>`);
+      expect(sec, peca.nome).toContain(`<span class="kk-inc-t">${peca.nome}</span>`);
       expect(sec, peca.nome).toContain(peca.texto);
       expect(inicio, peca.nome).toContain(peca.texto);
       expect(PECAS_POR_PACOTE[peca.id], peca.nome).toHaveLength(3);
     }
-    expect((sec.match(/class="wq-p"/g) ?? []).length).toBe(8);
-    expect((sec.match(/class="wq-s /g) ?? []).length).toBe(24);
+    // oito peças em acordeão (a primeira aberta), cada uma com um estado por pacote e o seu desenho
+    expect((sec.match(/class="kk-inc wq-p/g) ?? []).length).toBe(8);
+    expect((sec.match(/class="wq-b" aria-expanded="true"/g) ?? []).length).toBe(1);
+    expect((sec.match(/<span class="wq-m">/g) ?? []).length).toBe(8);
+    expect((sec.match(/<span class="wq-s wq-s\d wq-(sim|base|nao)"/g) ?? []).length).toBe(24);
+    expect((sec.match(/class="kk-as[^"]*" data-k-c="\d"/g) ?? []).length).toBe(8);
+    expect(sec).toContain('Carrega em cada peça para saberes mais.');
     // a tabela e os cartões dizem o mesmo
     const inclui = (id: string) => (PACOTES.find((p) => p.id === id)!.inclui ?? []).join(' | ');
     expect(PECAS_POR_PACOTE['kit-visual'].map((e) => e.estado)).toEqual(['nao', 'sim', 'sim']);

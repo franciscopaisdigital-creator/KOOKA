@@ -1,48 +1,75 @@
 ---
-// «O que entra em cada pacote»: as oito peças da página inicial (data/pecas.ts) e, para o pacote escolhido
-// no interruptor, o estado de cada uma: incluída, em versão base ou não incluída (esbatida, mas legível).
-// A tabela está em data/websites.ts (PECAS_POR_PACOTE), ao lado dos pacotes.
+// «O que entra em cada pacote»: a mesma secção do «Peça a peça» da página inicial (a lista das oito peças à
+// esquerda, o desenho da peça aberta à direita), mas em acordeão: abre-se uma peça com um clique, em vez de
+// a secção ficar presa ao scroll. Por cima, o interruptor do pacote: cada peça mostra se o pacote escolhido
+// a inclui, se a inclui em versão base ou se não a inclui (esbatida, mas legível).
+// As peças e os desenhos são os da página inicial (data/pecas.ts, PecaDesenho.astro); a tabela do que cada
+// pacote inclui está em data/websites.ts (PECAS_POR_PACOTE), ao lado dos pacotes.
 // Os três estados de cada peça estão sempre no HTML; a classe p0 / p1 / p2 da secção (ACOES.pickPacote,
-// em scripts/site.ts) escolhe o que se vê. Sem JavaScript, o interruptor sai e fica o pacote inicial.
+// em scripts/site.ts) escolhe o que se vê. O acordeão é o initPecasPacote, no mesmo ficheiro: em ecrãs
+// estreitos muda cada desenho para dentro da sua peça. Sem JavaScript ficam as frases todas abertas.
 import { PECAS } from '../data/pecas';
 import { PACOTES, PACOTES_COMPARADOS, PACOTE_COMPARADO_INICIAL, PECAS_POR_PACOTE, type EstadoPeca } from '../data/websites';
 import Interruptor from './Interruptor.astro';
+import PecaDesenho from './PecaDesenho.astro';
+import Moldura from './pecas/Moldura.astro';
 
 const pacotes = PACOTES_COMPARADOS.map((id) => PACOTES.find((p) => p.id === id)!);
 const inicial = PACOTES_COMPARADOS.indexOf(PACOTE_COMPARADO_INICIAL);
 const ROTULO: Record<EstadoPeca, string> = { sim: 'Incluído', base: 'Versão base', nao: 'Não incluído' };
 const numero = (n: number) => String(n).padStart(2, '0');
 ---
-<section id="pecas" data-sec="w1b-pecas" class:list={['ws-sec', 'wq', `p${inicial}`]}>
+<section id="pecas" data-sec="w1b-pecas" class:list={['ws-sec', 'wq', 'pp', 'pp-ac', `p${inicial}`]}>
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
 
 <div class="wq-top">
 <div>
 <p class="k-eye ws-mono wq-eye">Um site completo é mais do que páginas</p>
 <h2 class="ws-h2">O que entra em cada pacote.</h2>
+<p class="ws-lead">Carrega em cada peça para saberes mais.</p>
 </div>
 <Interruptor class="ws-seg wq-seg" rotulo="Escolher o pacote, para ver o que entra em cada um" ativa={inicial} opcoes={pacotes.map((p) => ({ texto: p.nome, acao: 'pickPacote' }))} />
 </div>
 
-<ul class="wq-l">
+<div class="wq-g">
+<div class="wq-l">
 {PECAS.map((peca, i) => (
-<li class="wq-p" data-e0={PECAS_POR_PACOTE[peca.id][0].estado} data-e1={PECAS_POR_PACOTE[peca.id][1].estado} data-e2={PECAS_POR_PACOTE[peca.id][2].estado}>
-<span class="ws-mono wq-n" aria-hidden="true">{numero(i + 1)}</span>
-<h3 class="wq-t">{peca.nome}</h3>
-<p class="wq-d">{peca.texto}</p>
-<p class="wq-e">
+<div class:list={['kk-inc', 'wq-p', { on: i === 0 }]} data-k-c={i} data-e0={PECAS_POR_PACOTE[peca.id][0].estado} data-e1={PECAS_POR_PACOTE[peca.id][1].estado} data-e2={PECAS_POR_PACOTE[peca.id][2].estado}>
+<span class="kk-inc-n kk-mono" aria-hidden="true">{numero(i + 1)}</span>
+<div>
+<h3 class="wq-h"><button type="button" class="wq-b" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`peca-${peca.id}`}>
+<span class="kk-inc-t">{peca.nome}</span>
+<span class="wq-m">
 {PECAS_POR_PACOTE[peca.id].map((e, j) => (
 <span class:list={['wq-s', `wq-s${j}`, `wq-${e.estado}`]}>
 {e.estado === 'sim' && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg>}
 {e.estado === 'base' && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.2"></circle><path d="M8 2.8a5.2 5.2 0 0 0 0 10.4z" fill="currentColor"></path></svg>}
 {e.estado === 'nao' && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h8"></path></svg>}
-<span><span class="wq-er">{ROTULO[e.estado]}</span>{e.nota && <span class="wq-en">{e.nota}</span>}</span>
+<span class:list={{ 'wq-sr': e.estado === 'sim' }}>{ROTULO[e.estado]}</span>
 </span>
 ))}
-</p>
-</li>
+</span>
+</button></h3>
+<span class="kk-inc-d" id={`peca-${peca.id}`}><span class="pp-pan"><span>{peca.texto}</span>
+{PECAS_POR_PACOTE[peca.id].some((e) => e.nota) && (
+<span class="wq-e">
+{PECAS_POR_PACOTE[peca.id].map((e, j) => e.nota && (
+<span class:list={['wq-s', `wq-s${j}`]}><span class="wq-er">{ROTULO[e.estado]}</span><span class="wq-en">{e.nota}</span></span>
 ))}
-</ul>
+</span>
+)}
+</span></span>
+</div>
+</div>
+))}
+</div>
+
+<div data-nosnippet aria-hidden="true" class="pp-stage wq-st">
+<Moldura />
+{PECAS.map((_, i) => <PecaDesenho n={i} />)}
+<i hidden data-pp-home></i>
+</div>
+</div>
 
 <p class="wq-cr">Com o plano Crescimento, o site também cresce todos os meses no Google e nas respostas de IA.</p>
 

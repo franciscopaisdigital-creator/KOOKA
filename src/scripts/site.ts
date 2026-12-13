@@ -147,7 +147,7 @@ ACOES.pickPacote = (el) => {
 const PP_PRIMEIRO = 40;
 const PP_PASSO = 260;
 function initPecas() {
-  const pp = $('.pp');
+  const pp = $('.pp:not(.pp-ac)'); // a página de websites tem a mesma secção em acordeão: initPecasPacote
   if (!pp) return;
   const casa = $('[data-pp-home]', pp);
   const desenhos = $$('.kk-as[data-k-c]', pp).sort((a, b) => Number(a.dataset.kC) - Number(b.dataset.kC));
@@ -718,6 +718,42 @@ function initPerguntas() {
   });
 }
 
+// ------------------------------------------------------------------ página de websites: as peças em acordeão
+// A secção da página inicial sem o scroll preso: abre-se uma peça com um clique (ou Enter / espaço no nome).
+// Há sempre uma aberta enquanto o desenho está ao lado; quando o desenho abre dentro da peça (ecrãs
+// estreitos), carregar na peça aberta fecha-a.
+function initPecasPacote() {
+  const sec = $('.pp-ac');
+  if (!sec) return;
+  const estreito = window.matchMedia('(max-width: 1099px)');
+  const casa = $('[data-pp-home]', sec);
+  const itens = $$('.kk-inc[data-k-c]', sec);
+  const desenhos = $$('.kk-as[data-k-c]', sec);
+  const arrumar = () => {
+    desenhos.forEach((d) => {
+      if (estreito.matches) {
+        const pan = $('.pp-pan', itens.find((it) => it.dataset.kC === d.dataset.kC) ?? sec);
+        if (pan && d.parentElement !== pan) pan.appendChild(d);
+      } else if (casa && d.parentElement !== casa.parentElement) casa.before(d);
+    });
+  };
+  const abrir = (i: number) => {
+    [...itens, ...desenhos].forEach((el) => el.classList.toggle('on', el.dataset.kC === String(i)));
+    itens.forEach((it) => $('.wq-b', it)?.setAttribute('aria-expanded', String(it.dataset.kC === String(i))));
+  };
+  arrumar();
+  abrir(0);
+  estreito.addEventListener('change', () => {
+    arrumar();
+    if (!estreito.matches && !itens.some((it) => it.classList.contains('on'))) abrir(0);
+  });
+  itens.forEach((it) => it.addEventListener('click', () => {
+    const aberta = it.classList.contains('on');
+    if (aberta && !estreito.matches) return;
+    abrir(aberta ? -1 : Number(it.dataset.kC));
+  }));
+}
+
 // ------------------------------------------------------------------ pacotes (/websites/)
 // Com tudo fechado, os cartões de cada linha têm a mesma altura. Para que nada mude de sítio quando
 // se abre o «O que inclui» de um deles (nem nesse, nem nos outros), cada cartão guarda a folga que
@@ -764,4 +800,5 @@ initFluxo();
 initFormulario();
 initPerguntas();
 initPacotes();
+initPecasPacote();
 initNiveis();

@@ -286,11 +286,27 @@ test('o que entra em cada pacote (websites): o interruptor muda o estado de cada
   await page.goto('/websites/');
   const sec = page.locator('#pecas');
   const botoes = sec.locator('.k-seg');
-  const estado = (peca: string) => sec.locator('.wq-p', { hasText: peca }).locator('.wq-s:visible');
+  const estado = (peca: string) => sec.locator('.wq-p', { hasText: peca }).locator('.wq-m .wq-s:visible');
   // abre no Website completo: tudo incluído, e a linha do plano Crescimento à vista
   await expect(botoes.nth(2)).toHaveAttribute('aria-pressed', 'true');
-  await expect(sec.locator('.wq-s:visible')).toHaveCount(8);
+  await expect(sec.locator('.wq-m .wq-s:visible')).toHaveCount(8);
   await expect(estado('Automações com IA')).toContainText('Incluído');
+  // acordeão: a primeira peça abre aberta; carregar noutra abre-a e fecha a anterior, sem prender o scroll
+  const nome = (peca: string) => sec.locator('.wq-b', { hasText: peca });
+  await expect(nome('Estratégia')).toHaveAttribute('aria-expanded', 'true');
+  await expect(sec.locator('.kk-as[data-k-c="0"]')).toHaveClass(/\bon\b/);
+  await nome('Design').scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => window.scrollY);
+  await nome('Design').click();
+  await expect(nome('Design')).toHaveAttribute('aria-expanded', 'true');
+  await expect(nome('Estratégia')).toHaveAttribute('aria-expanded', 'false');
+  await expect(sec.locator('.kk-as[data-k-c="1"]')).toHaveClass(/\bon\b/);
+  await expect(sec.locator('.kk-as.on')).toHaveCount(1);
+  await expect(sec.locator('.kk-as.on')).toBeVisible();
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - y)).toBeLessThan(200);
+  await nome('Kit Visual').focus();
+  await page.keyboard.press('Enter');
+  await expect(nome('Kit Visual')).toHaveAttribute('aria-expanded', 'true');
   await expect(sec.locator('.wq-cr')).toBeVisible();
   // Website: sem automações
   await botoes.nth(1).click();
@@ -304,7 +320,7 @@ test('o que entra em cada pacote (websites): o interruptor muda o estado de cada
   await page.keyboard.press('Enter');
   await expect(estado('Google Business Profile')).toContainText('Versão base');
   await expect(estado('GEO')).toContainText('Não incluído');
-  await expect(sec.locator('.wq-s:visible')).toHaveCount(8);
+  await expect(sec.locator('.wq-m .wq-s:visible')).toHaveCount(8);
   // o atalho do topo leva aos pacotes
   await page.locator('.ws-ver a').click();
   await expect(page).toHaveURL(/#pacotes$/);

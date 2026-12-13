@@ -124,6 +124,7 @@ Está tudo em `src/config.ts`: WhatsApp, Instagram, LinkedIn do Diogo, GitHub, e
 
 ## Página de websites: o que entra em cada pacote
 
+- A secção «O que entra em cada pacote» de `/websites/` é a do «Peça a peça» da página inicial em acordeão (abre com um clique, sem prender o scroll). Os oito desenhos são os mesmos: `src/components/PecaDesenho.astro` e `src/components/pecas/`.
 - As oito peças (nome e frase) estão em `src/data/pecas.ts` e são usadas pelo «Peça a peça» da página inicial e pela secção «O que entra em cada pacote» de `/websites/`. O texto escreve-se uma vez.
 - O que cada pacote inclui, peça a peça, está em `src/data/websites.ts` (`PECAS_POR_PACOTE`), ao lado dos pacotes: quem mudar o «inclui» de um cartão revê essa tabela (há um teste que compara os dois).
 - O interruptor do site é um só componente, `src/components/Interruptor.astro` (janelas da página inicial, planos por mês ou por ano, pacote escolhido). Não desenhar interruptores à parte.

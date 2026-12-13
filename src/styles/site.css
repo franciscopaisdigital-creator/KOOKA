@@ -802,46 +802,65 @@ textarea.fd-in-alta{height:132px}
 .ws-ver a{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:#006ADC}
 
 /* ---------- o que entra em cada pacote (components/WebsitesPecas.astro) ----------
+   A secção da página inicial («Peça a peça», classe .pp) em acordeão (.pp-ac): a lista à esquerda, o desenho
+   da peça aberta (.on) à direita; em ecrãs estreitos, o desenho abre dentro da própria peça.
    A classe p0 / p1 / p2 da secção diz qual é o pacote escolhido; cada peça traz o seu estado em cada um
-   (data-e0, data-e1, data-e2) e as três frases de estado (.wq-s0, .wq-s1, .wq-s2), das quais só uma se vê. */
+   (data-e0, data-e1, data-e2) e as frases de estado (.wq-s0, .wq-s1, .wq-s2), das quais só uma se vê. */
 .wq-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px 48px}
 .wq-eye{display:flex;align-items:center;gap:10px;margin:0 0 20px;color:#006ADC}
-.wq-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;margin:64px 0 0;padding:0;list-style:none}
-.wq-p{display:flex;flex-direction:column;padding:24px 0 40px;border-top:1px solid #E3E8F0}
-.wq-n{color:#006ADC;transition:color .28s}
-.wq-t{margin:14px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:500;line-height:1.25;letter-spacing:-.02em;color:#0A1B3D;transition:color .28s}
-.wq-d{flex:1 0 auto;margin:10px 0 0;font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty;transition:color .28s}
-.wq-e{min-height:40px;margin:18px 0 0;font-size:14px;line-height:20px}
-.wq-s{display:none;align-items:flex-start;gap:8px;font-weight:500;color:#0A1B3D}
-.wq-s svg{flex:none;margin-top:2px;color:#006ADC}
-.wq-en{font-weight:400;color:#44546B}
-.wq-en::before{content:"·";margin:0 6px}
+.wq-top .ws-lead{margin-top:16px}
+.wq-g{display:flex;align-items:flex-start;gap:48px 96px;margin-top:56px}
+.wq-l{flex:1 1 380px;max-width:440px;min-width:0;min-height:560px}
+.wq-st{position:relative;flex:1.5 1 520px;min-width:0;height:500px;margin-top:40px}
+.pp-ac .kk-inc{border-top:0}
+.wq-h{margin:0;font:inherit}
+.wq-b{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.wq-b:focus-visible{outline:2px solid #006ADC;outline-offset:4px;border-radius:4px}
+/* aqui o cinzento é de «não incluído»: as peças incluídas têm o título escuro, abertas ou fechadas */
+.pp-ac .kk-inc-t{color:#0A1B3D}
+/* o acordeão do site: 280 ms */
+.pp-ac .kk-inc-d{transition:grid-template-rows .28s cubic-bezier(.2,.7,.2,1),margin-top .28s cubic-bezier(.2,.7,.2,1)}
+/* o estado da peça no pacote escolhido, à direita do nome */
+.wq-m{flex:none;font-family:Inter,sans-serif;font-size:13px;font-weight:500;line-height:20px;letter-spacing:0}
+.wq-s{display:none;align-items:center;gap:6px;color:#44546B}
+.wq-s svg{flex:none;color:#006ADC}
 .wq-nao,.wq-nao svg{font-weight:400;color:#64738C}
-.wq.p0 .wq-s0,.wq.p1 .wq-s1,.wq.p2 .wq-s2{display:flex;animation:wq-in .28s cubic-bezier(.2,.7,.2,1)}
+.wq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wq.p0 .wq-s0,.wq.p1 .wq-s1,.wq.p2 .wq-s2{display:inline-flex;animation:wq-in .28s cubic-bezier(.2,.7,.2,1)}
 @keyframes wq-in{from{opacity:0}}
-/* a peça que o pacote não inclui: esbatida, mas com contraste para se ler */
-.wq.p0 .wq-p[data-e0=nao] .wq-t,.wq.p1 .wq-p[data-e1=nao] .wq-t,.wq.p2 .wq-p[data-e2=nao] .wq-t{color:#76849B}
-.wq.p0 .wq-p[data-e0=nao] :is(.wq-n,.wq-d),.wq.p1 .wq-p[data-e1=nao] :is(.wq-n,.wq-d),.wq.p2 .wq-p[data-e2=nao] :is(.wq-n,.wq-d){color:#64738C}
+/* dentro da peça aberta, a precisão sobre o que o pacote inclui (quando há) */
+.pp-ac .pp-pan>.wq-e{margin-top:8px;font-size:14px;line-height:20px}
+.wq-e .wq-s{font-weight:500;color:#0A1B3D}
+.wq-en{font-weight:400;color:#44546B}
+.wq-en::before{content:"·";margin-right:6px}
+/* a peça que o pacote não inclui: esbatida, mas com contraste para se ler; o desenho também se esbate */
+.wq.p0 .wq-p[data-e0=nao] .kk-inc-t,.wq.p1 .wq-p[data-e1=nao] .kk-inc-t,.wq.p2 .wq-p[data-e2=nao] .kk-inc-t{color:#76849B}
+.wq.p0 .wq-p[data-e0=nao] .pp-pan>span:first-child,.wq.p1 .wq-p[data-e1=nao] .pp-pan>span:first-child,.wq.p2 .wq-p[data-e2=nao] .pp-pan>span:first-child{color:#64738C}
+.pp-ac .kk-as>div{transition:opacity .28s,filter .28s}
+.wq.p0:has(.wq-p.on[data-e0=nao]) .kk-as>div,.wq.p1:has(.wq-p.on[data-e1=nao]) .kk-as>div,.wq.p2:has(.wq-p.on[data-e2=nao]) .kk-as>div{opacity:.4;filter:grayscale(1)}
 /* a linha do plano Crescimento só se vê com o Website completo; guarda sempre o seu espaço */
 .wq-cr{margin:8px 0 0;font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
 .wq.p2 .wq-cr{opacity:1;visibility:visible;transition:opacity .28s}
-@media (prefers-reduced-motion:reduce){.wq-s{animation:none!important}.wq-n,.wq-t,.wq-d,.wq-cr{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.wq-s{animation:none!important}.pp-ac .kk-inc-d,.pp-ac .kk-inc-n,.pp-ac .kk-inc-t,.pp-ac .kk-as>div,.wq-cr{transition:none!important}}
+/* sem espaço para o desenho ao lado: abre dentro da peça, por baixo da frase */
 @media (max-width:1099px){
-.wq-l{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:56px}
-.wq-e{min-height:20px}
+.wq-g{display:block;margin-top:48px}
+.wq-l{max-width:none;min-height:0}
+.wq-st{display:none}
 }
-/* telemóvel: uma lista simples, que muda com o interruptor */
+@media (min-width:700px) and (max-width:1099px){
+.pp-ac .pp-pan .kk-as{position:relative;inset:auto;display:block;height:400px;margin:8px 0 0;opacity:0;transform:translateY(10px);transition:opacity .45s .12s,transform .5s .12s cubic-bezier(.2,.7,.2,1)!important}
+.pp-ac .pp-pan .kk-as.on{opacity:1;transform:none}
+.pp-ac .pp-pan .kk-as>div{position:absolute;left:50%;top:50%;translate:-50% -50%;scale:.78}
+}
+/* telemóvel: a mesma lista; o interruptor ocupa a largura toda */
 @media (max-width:699px){
 .wq-top{gap:28px}
 .wq .wq-seg{display:flex;width:100%;box-sizing:border-box}
 .wq .wq-seg .k-seg{flex:1 1 auto;min-width:0;padding:0 6px;font-size:13px}
-.wq-l{grid-template-columns:minmax(0,1fr);margin-top:36px}
-.wq-p{display:grid;grid-template-columns:34px minmax(0,1fr);padding:18px 0 22px}
-.wq-n{grid-row:1 / span 3;padding-top:5px}
-.wq-t{margin:0;font-size:19px}
-.wq-d{margin-top:6px}
-.wq-e{margin-top:12px}
-.wq-cr{margin-top:0}
+.wq-g{margin-top:32px}
+.wq-m{font-size:12px}
+.wq-cr{margin-top:20px}
 }
 
 /* planos mensais: mais estreito e ao centro; .ano (posta pelo botão) troca o valor por mês pelo valor por ano */
