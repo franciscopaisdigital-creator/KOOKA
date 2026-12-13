@@ -1,3 +1,6 @@
+---
+import Interruptor from './Interruptor.astro';
+---
 <section id="em-sintonia" data-sec="04-em-sintonia" style="position: relative; padding: clamp(88px, 9vw, 128px) 0; background: #EEF2F8; overflow: hidden">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
 <div class="k-g" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center; row-gap: 64px">
@@ -27,10 +30,7 @@
 </div>
 
 <div style="grid-column: 8 / span 5; display: flex; flex-direction: column; align-items: center">
-<div role="group" aria-label="Ver as três janelas hoje ou com a KOOKA" style="display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px #D5DEEA">
-<button type="button" class="k-seg on" aria-pressed="true" data-on-click="pickAntes" style="height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #44546B; cursor: pointer">Hoje</button>
-<button type="button" class="k-seg" aria-pressed="false" data-on-click="pickKooka" style="height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #44546B; cursor: pointer">Com a KOOKA</button>
-</div>
+<Interruptor rotulo="Ver as três janelas hoje ou com a KOOKA" opcoes={[{ texto: 'Hoje', acao: 'pickAntes' }, { texto: 'Com a KOOKA', acao: 'pickKooka' }]} />
 
 <div class="k-mess" aria-hidden="true" style="position: relative; width: 460px; max-width: 100%; height: 470px; margin-top: 36px">
 

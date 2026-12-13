@@ -123,6 +123,22 @@ function periodo(ano: boolean, el: HTMLElement) {
 ACOES.pickMes = (el) => periodo(false, el);
 ACOES.pickAno = (el) => periodo(true, el);
 
+// ------------------------------------------------------------------ página de websites: o que entra em cada pacote
+// O interruptor põe a classe p0 / p1 / p2 na secção e o CSS mostra o estado de cada peça nesse pacote
+// (os três estados estão sempre no HTML).
+ACOES.pickPacote = (el) => {
+  const sec = el.closest('section');
+  if (!sec) return;
+  const botoes = $$('.k-seg', sec);
+  const escolhido = botoes.indexOf(el);
+  if (escolhido < 0) return;
+  botoes.forEach((b, i) => {
+    b.classList.toggle('on', i === escolhido);
+    b.setAttribute('aria-pressed', String(i === escolhido));
+    sec.classList.toggle(`p${i}`, i === escolhido);
+  });
+};
+
 // ------------------------------------------------------------------ peça a peça
 // A secção fica presa ao topo enquanto se faz scroll por ela. Primeiro gesto (>40px): o título
 // sai e a Estratégia entra em foco. Depois, uma peça por cada 260px; oito estados (sete peças e o

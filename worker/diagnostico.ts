@@ -68,7 +68,7 @@ type Tipo = 'diagnostico' | 'proposta';
 export const PACOTES_EN: Record<string, string> = {
   'landing-page': 'Landing page',
   website: 'Website',
-  'website-que-capta-clientes': 'Website that wins clients',
+  'website-completo': 'Complete website',
   'website-a-medida': 'Custom website',
   'automacao-simples': 'Simple automation',
   'automacao-varios-passos': 'Multi-step automation',

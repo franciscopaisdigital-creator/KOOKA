@@ -208,7 +208,7 @@ describe('formulário', () => {
 
 // O pedido de proposta: o mesmo formulário em modo «proposta», os botões nos pacotes e os atalhos da página inicial.
 describe('pedido de proposta', () => {
-  const IDS = ['landing-page', 'website', 'website-que-capta-clientes', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida'];
+  const IDS = ['landing-page', 'website', 'website-completo', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida'];
   const formulario = (p: string) => HTML[p].match(/<section id="pedido"[\s\S]*?<\/section>/)?.[0] ?? '';
   const semEtiquetas = (s: string) => s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -335,6 +335,79 @@ describe('pedido de proposta', () => {
     }
   });
 
+  it('/websites/: «O que entra em cada pacote» vem logo a seguir ao topo, com as oito peças da página inicial e um estado por pacote', async () => {
+    const { PECAS } = await import('../src/data/pecas');
+    const { PACOTES, PACOTES_COMPARADOS, PECAS_POR_PACOTE } = await import('../src/data/websites');
+    const html = HTML['/websites/index.html'];
+    // ordem da página: topo → peças → pacotes → planos → como funciona → perguntas
+    const ordem = ['id="topo"', 'id="pecas"', 'id="pacotes"', 'id="planos"'].map((s) => html.indexOf(s));
+    expect(ordem.every((p) => p > 0)).toBe(true);
+    expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
+    expect(html).toMatch(/<p class="ws-ver"><a class="k-cd" href="#pacotes">Ver valores/);
+    const sec = html.match(/<section id="pecas"[\s\S]*?<\/section>/)![0];
+    // abre no Website completo, com os três pacotes no interruptor
+    expect(sec).toMatch(/<section id="pecas"[^>]*class="[^"]*\bp2\b/);
+    expect([...sec.matchAll(/class="k-seg(?: on)?"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(['Landing page', 'Website', 'Website completo']);
+    expect(PACOTES_COMPARADOS.map((id) => PACOTES.find((p) => p.id === id)?.nome)).toEqual(['Landing page', 'Website', 'Website completo']);
+    // as mesmas oito peças e frases da página inicial
+    const inicio = HTML['/index.html'];
+    for (const peca of PECAS) {
+      expect(sec, peca.nome).toContain(`<h3 class="wq-t">${peca.nome}</h3>`);
+      expect(sec, peca.nome).toContain(peca.texto);
+      expect(inicio, peca.nome).toContain(peca.texto);
+      expect(PECAS_POR_PACOTE[peca.id], peca.nome).toHaveLength(3);
+    }
+    expect((sec.match(/class="wq-p"/g) ?? []).length).toBe(8);
+    expect((sec.match(/class="wq-s /g) ?? []).length).toBe(24);
+    // a tabela e os cartões dizem o mesmo
+    const inclui = (id: string) => (PACOTES.find((p) => p.id === id)!.inclui ?? []).join(' | ');
+    expect(PECAS_POR_PACOTE['kit-visual'].map((e) => e.estado)).toEqual(['nao', 'sim', 'sim']);
+    expect(inclui('website')).toContain('Kit Visual');
+    expect(inclui('landing-page')).not.toContain('Kit Visual');
+    expect(PECAS_POR_PACOTE.automacoes.map((e) => e.estado)).toEqual(['nao', 'nao', 'sim']);
+    expect(inclui('website-completo')).toContain('com IA');
+    expect(inclui('website')).not.toContain('Emails automáticos');
+    expect(PECAS_POR_PACOTE.geo.map((e) => e.estado)).toEqual(['nao', 'sim', 'sim']);
+    expect(inclui('website')).toContain('GEO');
+    expect(inclui('landing-page')).not.toContain('GEO');
+    expect(inclui('landing-page')).toContain('Bases de SEO e Google Business ligado');
+    expect(PECAS_POR_PACOTE.seo[0].estado).toBe('base');
+    expect(PECAS_POR_PACOTE['google-business'][0]).toEqual({ estado: 'base', nota: 'ligado' });
+    // em inglês
+    const en = HTML['/en/websites/index.html'];
+    expect(en).toContain('What goes into each package.');
+    expect(en).toContain('Complete website');
+    expect(en).not.toContain('Website completo');
+  });
+
+  it('o pacote em destaque é o Website completo («O que recomendamos»), com a linha do plano Crescimento', () => {
+    const html = HTML['/websites/index.html'];
+    const cartoes = [...html.matchAll(/<li class="ws-pc[^"]*"[\s\S]*?<\/li>\s*(?=<li class="ws-pc|<\/ul>)/g)].map((m) => m[0]);
+    const emDestaque = cartoes.filter((c) => /^<li class="[^"]*\bws-pc-on\b/.test(c));
+    expect(emDestaque).toHaveLength(1);
+    expect(emDestaque[0]).toContain('Website completo</h3>');
+    expect(emDestaque[0]).toContain('O que recomendamos');
+    expect(emDestaque[0]).toContain('Recomendado com o plano Crescimento.');
+    expect(html).not.toContain('que capta clientes<');
+    expect(html).not.toContain('Para a maioria das PME');
+    expect(html).toContain('Recomendado com o Website completo');
+  });
+
+  it('página inicial: a secção de IA leva às automações, a pergunta do custo leva aos planos e o menu já não tem «IA»', () => {
+    for (const [p, prefixo] of [['/index.html', ''], ['/en/index.html', '/en']] as const) {
+      const html = HTML[p];
+      const ia = html.match(/<section id="ia"[\s\S]*?<\/section>/)![0];
+      expect(ia, p).toMatch(new RegExp(`<a class="k-btn"[^>]*data-cta="ia"[\\s\\S]*<a class="k-btn2 k-btn2-esc" href="${prefixo}/automacoes/"`));
+      expect(html, p).toContain(`href="${prefixo}/websites/#planos"`);
+      const nav = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? html.match(/class="k-nav[\s\S]*?<\/nav>\s*<\/div>/)?.[0] ?? '';
+      expect(nav.length, p).toBeGreaterThan(0);
+      expect(nav, p).not.toMatch(/href="[^"]*#ia"/);
+      const rodape = html.match(/<footer[\s\S]*?<\/footer>/)![0];
+      expect(rodape, p).not.toMatch(/href="[^"]*#ia"/);
+      expect(html, p).toContain('id="ia"');
+    }
+  });
+
   it('/websites/ diz que as automações se juntam a qualquer pacote, com ligação à página delas', () => {
     expect(HTML['/websites/index.html']).toContain('Também queres <a class="k-cd" href="/automacoes/">automatizar</a>? As automações juntam-se a qualquer pacote; o diagnóstico diz-te quais fazem sentido.');
     expect(HTML['/en/websites/index.html']).toContain('Also want to <a class="k-cd" href="/en/automacoes/">automate</a>? Automations can be added to any package; the audit tells you which ones make sense.');
@@ -416,14 +489,14 @@ describe('dados estruturados (schema.org)', () => {
     expect(pt.provider).toEqual({ '@id': `${DOMINIO}/#organization` });
     expect(pt.hasOfferCatalog['@type']).toBe('OfferCatalog');
     const ofertas = (s: any) => s.hasOfferCatalog.itemListElement as any[];
-    expect(ofertas(pt).map((o) => o.name)).toEqual(['Landing page', 'Website', 'Website que capta clientes', 'À medida', 'Plano Essencial', 'Plano Crescimento']);
+    expect(ofertas(pt).map((o) => o.name)).toEqual(['Landing page', 'Website', 'Website completo', 'À medida', 'Plano Essencial', 'Plano Crescimento']);
     // investimento mínimo de cada pacote; o pacote à medida não tem valor
     expect(ofertas(pt).slice(0, 4).map((o) => o.priceSpecification?.minPrice)).toEqual([500, 1000, 2000, undefined]);
     // planos: valor por mês e por ano
     expect(ofertas(pt).slice(4).map((o) => o.priceSpecification.map((v: any) => v.price))).toEqual([[80, 800], [200, 2000]]);
     for (const o of ofertas(pt)) for (const v of [o.priceSpecification ?? []].flat()) expect(v.priceCurrency, o.name).toBe('EUR');
     // em inglês: os mesmos valores, com os textos traduzidos
-    expect(ofertas(en).map((o) => o.name)).toEqual(['Landing page', 'Website', 'Website that wins clients', 'Custom', 'Essential plan', 'Growth plan']);
+    expect(ofertas(en).map((o) => o.name)).toEqual(['Landing page', 'Website', 'Complete website', 'Custom', 'Essential plan', 'Growth plan']);
     expect(ofertas(en).map((o) => o.priceSpecification)).toEqual(
       ofertas(pt).map((o) => JSON.parse(JSON.stringify(o.priceSpecification ?? null).replaceAll('"mês"', '"month"').replaceAll('"ano"', '"year"')) ?? undefined)
     );

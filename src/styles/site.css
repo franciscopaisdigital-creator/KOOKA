@@ -38,6 +38,11 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .k-btn:active{background-color:#0055B8;transform:none}
 .k-btn2{border:1px solid #C9D3E2;background:none;color:#0A1B3D;transition:border-color .2s,color .2s}
 .k-btn2:hover,.k-btn2:active{border-color:#006ADC;color:#006ADC}
+/* o secundário sobre fundo escuro: contorno e texto brancos */
+.k-btn2-esc{border-color:rgba(255,255,255,.4);color:#FFFFFF}
+.k-btn2-esc:hover,.k-btn2-esc:active{border-color:#FFFFFF;color:#FFFFFF}
+/* dois botões lado a lado (um por linha quando não cabem), ao centro: o principal primeiro */
+.k-bts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px}
 .k-btnnav{height:44px;padding:0 18px;border-radius:12px;font-size:15px}
 .k-btnnav.k-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),var(--k-sombra-botao-p)}
 .k-btnnav:hover{transform:translateY(-1px)}
@@ -755,6 +760,8 @@ textarea.fd-in-alta{height:132px}
 .ws-pc-de{font-size:13px;line-height:1.4;color:#006ADC}
 .ws-pc-num{font-family:'Space Grotesk',Inter,sans-serif;font-size:46px;font-weight:500;line-height:1;letter-spacing:-.035em;color:#0A1B3D;white-space:nowrap}
 .ws-pc-txt{font-size:min(34px,calc((100vw - 328px) / 26));line-height:46px}
+/* a linha discreta por baixo do investimento (o plano que recomendamos com o pacote) */
+.ws-pc-rec{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5B6A82}
 .ws-pc-quem{flex:1 0 auto;margin:20px 0 var(--ws-folga,0px);font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty}
 .ws-fx{margin:22px 0 0}
 .ws-fx>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #E3E8F0}
@@ -786,6 +793,55 @@ textarea.fd-in-alta{height:132px}
 @media (min-width:1100px){
 .ws-pc-nome{min-height:2.4em}
 .ws-pc-quem{min-height:6em}
+/* os cartões sem a linha por baixo do investimento guardam o espaço dela (duas linhas, nesta largura) */
+.ws-pc-val+.ws-pc-quem{margin-top:calc(30px + 13px*1.4*2)}
+}
+
+/* topo: o atalho para os valores */
+.ws-ver{margin:20px 0 0;font-size:14px;line-height:1.55}
+.ws-ver a{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:#006ADC}
+
+/* ---------- o que entra em cada pacote (components/WebsitesPecas.astro) ----------
+   A classe p0 / p1 / p2 da secção diz qual é o pacote escolhido; cada peça traz o seu estado em cada um
+   (data-e0, data-e1, data-e2) e as três frases de estado (.wq-s0, .wq-s1, .wq-s2), das quais só uma se vê. */
+.wq-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px 48px}
+.wq-eye{display:flex;align-items:center;gap:10px;margin:0 0 20px;color:#006ADC}
+.wq-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;margin:64px 0 0;padding:0;list-style:none}
+.wq-p{display:flex;flex-direction:column;padding:24px 0 40px;border-top:1px solid #E3E8F0}
+.wq-n{color:#006ADC;transition:color .28s}
+.wq-t{margin:14px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:500;line-height:1.25;letter-spacing:-.02em;color:#0A1B3D;transition:color .28s}
+.wq-d{flex:1 0 auto;margin:10px 0 0;font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty;transition:color .28s}
+.wq-e{min-height:40px;margin:18px 0 0;font-size:14px;line-height:20px}
+.wq-s{display:none;align-items:flex-start;gap:8px;font-weight:500;color:#0A1B3D}
+.wq-s svg{flex:none;margin-top:2px;color:#006ADC}
+.wq-en{font-weight:400;color:#44546B}
+.wq-en::before{content:"·";margin:0 6px}
+.wq-nao,.wq-nao svg{font-weight:400;color:#64738C}
+.wq.p0 .wq-s0,.wq.p1 .wq-s1,.wq.p2 .wq-s2{display:flex;animation:wq-in .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes wq-in{from{opacity:0}}
+/* a peça que o pacote não inclui: esbatida, mas com contraste para se ler */
+.wq.p0 .wq-p[data-e0=nao] .wq-t,.wq.p1 .wq-p[data-e1=nao] .wq-t,.wq.p2 .wq-p[data-e2=nao] .wq-t{color:#76849B}
+.wq.p0 .wq-p[data-e0=nao] :is(.wq-n,.wq-d),.wq.p1 .wq-p[data-e1=nao] :is(.wq-n,.wq-d),.wq.p2 .wq-p[data-e2=nao] :is(.wq-n,.wq-d){color:#64738C}
+/* a linha do plano Crescimento só se vê com o Website completo; guarda sempre o seu espaço */
+.wq-cr{margin:8px 0 0;font-size:15px;line-height:1.5;color:#44546B;text-wrap:pretty;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+.wq.p2 .wq-cr{opacity:1;visibility:visible;transition:opacity .28s}
+@media (prefers-reduced-motion:reduce){.wq-s{animation:none!important}.wq-n,.wq-t,.wq-d,.wq-cr{transition:none!important}}
+@media (max-width:1099px){
+.wq-l{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:56px}
+.wq-e{min-height:20px}
+}
+/* telemóvel: uma lista simples, que muda com o interruptor */
+@media (max-width:699px){
+.wq-top{gap:28px}
+.wq .wq-seg{display:flex;width:100%;box-sizing:border-box}
+.wq .wq-seg .k-seg{flex:1 1 auto;min-width:0;padding:0 6px;font-size:13px}
+.wq-l{grid-template-columns:minmax(0,1fr);margin-top:36px}
+.wq-p{display:grid;grid-template-columns:34px minmax(0,1fr);padding:18px 0 22px}
+.wq-n{grid-row:1 / span 3;padding-top:5px}
+.wq-t{margin:0;font-size:19px}
+.wq-d{margin-top:6px}
+.wq-e{margin-top:12px}
+.wq-cr{margin-top:0}
 }
 
 /* planos mensais: mais estreito e ao centro; .ano (posta pelo botão) troca o valor por mês pelo valor por ano */
@@ -793,12 +849,17 @@ textarea.fd-in-alta{height:132px}
 .ws-planos-top{text-align:center}
 .ws-planos-top .ws-lead{max-width:520px;margin-left:auto;margin-right:auto;text-wrap:balance}
 .ws-tog{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:40px}
-.ws-seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px #D5DEEA}
+/* Interruptor (components/Interruptor.astro): o único do site. A opção escolhida (.on) fica a azul. */
+.k-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px #D5DEEA}
+.k-segs .k-seg{height:36px;padding:0 16px;border:0;border-radius:9px;background:transparent;font-family:Inter,sans-serif;font-size:14px;font-weight:500;line-height:1;color:#44546B;white-space:nowrap;cursor:pointer}
 .ws-tog-n{margin:0;font-size:14px;line-height:1.5;color:#44546B}
 .ws-pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:56px 0 0;padding:0;list-style:none}
 .ws-pl{padding:32px 32px 36px;background:#FFFFFF;border-radius:22px;box-shadow:0 0 0 1px rgba(12,19,34,.06),var(--k-sombra-m)}
 .ws-pl-tag{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:#006ADC}
-.ws-pl-sem{padding-top:calc(32px + 11px*1.4 + 14px)}
+/* duas linhas por cima do nome: a primeira fica mais junta à segunda */
+.ws-pl-tag:has(+.ws-pl-tag){margin-bottom:6px}
+/* o plano sem linhas por cima do nome guarda o espaço das duas do outro, para os nomes ficarem alinhados */
+.ws-pl-sem{padding-top:calc(32px + 11px*1.4*2 + 6px + 14px)}
 .ws-pl-nome{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-.02em;color:#0A1B3D}
 .ws-pl-val{margin:20px 0 0}
 .ws-par{display:inline-flex;align-items:baseline;gap:10px}

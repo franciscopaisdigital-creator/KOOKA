@@ -25,6 +25,7 @@ export const PERGUNTAS: Pergunta[] = [
     pergunta: 'Quanto custa manter um site?',
     resposta:
       'O acompanhamento mensal começa nos 80 € por mês e inclui o alojamento e a manutenção do site. Há também um plano com SEO e GEO todos os meses, a 200 € por mês. O plano certo para o teu site fica escrito na proposta.',
+    ligacao: { texto: 'plano', href: '/websites/#planos' },
   },
   {
     pergunta: 'Quanto tempo demora?',

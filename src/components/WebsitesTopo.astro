@@ -1,6 +1,6 @@
 ---
 // Topo da página de websites: o mesmo desenho do topo da página inicial (carris, sobretítulo, título com
-// a moldura de seleção, botão principal), sem a animação. Por baixo do botão, a linha discreta do WhatsApp.
+// a moldura de seleção, botão principal), sem a animação. Por baixo do botão, a linha discreta do WhatsApp e o atalho para os valores.
 import Botao from './Botao.astro';
 import ContactoDireto from './ContactoDireto.astro';
 ---
@@ -17,6 +17,8 @@ import ContactoDireto from './ContactoDireto.astro';
 <Botao data-cta="websites-topo" href="/diagnostico/" style="margin-top: 48px">Pedir diagnóstico gratuito</Botao>
 
 <ContactoDireto style="margin-top: 24px; text-align: center" />
+
+<p class="ws-ver"><a class="k-cd" href="#pacotes">Ver valores<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M4 9l4 4 4-4"></path></svg></a></p>
 
 </div>
 </section>

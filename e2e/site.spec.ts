@@ -46,15 +46,15 @@ test('menu: no telemóvel abre o ☰, no computador os links estão à vista', a
     await expect(page.locator('.k-links')).toBeHidden();
     await page.locator('.k-mb').click();
     await expect(page.locator('.k-mb')).toHaveAttribute('aria-expanded', 'true');
-    await page.locator('.k-mp a', { hasText: 'IA' }).click();
+    await page.locator('.k-mp a', { hasText: 'Quem somos' }).click();
     await expect(page.locator('.k-mb')).toHaveAttribute('aria-expanded', 'false');
   } else {
     await expect(page.locator('.k-mb')).toBeHidden();
-    // Projetos, IA, Quem somos e as duas páginas do menu «Serviços»
-    await expect(page.locator('.k-links a')).toHaveCount(5);
-    await page.locator('.k-links a', { hasText: 'IA' }).click();
+    // Projetos, Quem somos e as duas páginas do menu «Serviços» (a secção de IA já não tem link no menu)
+    await expect(page.locator('.k-links a')).toHaveCount(4);
+    await page.locator('.k-links a', { hasText: 'Quem somos' }).click();
   }
-  await expect(page).toHaveURL(/#ia$/);
+  await expect(page).toHaveURL(/#quem-somos$/);
 });
 
 test('interações da página inicial', async ({ page }) => {
@@ -282,12 +282,40 @@ test('pedido de proposta sem pacote: primeiro escolhe-se o pacote; nas automaç�
   expect(erros).toEqual([]);
 });
 
+test('o que entra em cada pacote (websites): o interruptor muda o estado de cada peça', async ({ page }) => {
+  await page.goto('/websites/');
+  const sec = page.locator('#pecas');
+  const botoes = sec.locator('.k-seg');
+  const estado = (peca: string) => sec.locator('.wq-p', { hasText: peca }).locator('.wq-s:visible');
+  // abre no Website completo: tudo incluído, e a linha do plano Crescimento à vista
+  await expect(botoes.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(sec.locator('.wq-s:visible')).toHaveCount(8);
+  await expect(estado('Automações com IA')).toContainText('Incluído');
+  await expect(sec.locator('.wq-cr')).toBeVisible();
+  // Website: sem automações
+  await botoes.nth(1).click();
+  await expect(botoes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(botoes.nth(2)).toHaveAttribute('aria-pressed', 'false');
+  await expect(estado('Automações com IA')).toContainText('Não incluído');
+  await expect(estado('Kit Visual')).toContainText('Incluído');
+  await expect(sec.locator('.wq-cr')).toBeHidden();
+  // Landing page, só com o teclado
+  await botoes.nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(estado('Google Business Profile')).toContainText('Versão base');
+  await expect(estado('GEO')).toContainText('Não incluído');
+  await expect(sec.locator('.wq-s:visible')).toHaveCount(8);
+  // o atalho do topo leva aos pacotes
+  await page.locator('.ws-ver a').click();
+  await expect(page).toHaveURL(/#pacotes$/);
+});
+
 test('pedido de proposta: os botões dos pacotes levam ao formulário com o pacote certo, também em inglês', async ({ page }) => {
   await page.goto('/websites/');
-  await page.locator('.ws-pc', { hasText: 'Website que capta clientes' }).locator('.ws-pc-cta').click();
-  await expect(page).toHaveURL(/\/proposta\/\?pacote=website-que-capta-clientes$/);
+  await page.locator('#pacote-website-completo-pedir').click();
+  await expect(page).toHaveURL(/\/proposta\/\?pacote=website-completo$/);
   await expect(page.locator('.fd')).toHaveClass(/\bfs0\b/);
-  await expect(page.locator('.fd-pk')).toContainText('Website que capta clientes');
+  await expect(page.locator('.fd-pk')).toContainText('Website completo');
   // «trocar» volta aos pacotes da página do serviço
   await page.locator('.fd-pk a').click();
   await expect(page).toHaveURL(/\/websites\/#pacotes$/);

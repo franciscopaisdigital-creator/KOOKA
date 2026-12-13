@@ -1,6 +1,7 @@
 ---
 // Barra de navegação, presa ao topo. No telemóvel, os links passam para o menu ☰.
-// Na página inicial os links são âncoras (#ia); nas outras páginas apontam para a inicial (/#ia).
+// Na página inicial os links são âncoras (#projetos); nas outras páginas apontam para a inicial (/#projetos).
+// A secção de IA da página inicial (#ia) não tem link aqui: quem procura IA vai por «Serviços → Automações».
 // «Serviços» é um botão que abre um menu com as páginas de serviços (SERVICOS em src/config.ts), como o das
 // línguas (.k-lang): abre com o rato por cima, com um clique ou com o teclado (Enter, espaço; Esc fecha).
 // As ligações são <a> normais, sempre no HTML. No telemóvel, o menu ☰ mostra-as todas, uma por linha.
@@ -40,11 +41,10 @@ const caminho = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 {SERVICOS.map((s) => <a class:list={['k-langl', { on: s.id === pagina }]} href={s.href} aria-current={s.id === pagina ? 'page' : undefined}>{s.nome}</a>)}
 </div></div>
 </div>
-<a class="k-navl" href={base + "#ia"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">IA</a>
 <a class="k-navl" href={base + "#quem-somos"} style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #44546B; text-decoration: none">Quem somos</a>
 </nav>
 {(inicio || emServicos) && (<Botao tamanho="pequeno" data-cta="nav" href="/diagnostico/">Pedir diagnóstico</Botao>)}
 <button type="button" class="k-mb" aria-label="Menu" aria-expanded="false" data-on-click="toggleMenu"><span></span><span></span></button>
 </div>
-<nav class="k-mp" aria-label="Principal"><a href={base + "#projetos"} data-on-click="closeMenu">Projetos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>{SERVICOS.map((s) => <a href={s.href} aria-current={s.id === pagina ? 'page' : undefined} data-on-click="closeMenu">{s.nome}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>)}<a href={base + "#ia"} data-on-click="closeMenu">IA<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a href={base + "#quem-somos"} data-on-click="closeMenu">Quem somos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></nav>
+<nav class="k-mp" aria-label="Principal"><a href={base + "#projetos"} data-on-click="closeMenu">Projetos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>{SERVICOS.map((s) => <a href={s.href} aria-current={s.id === pagina ? 'page' : undefined} data-on-click="closeMenu">{s.nome}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>)}<a href={base + "#quem-somos"} data-on-click="closeMenu">Quem somos<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></nav>
 </header>

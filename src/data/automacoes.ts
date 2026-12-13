@@ -235,8 +235,8 @@ export const PERGUNTAS_AUTOMACOES: Pergunta[] = [
   {
     pergunta: 'Preciso de ter um website feito por vocês?',
     resposta:
-      'Não. Ligamos a automação às ferramentas que já usas. Se ainda não tens site, o pacote Website que capta clientes já inclui a automação de pedidos.',
-    ligacao: { texto: 'Website que capta clientes', href: '/websites/#pacotes' },
+      'Não. Ligamos a automação às ferramentas que já usas. Se ainda não tens site, o pacote Website completo já inclui a automação de pedidos.',
+    ligacao: { texto: 'Website completo', href: '/websites/#pacotes' },
   },
   {
     pergunta: 'E se a IA se enganar?',

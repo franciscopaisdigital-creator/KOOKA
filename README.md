@@ -121,3 +121,10 @@ Opcional: em GitHub → Settings → Branches, proteger o `main` e exigir o chec
 ## Antes de lançar
 
 Está tudo em `src/config.ts`: WhatsApp, Instagram, LinkedIn do Diogo, GitHub, email do domínio, Política de Privacidade e de Cookies, e a linha de medição do rodapé. Enquanto um campo estiver vazio, a ligação não aparece no site.
+
+## Página de websites: o que entra em cada pacote
+
+- As oito peças (nome e frase) estão em `src/data/pecas.ts` e são usadas pelo «Peça a peça» da página inicial e pela secção «O que entra em cada pacote» de `/websites/`. O texto escreve-se uma vez.
+- O que cada pacote inclui, peça a peça, está em `src/data/websites.ts` (`PECAS_POR_PACOTE`), ao lado dos pacotes: quem mudar o «inclui» de um cartão revê essa tabela (há um teste que compara os dois).
+- O interruptor do site é um só componente, `src/components/Interruptor.astro` (janelas da página inicial, planos por mês ou por ano, pacote escolhido). Não desenhar interruptores à parte.
+- O pacote «Website completo» tem o id `website-completo` (antes: `website-que-capta-clientes`). É o pacote em destaque.

@@ -362,15 +362,15 @@ describe('pedido de proposta', () => {
     const semPacote = await enviar({ ...PROPOSTA, lang: 'en', pacote: '' });
     expect(semPacote.corpo.erros.pacote).toBe('Choose a package.');
 
-    await enviar({ ...PROPOSTA, lang: 'en', pacote: 'website-que-capta-clientes' });
+    await enviar({ ...PROPOSTA, lang: 'en', pacote: 'website-completo' });
     const emails = chamadas.filter((c) => c.url.includes('resend'));
     const aviso = emails.find((e) => e.corpo.to === 'nos@kooka.test')!;
     // o aviso é para nós: fica em português, com o nome do pacote como está no Notion
-    expect(aviso.corpo.subject).toBe('Pedido de proposta: Website que capta clientes — Contabilidade Ribeiro (ligar)');
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Website completo — Contabilidade Ribeiro (ligar)');
     expect(aviso.corpo.text).toContain('inglês');
     const confirmacao = emails.find((e) => e.corpo.to === 'ana@exemplo.pt')!;
     expect(confirmacao.corpo.subject).toBe('Proposal request received');
-    expect(confirmacao.corpo.text).toContain("We've received your proposal request for the Website that wins clients package.");
+    expect(confirmacao.corpo.text).toContain("We've received your proposal request for the Complete website package.");
     expect(confirmacao.corpo.text).toContain("We'll reply within 1 working day to book a 20-minute call; the proposal with a fixed quote follows after that.");
     expect(confirmacao.corpo.text).not.toMatch(/audit|price/i);
   });
@@ -388,7 +388,7 @@ describe('pedido de proposta', () => {
     const { PACOTES_PROPOSTA } = await import('../src/data/pacotes');
     const ids = PACOTES_PROPOSTA.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(['landing-page', 'website', 'website-que-capta-clientes', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida']);
+    expect(ids).toEqual(['landing-page', 'website', 'website-completo', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida']);
   });
 
   it('sem JavaScript, redireciona para a página de agradecimento da proposta (e para a inglesa)', async () => {
