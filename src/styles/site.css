@@ -932,17 +932,9 @@ textarea.fd-in-alta{height:132px}
 .au-ex:last-child{padding-bottom:0}
 .au-ex-n{margin:0 0 14px;color:#5A9DEE}
 .au-ex-t{margin:0;max-width:420px;font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;font-weight:500;line-height:1.2;letter-spacing:-.025em;color:#FFFFFF;text-wrap:balance}
-.au-ex-p{margin:14px 0 0;max-width:440px;font-size:16px;line-height:1.55;color:#A3AEC0;text-wrap:pretty}
 .au-lb{margin:0 0 20px;color:#A3AEC0}
 .au-det{margin-top:56px}
-/* como funciona: quatro passos em texto, com uma seta entre cada um */
-.au-fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 56px;margin:0;padding:0;list-style:none}
-.au-fl>li{position:relative}
-.au-fl>li:not(:last-child)::after{content:"";position:absolute;right:-37px;top:3px;width:18px;height:18px;background:no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235A9DEE' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E")}
-.au-fl-t{display:block;font-family:'Space Grotesk',Inter,sans-serif;font-size:19px;font-weight:500;line-height:1.25;letter-spacing:-.015em;color:#FFFFFF}
-.au-fl>li:nth-child(3) .au-fl-t{color:#94C0F5}
-.au-fl p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#A3AEC0;text-wrap:pretty}
-/* «Como funciona» em percurso (versão nova: components/ExemploFluxo.astro). A linha é o único gesto forte:
+/* «Como funciona» em percurso (components/ExemploFluxo.astro). A linha é o único gesto forte:
    sai de cada ícone e chega ao seguinte; à volta do «Tu aprovas» fica a tracejado (passo opcional). */
 .af{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 56px;margin:0;padding:8px 0 0;list-style:none}
 .af>li{min-width:0}
@@ -1033,13 +1025,9 @@ textarea.fd-in-alta{height:132px}
 .au-rg{grid-column:auto;order:6;margin-top:20px;max-width:400px}
 .au-ct-fim{margin-top:44px}
 .au-ex{padding:56px 0}
+/* sem a frase do problema, o título fica logo por cima do desenho: mais ar entre os dois */
+.au-ex .k-ex>:first-child{padding-bottom:16px}
 .au-det{margin-top:44px}
-.au-fl{grid-template-columns:minmax(0,1fr);gap:0}
-.au-fl>li{padding:0 0 24px 34px}
-.au-fl>li:last-child{padding-bottom:0}
-.au-fl>li:not(:last-child)::after{left:0;right:auto;top:auto;bottom:-1px;transform:rotate(90deg)}
-.au-fl>li::before{content:"";position:absolute;left:5px;top:7px;width:8px;height:8px;box-sizing:border-box;border:1.5px solid #5A9DEE}
-.au-fl p{max-width:560px}
 .af{grid-template-columns:minmax(0,1fr);gap:0;padding-top:4px}
 .af>li{display:flex;flex-direction:column;align-items:flex-start}
 .af-top{display:contents}

@@ -1,5 +1,5 @@
 ---
-// «Como funciona» desenhado como um percurso (versão nova, ao lado da atual: ver AutomacoesExemplos.astro).
+// «Como funciona» desenhado como um percurso (usado em AutomacoesExemplos.astro).
 // Quatro passos ligados por uma linha: o que se recebe → a IA trabalha → tu aprovas → o resultado.
 // Cada passo: o ícone, o nome e o texto que já existe em data/automacoes.ts.
 //
@@ -15,8 +15,8 @@
 import type { Exemplo } from '../data/automacoes';
 import { LOGOTIPOS, type IdLogotipo } from '../data/logotipos';
 
-interface Props { exemplo: Exemplo; n: number; versao?: string }
-const { exemplo: ex, n, versao } = Astro.props;
+interface Props { exemplo: Exemplo; n: number }
+const { exemplo: ex, n } = Astro.props;
 
 const PASSOS = [
   { chave: 'entra', nome: 'Recebido' },
@@ -51,7 +51,7 @@ const corpo = (id: IdLogotipo) => {
 };
 const largura = (id: IdLogotipo, altura: number) => Math.round((altura * LOGOTIPOS[id].l) / LOGOTIPOS[id].a * 10) / 10;
 ---
-<ol class="af" data-versao={versao}>
+<ol class="af">
 {PASSOS.map((p, i) => (
 <li class:list={{ 'af-op': p.chave === 'tu' }}>
 <div class="af-top">

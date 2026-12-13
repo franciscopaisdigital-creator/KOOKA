@@ -48,6 +48,7 @@ export interface Exemplo {
   id: string;
   /** O mesmo título da página inicial. */
   titulo: string;
+  /** Já não aparece na página (saiu de baixo do título em 13/12/2026); fica aqui para o caso de voltar. */
   problema: string;
   /** Como funciona: o que entra → o que a IA faz → o que tu aprovas (ou segue sozinho) → o que sai. */
   passos: { entra: string; ia: string; tu: string; sai: string };
