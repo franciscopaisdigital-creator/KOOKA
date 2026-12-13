@@ -10,8 +10,11 @@ import type { Pergunta } from './perguntas';
 export const euros = (valor: number) => String(valor).replace(/\B(?=(\d{3})+$)/g, '.') + ' €';
 
 export interface Pacote {
+  /** Único entre os dois serviços: é o que vai no endereço do pedido de proposta (/proposta/?pacote=<id>). */
   id: string;
   nome: string;
+  /** O nome fora da página de websites (pedido de proposta, emails, Notion), quando o nome sozinho não chega. */
+  nomeCompleto?: string;
   /** Investimento mínimo, em euros. Sem valor: o pacote é orçamentado caso a caso. */
   valor?: number;
   /** O produto principal: fica em destaque. */
@@ -79,8 +82,9 @@ export const PACOTES: Pacote[] = [
     ligacao: { texto: 'Ver como funciona', href: '/automacoes/#exemplo-pedidos' },
   },
   {
-    id: 'a-medida',
+    id: 'website-a-medida',
     nome: 'À medida',
+    nomeCompleto: 'Website à medida',
     quem: 'Para sites grandes, em várias línguas, software interno ou várias automações juntas.',
     caminho: [
       { quando: 'Começa por', oque: 'Levantamento' },

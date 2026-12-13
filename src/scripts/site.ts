@@ -438,7 +438,12 @@ function initFormulario() {
   form.noValidate = true;
   const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
   const erro = $('.fd-err', form);
+  // O mesmo formulário serve o diagnóstico e o pedido de proposta (components/Formulario.astro).
+  const proposta = caixa.dataset.modo === 'proposta';
+  // Os passos são 0, 1 e 2. No pedido de proposta sem pacote no endereço há um passo antes, o -1:
+  // a escolha do pacote (no HTML, a classe «fsp» e o passo .fd-sp).
   let passo = 0;
+  let primeiro = 0; // até onde o «Voltar» recua
   // Anti-robôs: quanto tempo passou desde que a página abriu (o worker ignora envios em menos de 3 s)
   // e um token novo do Turnstile depois de cada tentativa (cada token só serve uma vez).
   const inicio = performance.now();
@@ -446,12 +451,61 @@ function initFormulario() {
 
   const irPara = (n: number) => {
     passo = n;
-    caixa.className = caixa.className.replace(/\bfs\d\b/, 'fs' + n);
+    caixa.className = caixa.className.replace(/\bfs[\dp]\b/, n < 0 ? 'fsp' : 'fs' + n);
     caixa.scrollIntoView({ block: 'start', behavior: semAnimacao.matches ? 'auto' : 'smooth' });
-    $<HTMLElement>('.fd-s' + n + ' .fd-in', form)?.focus({ preventScroll: true });
+    // o foco vai para o primeiro campo à vista (no pedido de proposta, há campos que só aparecem nas automações)
+    $$<HTMLElement>('.fd-s' + n + ' .fd-in', form).find((c) => c.offsetParent !== null)?.focus({ preventScroll: true });
   };
+
+  // ---- pedido de proposta: o pacote
+  // Cada pacote é um botão de escolha (name="pacote") no passo da escolha. O que está escolhido decide:
+  // a linha «Pacote: …» por cima do formulário, e se o passo 2 pede a tarefa a automatizar (só nas automações).
+  const pacotes = $$<HTMLInputElement>('input[name="pacote"]', form);
+  const pacoteEscolhido = () => pacotes.find((r) => r.checked);
+  const mostrarPacote = () => {
+    const r = pacoteEscolhido();
+    const servico = r?.dataset.servico;
+    caixa.classList.toggle('pk', !!r);
+    caixa.classList.toggle('sv-web', servico === 'websites');
+    caixa.classList.toggle('sv-auto', servico === 'automacoes');
+    campo('tarefa').required = servico === 'automacoes';
+    const cartao = r?.closest('label');
+    if (!r || !cartao) return;
+    // o nome e o investimento vêm do próprio cartão, que já está na língua da página
+    $('[data-pk-nome]', caixa)!.textContent = $('.fd-pko-c', cartao)!.textContent;
+    $('[data-pk-inv]', caixa)!.textContent = $('.fd-pko-i', cartao)!.textContent;
+    $<HTMLAnchorElement>('[data-pk-trocar]', caixa)!.href = (emIngles ? '/en' : '') + r.dataset.trocar;
+  };
+  // /proposta/?pacote=<id>: se o id for de um pacote que existe, fica escolhido
+  const pacoteDoEndereco = () => {
+    const id = new URLSearchParams(location.search).get('pacote');
+    const r = pacotes.find((x) => x.value === id);
+    if (r) r.checked = true;
+    mostrarPacote();
+    return !!r;
+  };
+  if (proposta) {
+    pacotes.forEach((r) => r.addEventListener('change', () => {
+      mostrarPacote();
+      // o endereço acompanha a escolha: quem recarregar ou partilhar a página fica no mesmo pacote
+      history.replaceState(null, '', '?pacote=' + r.value);
+    }));
+    if (pacoteDoEndereco()) {
+      caixa.className = caixa.className.replace(/\bfs[\dp]\b/, 'fs0');
+    } else {
+      passo = primeiro = -1;
+      caixa.classList.add('esc'); // veio pela escolha: o primeiro passo ganha um «Voltar»
+    }
+  }
+
   // valida só os campos visíveis do passo atual
   const passoValido = () => {
+    if (passo < 0) {
+      if (pacoteEscolhido()) return true;
+      pacotes[0]?.focus();
+      pacotes[0]?.reportValidity();
+      return false;
+    }
     const campos = $$<HTMLInputElement | HTMLTextAreaElement>('.fd-s' + passo + ' .fd-in', form)
       .filter((c) => c.offsetParent !== null);
     for (const c of campos) {
@@ -467,7 +521,7 @@ function initFormulario() {
   };
 
   ACOES.next = () => { if (passoValido()) irPara(Math.min(2, passo + 1)); };
-  ACOES.back = () => irPara(Math.max(0, passo - 1));
+  ACOES.back = () => irPara(Math.max(primeiro, passo - 1));
 
   ACOES.toggleSite = (el) => {
     const sem = !caixa.classList.contains('nosite');
@@ -505,14 +559,19 @@ function initFormulario() {
     campo('atividade').required = false;
     campo('telemovel').required = true;
     novoTurnstile();
-    irPara(0);
+    // no pedido de proposta, o pacote volta a ser o do endereço (limpar o formulário desmarcou-o)
+    irPara(proposta && !pacoteDoEndereco() ? -1 : 0);
   };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    // Enter num campo antes do último passo: avança, em vez de enviar o formulário a meio
+    if (passo < 2) { ACOES.next(form, e); return; }
     if (caixa.classList.contains('busy') || !passoValido()) return;
     const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
     dados.objetivos = $$<HTMLButtonElement>('.fd-chip.on', form).map((c) => c.value);
+    // pedido de proposta de um website: a tarefa a automatizar não se pede, por isso não segue
+    if (proposta && caixa.classList.contains('sv-web')) dados.tarefa = '';
     dados.tempo = Math.round(performance.now() - inicio);
     caixa.classList.add('busy');
     caixa.classList.remove('senderr');

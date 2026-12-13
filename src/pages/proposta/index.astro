@@ -1,0 +1,20 @@
+---
+// Página do pedido de proposta: o formulário do diagnóstico, em modo «proposta».
+// Chega-se aqui pelos botões «Pedir proposta» dos pacotes (/proposta/?pacote=<id>).
+// Não está no menu: o diagnóstico continua a ser o caminho principal do site.
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Formulario from '../../components/Formulario.astro';
+import Rodape from '../../components/Rodape.astro';
+import { SITE } from '../../config';
+---
+<Base
+  titulo={`Pedir proposta — ${SITE.nome}`}
+  descricao="Já sabes que pacote queres? Diz-nos qual é o teu negócio e como te contactamos. Respondemos em 1 dia útil para marcar uma conversa de 20 minutos; a proposta com valor fechado vem a seguir."
+>
+<Nav pagina="outra" />
+<main>
+<Formulario modo="proposta" />
+</main>
+<Rodape pagina="outra" />
+</Base>

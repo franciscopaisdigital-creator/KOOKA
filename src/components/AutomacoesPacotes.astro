@@ -2,7 +2,9 @@
 // Os três pacotes de automações, no formato dos pacotes de /websites/ (os mesmos cartões, .ws-pc):
 // «Montagem a partir de», o investimento em grande, para quem é, a mensalidade e o «O que inclui» a abrir e fechar.
 // O texto e os valores vêm de data/automacoes.ts.
+// Cada cartão acaba no botão «Pedir proposta» (→ /proposta/?pacote=<id>), como nos pacotes de websites.
 import { PACOTES_AUTOMACOES } from '../data/automacoes';
+import { hrefProposta } from '../data/pacotes';
 import { euros } from '../data/websites';
 ---
 <section id="pacotes" data-sec="a4-pacotes" class="ws-sec ws-cinza">
@@ -14,7 +16,7 @@ import { euros } from '../data/websites';
 {PACOTES_AUTOMACOES.map((p) => (
 <li class:list={['ws-pc', { 'ws-pc-on': p.destaque }]} id={`pacote-${p.id}`}>
 {p.destaque && <span class="ws-pc-fr" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span>}
-<h3 class="ws-pc-nome">{p.nome}</h3>
+<h3 class="ws-pc-nome" id={`pacote-${p.id}-nome`}>{p.nome}</h3>
 {p.destaque && p.etiqueta && <p class="k-eye ws-mono ws-pc-tag">{p.etiqueta}</p>}
 <p class="ws-pc-val"><span class="ws-pc-de">Montagem a partir de</span> <span class="ws-pc-num">{euros(p.montagem)}</span></p>
 <div class="ws-pc-quem"><p>{p.quem}</p><p class="au-pc-ex">{p.exemplos}</p></div>
@@ -30,11 +32,12 @@ import { euros } from '../data/websites';
 ))}
 </ul>
 </details>
+<a class:list={['ws-pc-cta', { 'ws-pc-cta-on': p.destaque }]} id={`pacote-${p.id}-pedir`} aria-labelledby={`pacote-${p.id}-pedir pacote-${p.id}-nome`} href={hrefProposta(p.id)}>Pedir proposta</a>
 </li>
 ))}
 </ul>
 
-<p class="ws-nota">O investimento sobe se a automação tiver mais passos, mais ferramentas ligadas ou mais pedidos por mês. Fica tudo escrito na proposta.</p>
+<p class="ws-nota">O investimento sobe se a automação tiver mais passos, mais ferramentas ligadas ou mais pedidos por mês. As contas das ferramentas que já usas ficam em teu nome e por tua conta. Fica tudo escrito na proposta.</p>
 <p class="ws-nota au-nota2">Vais fazer um site novo? O pacote <a class="k-cd" href="/websites/#pacotes">Website que capta clientes</a> já inclui a resposta rápida a pedidos.</p>
 
 </div>

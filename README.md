@@ -16,6 +16,8 @@ src/
     websites.astro       página de websites: pacotes, planos mensais e como funciona
     automacoes.astro     página de automações: nível de controlo, quatro exemplos, pacotes e como começamos
     diagnostico/         página do pedido + página de agradecimento (envio sem JavaScript)
+    proposta/            pedido de proposta (/proposta/?pacote=<id>): o mesmo formulário, em modo «proposta»,
+                         + a sua página de agradecimento. Não está no menu: chega-se pelos botões dos pacotes
     404.astro, robots.txt.ts
   components/            uma secção por ficheiro: Nav, Hero, Diagnostico, Projetos, EmSintonia,
                          PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario,
@@ -27,6 +29,8 @@ src/
     perguntas.ts         as perguntas frequentes (a secção e os dados estruturados saem desta lista)
     websites.ts          a página de websites: pacotes, planos, passos e perguntas (texto e valores)
     automacoes.ts        a página de automações: níveis, exemplos, pacotes, passos e perguntas
+    pacotes.ts           os sete pacotes que se podem pedir em /proposta/ (junta os de websites.ts e os de
+                         automacoes.ts, sem repetir nomes nem valores); os ids são únicos entre os dois serviços
     schema.ts            dados estruturados schema.org do <head>: Organization, WebSite e FAQPage;
                          nas páginas de serviços, mais um Service com uma oferta por pacote (e por plano)
   styles/site.css        todos os estilos (computador, telemóvel até 699px, formulário)
@@ -34,7 +38,8 @@ src/
 public/img/              fotografias e capturas dos projetos
 worker/
   index.ts               serve o site e encaminha /api/diagnostico
-  diagnostico.ts         recebe o formulário: guarda no Notion e avisa por email (Resend)
+  diagnostico.ts         recebe o formulário, nos dois modos (diagnóstico e pedido de proposta):
+                         guarda no Notion e avisa por email (Resend)
 ```
 
 Notas para quem mexe no código:
@@ -67,7 +72,7 @@ Para testar o envio do formulário no computador, copia `.dev.vars.example` para
 
 ## Testes
 
-- `tests/formulario.test.ts`: o worker do formulário com o Notion e o Resend simulados (pedido válido, sem website, sem chamada, campos em falta, robôs, outro site, serviços em baixo).
+- `tests/formulario.test.ts`: o worker do formulário com o Notion e o Resend simulados (pedido válido, sem website, sem chamada, campos em falta, robôs, outro site, serviços em baixo), e o pedido de proposta (tipo e pacote, pacote que não existe, tarefa obrigatória nas automações, emails próprios, colunas do Notion em falta).
 - `tests/worker.test.ts`: www → domínio principal, páginas e `/api/diagnostico`.
 - `tests/site.test.ts`: o site gerado — âncoras e ligações sem destino, imagens em falta, texto alternativo, ids repetidos, marcadores por preencher, title/description/canonical, sitemap e robots, formulário alinhado com o worker.
 - `e2e/site.spec.ts`: no Chromium, em computador (1440px) e telemóvel (Pixel 7): erros na consola, scroll horizontal, menu, interações das secções, formulário passo a passo e página 404.
@@ -103,7 +108,7 @@ O domínio está declarado em `wrangler.jsonc` (`kookadigital.com` e `www.kookad
    - `CLOUDFLARE_API_TOKEN`: o token do passo 3
    - `CLOUDFLARE_ACCOUNT_ID`: o Account ID (Cloudflare → Workers & Pages, na coluna da direita)
 5. **Primeira publicação.** GitHub → Actions → "Testar e publicar" → Run workflow (ou faz qualquer push para `main`).
-6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`, `TURNSTILE_SECRET` (secret). Na base de dados do Notion, liga a integração (••• → Connections).
+6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`, `TURNSTILE_SECRET` (secret). Na base de dados do Notion, liga a integração (••• → Connections). A base de dados tem duas colunas de escolha única para o pedido de proposta, «Tipo» (Diagnóstico, Proposta) e «Pacote» (os nomes dos sete pacotes); se faltarem, o pedido guarda-se na mesma, sem elas. As notas de um pedido de proposta ficam escritas dentro da página do pedido.
 7. **Email.** No Resend, verifica `kookadigital.com` (os registos DNS vão para a Cloudflare) e preenche `EMAIL_FROM`, ex.: `KOOKA <ola@kookadigital.com>`.
 8. **Anti-robôs.** O formulário tem um campo-armadilha, ignora envios feitos em menos de 3 segundos e usa o Cloudflare Turnstile (widget "KOOKA — formulário de diagnóstico"; a chave do site está em `src/config.ts`, a secreta vai para `TURNSTILE_SECRET`). Na Cloudflare há ainda uma regra de rate limiting em `/api/diagnostico` (2 pedidos em 10 s por IP).
 

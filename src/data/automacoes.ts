@@ -43,7 +43,7 @@ export const EXEMPLOS: Exemplo[] = [
     passos: {
       entra: 'O pedido chega pelo formulário do teu site.',
       ia: 'Em menos de um minuto, prepara a resposta com as perguntas que faltam. Se nos deres a tua tabela de serviços e valores, junta também uma proposta.',
-      tu: 'Abres no telemóvel, alteras o que quiseres e envias. Ou a resposta segue sozinha, se for esse o nível que escolheste.',
+      tu: 'A resposta fica como rascunho no teu email: abres no telemóvel, alteras o que quiseres e envias. Ou segue sozinha, se for esse o nível que escolheste.',
       sai: 'A resposta chega ao cliente em teu nome. O que ele responder vai para o teu email.',
     },
     fora: [
@@ -54,14 +54,14 @@ export const EXEMPLOS: Exemplo[] = [
     prova: 'Construímos e testámos esta automação com os pedidos de diagnóstico da própria KOOKA.',
     estudo:
       'Num estudo de 2011 com 2.241 empresas dos EUA (Harvard Business Review), as empresas que respondiam na primeira hora tinham quase 7 vezes mais hipóteses de chegar à conversa com o cliente.',
-    pacote: 'varios-passos',
+    pacote: 'automacao-varios-passos',
   },
   {
     id: 'pdf-excel',
     titulo: 'Dados em PDF passados para o Excel, sem ninguém os escrever à mão',
     problema: 'Recebes faturas ou encomendas em PDF e passas os valores à mão para o Excel, linha a linha.',
     passos: {
-      entra: 'Chega uma fatura ou uma encomenda em PDF.',
+      entra: 'Chega uma fatura ou uma encomenda em PDF ao teu email.',
       ia: 'Lê o PDF e preenche a tua folha, uma linha por documento.',
       tu: 'Confirmas as linhas novas antes de entrarem nas tuas contas. Ou entram sozinhas, e recebes um resumo.',
       sai: 'A folha fica atualizada, e as tuas fórmulas fazem as contas.',
@@ -69,15 +69,16 @@ export const EXEMPLOS: Exemplo[] = [
     fora: [
       'Não mexe nas tuas fórmulas nem nas linhas que já lá estão.',
       'Quando não consegue ler um valor, não adivinha: deixa a linha assinalada para veres.',
+      'A folha tem de estar no OneDrive ou no Google Sheets, não só no teu computador.',
     ],
-    pacote: 'simples',
+    pacote: 'automacao-simples',
   },
   {
     id: 'avaliacoes',
     titulo: 'Mais avaliações no Google, sem teres de pedir',
     problema: 'Os clientes ficam satisfeitos, mas poucos se lembram de deixar uma avaliação, e pedir uma a uma dá trabalho.',
     passos: {
-      entra: 'Acabas um serviço.',
+      entra: 'Marcas o serviço como concluído, ou acaba a marcação na tua agenda.',
       ia: 'Envia ao cliente uma mensagem a pedir a avaliação. Quando a avaliação chega, escreve a resposta no teu tom.',
       tu: 'Aprovas a resposta, tal como está ou com alterações. Ou é publicada sozinha, se for esse o nível que escolheste.',
       sai: 'A resposta fica publicada no teu perfil do Google.',
@@ -85,15 +86,16 @@ export const EXEMPLOS: Exemplo[] = [
     fora: [
       'Não responde sozinha a uma avaliação negativa: essa espera sempre por ti.',
       'Não escreve avaliações, nem as pede a quem não foi teu cliente.',
+      'Não pede avaliações só a quem ficou satisfeito: o Google não permite.',
     ],
-    pacote: 'simples',
+    pacote: 'automacao-simples',
   },
   {
     id: 'assistente',
     titulo: 'Um assistente que conhece o teu negócio',
     problema: 'As mesmas perguntas chegam a qualquer hora, e quem fica sem resposta marca noutro lado.',
     passos: {
-      entra: 'Um cliente faz uma pergunta, a qualquer hora.',
+      entra: 'Um cliente faz uma pergunta no WhatsApp ou no chat do teu site, a qualquer hora.',
       ia: 'Responde com os teus serviços, valores e disponibilidade, e propõe logo um horário.',
       tu: 'Vês as conversas e as marcações. Se preferires, cada marcação espera pelo teu sim.',
       sai: 'A marcação fica na tua agenda, e o cliente recebe a confirmação.',
@@ -102,11 +104,12 @@ export const EXEMPLOS: Exemplo[] = [
       'Não dá valores nem prazos que não lhe tenhas dado.',
       'Quando não sabe, passa-te a conversa.',
     ],
-    pacote: 'a-medida',
+    pacote: 'automacao-a-medida',
   },
 ];
 
 export interface PacoteAutomacao {
+  /** Único entre os dois serviços: é o que vai no endereço do pedido de proposta (/proposta/?pacote=<id>). */
   id: string;
   nome: string;
   /** Montagem: investimento mínimo, em euros, pago uma vez. */
@@ -130,7 +133,7 @@ export const NA_MENSALIDADE = 'Na mensalidade: alojamento, custos da IA, email, 
 
 export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
   {
-    id: 'simples',
+    id: 'automacao-simples',
     nome: 'Automação simples',
     montagem: 200,
     mes: 29,
@@ -146,7 +149,7 @@ export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
     ],
   },
   {
-    id: 'varios-passos',
+    id: 'automacao-varios-passos',
     nome: 'Automação com vários passos',
     montagem: 400,
     mes: 49,
@@ -164,7 +167,7 @@ export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
     ],
   },
   {
-    id: 'a-medida',
+    id: 'automacao-a-medida',
     nome: 'Sistema à medida',
     montagem: 800,
     mes: 99,

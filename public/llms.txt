@@ -23,12 +23,14 @@
 - Automação simples: montagem a partir de 200 €, mensalidade a partir de 29 €/mês. Uma tarefa, uma ferramenta.
 - Automação com vários passos: montagem a partir de 400 €, mensalidade a partir de 49 €/mês. Liga várias ferramentas, com a aprovação do cliente onde ele quiser.
 - Sistema à medida: montagem a partir de 800 €, mensalidade a partir de 99 €/mês. Várias automações juntas, um assistente ou software interno. Começa por um levantamento.
-- A mensalidade inclui alojamento, custos da IA, email, acompanhamento e correções. O investimento sobe se a automação tiver mais passos, mais ferramentas ligadas ou mais pedidos por mês, e fica escrito na proposta.
+- A mensalidade inclui alojamento, custos da IA, email, acompanhamento e correções. O investimento sobe se a automação tiver mais passos, mais ferramentas ligadas ou mais pedidos por mês, e fica escrito na proposta. As contas das ferramentas que o cliente já usa ficam em nome dele e por conta dele.
 - [Automações com IA](https://kookadigital.com/automacoes/)
 
 ## Como começar
 - Diagnóstico gratuito e sem compromisso: em até 2 dias úteis, dizemos o que está bem, o que falta, o que recomendamos e quanto costuma custar. Segue-se uma conversa de cerca de 20 minutos e, se fizer sentido, uma proposta com valor fechado.
 - [Pedir diagnóstico gratuito](https://kookadigital.com/diagnostico/)
+- Quem já sabe que pacote quer pode pedir logo a proposta: a resposta chega em 1 dia útil, para marcar uma conversa de 20 minutos, e a proposta com valor fechado vem a seguir.
+- [Pedir proposta](https://kookadigital.com/proposta/)
 
 ## Quem somos
 - Francisco Pais: estratégia, design e gestão de projeto.
@@ -39,6 +41,7 @@
 - [Websites](https://kookadigital.com/websites/): os pacotes, os planos mensais e o investimento de cada um.
 - [Automações](https://kookadigital.com/automacoes/): os níveis de controlo, quatro exemplos passo a passo e os pacotes.
 - [Diagnóstico gratuito](https://kookadigital.com/diagnostico/)
+- [Pedir proposta](https://kookadigital.com/proposta/): para quem já escolheu o pacote.
 - [Política de privacidade](https://kookadigital.com/privacidade/)
 
 ## Contacto
@@ -53,4 +56,5 @@
 - [Websites: packages and investment (EN)](https://kookadigital.com/en/websites/)
 - [AI automations (EN)](https://kookadigital.com/en/automacoes/)
 - [Free diagnosis (EN)](https://kookadigital.com/en/diagnostico/)
+- [Request a proposal (EN)](https://kookadigital.com/en/proposta/)
 - [Privacy policy (EN)](https://kookadigital.com/en/privacidade/)

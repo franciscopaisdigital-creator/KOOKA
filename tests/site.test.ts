@@ -35,7 +35,7 @@ beforeAll(() => {
 
 describe('páginas', () => {
   it('existem as páginas principais, em português e em inglês', () => {
-    for (const p of ['/index.html', '/websites/index.html', '/automacoes/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
+    for (const p of ['/index.html', '/websites/index.html', '/automacoes/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/proposta/index.html', '/proposta/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
       if (p !== '/404.html') expect(HTML['/en' + p], '/en' + p).toBeTruthy();
     }
@@ -96,6 +96,10 @@ describe('páginas', () => {
       '/en/websites/': aVista(HTML['/en/websites/index.html']),
       '/automacoes/': aVista(HTML['/automacoes/index.html']),
       '/en/automacoes/': aVista(HTML['/en/automacoes/index.html']),
+      '/proposta/': aVista(HTML['/proposta/index.html']),
+      '/en/proposta/': aVista(HTML['/en/proposta/index.html']),
+      '/proposta/obrigado/': aVista(HTML['/proposta/obrigado/index.html']),
+      '/en/proposta/obrigado/': aVista(HTML['/en/proposta/obrigado/index.html']),
       'perguntas da página inicial': perguntas(HTML['/index.html']),
       'perguntas da página inicial (EN)': perguntas(HTML['/en/index.html']),
       'llms.txt': ler(join(DIST, 'llms.txt')),
@@ -171,7 +175,7 @@ describe('ligações e ficheiros', () => {
     }
   });
 
-  it('o sitemap e o robots.txt usam o domínio e deixam de fora a página de agradecimento', () => {
+  it('o sitemap e o robots.txt usam o domínio e deixam de fora as páginas de agradecimento', () => {
     const sitemap = ler(join(DIST, 'sitemap-0.xml'));
     expect(sitemap).toContain(`<loc>${DOMINIO}/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/diagnostico/</loc>`);
@@ -179,6 +183,8 @@ describe('ligações e ficheiros', () => {
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/websites/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/automacoes/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/automacoes/</loc>`);
+    expect(sitemap).toContain(`<loc>${DOMINIO}/proposta/</loc>`);
+    expect(sitemap).toContain(`<loc>${DOMINIO}/en/proposta/</loc>`);
     expect(sitemap).not.toContain('obrigado');
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/</loc>`);
     expect(ler(join(DIST, 'robots.txt'))).toContain(`Sitemap: ${DOMINIO}/sitemap-index.xml`);
@@ -197,6 +203,105 @@ describe('formulário', () => {
     const objetivos = [...html.matchAll(/class="fd-chip"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
     expect(objetivos).toHaveLength(6);
     for (const o of objetivos) expect(worker, `o worker não conhece "${o}"`).toContain(`'${o}'`);
+  });
+});
+
+// O pedido de proposta: o mesmo formulário em modo «proposta», os botões nos pacotes e os atalhos da página inicial.
+describe('pedido de proposta', () => {
+  const IDS = ['landing-page', 'website', 'website-que-capta-clientes', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida'];
+  const formulario = (p: string) => HTML[p].match(/<section id="pedido"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const semEtiquetas = (s: string) => s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+  it('/proposta/ usa o mesmo formulário, em modo proposta, com os campos que o worker espera', () => {
+    const html = formulario('/proposta/index.html');
+    expect(html).toMatch(/<form [^>]*method="post"[^>]*action="\/api\/diagnostico"/);
+    expect(html).toContain('data-modo="proposta"');
+    expect(html).toMatch(/<input type="hidden" name="tipo" value="proposta">/);
+    const nomes = new Set([...html.matchAll(/\sname="([^"]+)"/g)].map((m) => m[1]));
+    for (const n of ['tipo', 'pacote', 'negocio', 'website', 'sem_site', 'atividade', 'tarefa', 'notas', 'nome', 'email', 'ligar', 'telemovel', 'empresa_site', 'tempo', 'lang']) {
+      expect(nomes.has(n), n).toBe(true);
+    }
+    // os pacotes à escolha são os sete, pela ordem dos dois serviços, e o worker conhece-os todos
+    expect([...html.matchAll(/type="radio" name="pacote" value="([^"]+)"/g)].map((m) => m[1])).toEqual(IDS);
+    // a mesma proteção contra robôs do diagnóstico: a armadilha e o Turnstile
+    expect(html).toContain('class="cf-turnstile');
+    expect(html).toMatch(/name="empresa_site" tabindex="-1"/);
+    // sem os objetivos do diagnóstico
+    expect(html).not.toContain('fd-chip');
+  });
+
+  it('em modo proposta o formulário não fala do diagnóstico, nas duas línguas', () => {
+    const pt = semEtiquetas(formulario('/proposta/index.html'));
+    expect(pt).toContain('Pedir proposta');
+    expect(pt).toContain('Que pacote queres?');
+    expect(pt).toContain('Respondemos em 1 dia útil para marcar uma conversa de 20 minutos. A proposta com valor fechado vem a seguir.');
+    expect(pt).not.toMatch(/diagn[óo]stico/i);
+    const en = semEtiquetas(formulario('/en/proposta/index.html'));
+    expect(en).toContain('Request a proposal');
+    expect(en).not.toMatch(/audit|diagn/i);
+    expect(HTML['/en/proposta/index.html']).toContain('name="lang" value="en"');
+    // as páginas de agradecimento dizem o que acontece a seguir, sem diagnóstico
+    expect(semEtiquetas(HTML['/proposta/obrigado/index.html'].match(/<main[\s\S]*?<\/main>/)![0])).toContain('Respondemos em 1 dia útil para marcar uma conversa de 20 minutos.');
+    expect(semEtiquetas(HTML['/en/proposta/obrigado/index.html'].match(/<main[\s\S]*?<\/main>/)![0])).toContain('We reply within 1 working day to book a 20-minute call.');
+  });
+
+  it('o formulário do diagnóstico ficou como estava: sem pacotes, com o tipo «diagnostico»', () => {
+    const html = formulario('/diagnostico/index.html');
+    expect(html).toMatch(/<input type="hidden" name="tipo" value="diagnostico">/);
+    expect(html).toContain('class="fd call fs0"');
+    expect(html).not.toContain('name="pacote"');
+    expect(html).not.toContain('name="notas"');
+    expect(semEtiquetas(html)).toContain('Diagnóstico gratuito');
+    expect(semEtiquetas(html)).not.toContain('Pedir proposta');
+  });
+
+  it('/proposta/ não está no menu nem no rodapé, e a página é indexável', () => {
+    for (const p of ['/index.html', '/websites/index.html', '/automacoes/index.html', '/diagnostico/index.html']) {
+      const menus = [...HTML[p].matchAll(/<(header|nav|footer)[\s\S]*?<\/\1>/g)].map((m) => m[0]).join('');
+      expect(menus.length, p).toBeGreaterThan(0);
+      expect(menus, p).not.toContain('/proposta/');
+    }
+    expect(HTML['/proposta/index.html']).not.toMatch(/<meta name="robots" content="[^"]*noindex/);
+    expect(HTML['/proposta/obrigado/index.html']).toMatch(/<meta name="robots" content="[^"]*noindex/);
+  });
+
+  it('cada pacote de /websites/ e de /automacoes/ tem o botão «Pedir proposta» para o seu pacote', () => {
+    for (const [pagina, ids] of [['/websites/index.html', IDS.slice(0, 4)], ['/automacoes/index.html', IDS.slice(4)]] as const) {
+      for (const [p, prefixo, texto] of [[pagina, '', 'Pedir proposta'], ['/en' + pagina, '/en', 'Request a proposal']] as const) {
+        const cartoes = HTML[p].match(/<ul class="ws-pcs[\s\S]*?<p class="ws-nota"/)![0].split('<li class="ws-pc').slice(1);
+        expect(cartoes, p).toHaveLength(ids.length);
+        cartoes.forEach((cartao, i) => {
+          const botoes = [...cartao.matchAll(/<a class="ws-pc-cta[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+          expect(botoes, `${p}: pacote ${ids[i]}`).toHaveLength(1);
+          expect(botoes[0][1]).toBe(`${prefixo}/proposta/?pacote=${ids[i]}`);
+          expect(botoes[0][2]).toBe(texto);
+        });
+        // cheio só no pacote em destaque
+        expect(cartoes.filter((c) => c.includes('ws-pc-cta-on')), p).toHaveLength(1);
+      }
+    }
+  });
+
+  it('página inicial: um só botão no topo, a ligação para os pacotes por baixo, e os botões dos pacotes fora da secção presa', () => {
+    for (const [p, prefixo] of [['/index.html', ''], ['/en/index.html', '/en']] as const) {
+      const topo = HTML[p].match(/<section id="topo"[\s\S]*?<\/section>/)![0];
+      expect(topo.match(/class="k-btn"/g), p).toHaveLength(1);
+      expect(topo, p).toContain(`href="${prefixo}/diagnostico/"`);
+      expect(topo, p).toContain(`href="${prefixo}/websites/#pacotes"`);
+      // o Peça a peça acaba antes dos botões: ficam fora da secção que prende a página no telemóvel
+      const pecas = HTML[p].match(/<section id="servicos" class="pp"[\s\S]*?<\/section>/)![0];
+      expect(pecas, p).not.toContain('pp-fim');
+      expect(pecas, p).toContain('pp-xl'); // a ligação «Ver o que automatizamos» continua lá
+      const depois = HTML[p].slice(HTML[p].indexOf(pecas) + pecas.length);
+      expect(depois.trimStart().startsWith('<div class="pp-fim"'), p).toBe(true);
+      const fim = depois.slice(0, depois.indexOf('<section'));
+      expect([...fim.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), p).toEqual([`${prefixo}/websites/#pacotes`, `${prefixo}/automacoes/#pacotes`, `${prefixo}/diagnostico/`]);
+    }
+  });
+
+  it('/websites/ diz que as automações se juntam a qualquer pacote, com ligação à página delas', () => {
+    expect(HTML['/websites/index.html']).toContain('Também queres <a class="k-cd" href="/automacoes/">automatizar</a>? As automações juntam-se a qualquer pacote; o diagnóstico diz-te quais fazem sentido.');
+    expect(HTML['/en/websites/index.html']).toContain('Also want to <a class="k-cd" href="/en/automacoes/">automate</a>? Automations can be added to any package; the audit tells you which ones make sense.');
   });
 });
 
