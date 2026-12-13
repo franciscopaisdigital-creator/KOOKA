@@ -804,5 +804,11 @@
 "Quanto tempo demora a montar?": "How long does setup take?",
 "Depende do processo: uma tarefa simples monta-se mais depressa do que um sistema com várias ferramentas. O prazo fica escrito na proposta.": "It depends on the process: a simple task is quicker to set up than a system with several tools. The timeline is written in the proposal.",
 "Não sabes por onde começar?": "Not sure where to start?",
-"O diagnóstico mostra onde a IA faz sentido.": "The audit shows you where AI makes sense."
+"O diagnóstico mostra onde a IA faz sentido.": "The audit shows you where AI makes sense.",
+"Recebido": "Received",
+"A IA trabalha": "The AI works",
+"Resultado": "Result",
+"Gmail": "Gmail",
+"Excel": "Excel",
+"Google Calendar": "Google Calendar"
 }

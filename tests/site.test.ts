@@ -331,6 +331,13 @@ describe('dados estruturados (schema.org)', () => {
     expect(HTML['/automacoes/index.html']).toMatch(/estudo de 2011 com 2\.241 empresas dos EUA \(Harvard Business Review\)/);
   });
 
+  it('a versão nova do «Como funciona» e o seletor de versões só existem em desenvolvimento: não saem no site construído', () => {
+    for (const p of ['/automacoes/index.html', '/en/automacoes/index.html']) {
+      expect(HTML[p], p).toContain('class="au-fl"');
+      for (const marca of ['data-versao', 'au-vs', 'class="af"', 'data-au-vs']) expect(HTML[p], `${p}: ${marca}`).not.toContain(marca);
+    }
+  });
+
   it('cada página tem canonical para si própria e hreflang pt-PT, en e x-default entre as duas versões', () => {
     for (const [p, html] of Object.entries(HTML)) {
       if (p.endsWith('/404.html')) continue;

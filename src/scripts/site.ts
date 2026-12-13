@@ -337,6 +337,24 @@ function initIA() {
   verificar();
 }
 
+// ------------------------------------------------------------------ automações: o percurso do «Como funciona»
+// O impulso percorre cada linha uma vez, quando ela entra no ecrã. No computador as três linhas entram juntas
+// e o CSS dá-lhes o atraso em sequência; no telemóvel (percurso na vertical) cada uma arranca quando aparece.
+// Sem movimento (prefers-reduced-motion), o CSS desliga a animação.
+function initFluxo() {
+  const linhas = $$('.af-ln');
+  if (!linhas.length || !('IntersectionObserver' in window)) return;
+  const obs = new IntersectionObserver(
+    (entradas) => entradas.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('go');
+      obs.unobserve(e.target);
+    }),
+    { rootMargin: '0px 0px -22% 0px' },
+  );
+  linhas.forEach((l) => obs.observe(l));
+}
+
 // ------------------------------------------------------------------ cinco passos
 for (let i = 0; i < 5; i++) {
   ACOES['pickStep' + i] = (el) => {
@@ -616,6 +634,7 @@ initSintonia();
 initPecas();
 initQuemSomos();
 initIA();
+initFluxo();
 initFormulario();
 initPerguntas();
 initPacotes();

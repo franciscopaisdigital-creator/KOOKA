@@ -851,6 +851,27 @@ body{margin:0;background:#FFFFFF}
 .au-fl-t{display:block;font-family:'Space Grotesk',Inter,sans-serif;font-size:19px;font-weight:500;line-height:1.25;letter-spacing:-.015em;color:#FFFFFF}
 .au-fl>li:nth-child(3) .au-fl-t{color:#94C0F5}
 .au-fl p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#A3AEC0;text-wrap:pretty}
+/* «Como funciona» em percurso (versão nova: components/ExemploFluxo.astro). A linha é o único gesto forte:
+   sai de cada ícone e chega ao seguinte; à volta do «Tu aprovas» fica a tracejado (passo opcional). */
+.af{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 56px;margin:0;padding:8px 0 0;list-style:none}
+.af>li{min-width:0}
+.af-top{display:flex;align-items:center;height:48px}
+.af-ic{flex:none;display:flex;align-items:center;gap:10px}
+.af-ic svg{display:block;flex:none}
+.af-ln{--af-c:rgba(148,192,245,.45);position:relative;flex:1;height:14px;margin:0 -38px 0 18px}
+.af-ln::before{content:"";position:absolute;left:0;right:1px;top:50%;height:1.5px;margin-top:-.75px;background:var(--af-c)}
+.af-ln::after{content:"";position:absolute;right:0;top:50%;width:7px;height:7px;box-sizing:border-box;border-top:1.5px solid var(--af-c);border-right:1.5px solid var(--af-c);transform:translateY(-50%) rotate(45deg)}
+.af>li:nth-child(2) .af-ln::before,.af>li:nth-child(3) .af-ln::before{background:repeating-linear-gradient(90deg,var(--af-c) 0 5px,transparent 5px 10px)}
+.af-ln i{position:absolute;left:0;top:50%;width:48px;height:3px;margin-top:-1.5px;border-radius:2px;background:linear-gradient(90deg,rgba(148,192,245,0),#94C0F5 65%,#FFFFFF);opacity:0}
+.af-ln.go i{animation:af-x .75s .15s cubic-bezier(.4,0,.6,1) both}
+.af>li:nth-child(2) .af-ln.go i{animation-delay:.9s}
+.af>li:nth-child(3) .af-ln.go i{animation-delay:1.65s}
+@keyframes af-x{0%{left:0;opacity:0}18%{opacity:1}82%{opacity:1}100%{left:calc(100% - 48px);opacity:0}}
+@keyframes af-y{0%{top:0;opacity:0}18%{opacity:1}82%{opacity:1}100%{top:calc(100% - 24px);opacity:0}}
+.af-t{display:block;margin-top:20px;font-family:'Space Grotesk',Inter,sans-serif;font-size:19px;font-weight:500;line-height:1.25;letter-spacing:-.015em;color:#FFFFFF}
+.af-op .af-t{color:#94C0F5}
+.af p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#A3AEC0;text-wrap:pretty}
+@media (prefers-reduced-motion:reduce){.af-ln i{animation:none!important}}
 .au-base{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:32px 56px;margin-top:48px}
 .au-fora ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 56px;margin:0;padding:0;list-style:none}
 .au-fora li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;color:#C9D5EC;text-wrap:pretty}
@@ -908,6 +929,18 @@ body{margin:0;background:#FFFFFF}
 .au-fl>li:not(:last-child)::after{left:0;right:auto;top:auto;bottom:-1px;transform:rotate(90deg)}
 .au-fl>li::before{content:"";position:absolute;left:5px;top:7px;width:8px;height:8px;box-sizing:border-box;border:1.5px solid #5A9DEE}
 .au-fl p{max-width:560px}
+.af{grid-template-columns:minmax(0,1fr);gap:0;padding-top:4px}
+.af>li{display:flex;flex-direction:column;align-items:flex-start}
+.af-top{display:contents}
+.af-ic{height:44px}
+.af-ln{order:9;flex:none;width:14px;height:44px;margin:20px 0 20px 13px}
+.af-ln::before{left:50%;right:auto;top:0;bottom:1px;width:1.5px;height:auto;margin:0 0 0 -.75px}
+.af>li:nth-child(2) .af-ln::before,.af>li:nth-child(3) .af-ln::before{background:repeating-linear-gradient(180deg,var(--af-c) 0 5px,transparent 5px 10px)}
+.af-ln::after{right:auto;left:50%;top:auto;bottom:0;transform:translateX(-50%) rotate(135deg)}
+.af-ln i{left:50%;top:0;width:3px;height:24px;margin:0 0 0 -1.5px;background:linear-gradient(180deg,rgba(148,192,245,0),#94C0F5 65%,#FFFFFF)}
+.af-ln.go i,.af>li:nth-child(2) .af-ln.go i,.af>li:nth-child(3) .af-ln.go i{animation-name:af-y;animation-delay:.15s}
+.af-t{margin-top:14px}
+.af p{max-width:560px}
 .au-base{grid-template-columns:minmax(0,1fr);margin-top:40px}
 .au-fora ul{grid-template-columns:minmax(0,1fr)}
 .au-pac a{margin-top:-8px}
