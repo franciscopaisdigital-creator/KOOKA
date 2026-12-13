@@ -876,16 +876,51 @@ textarea.fd-in-alta{height:132px}
 .au-eye{display:flex;align-items:center;gap:10px;margin:0 0 24px;color:#006ADC}
 .k-dark .au-eye{color:#5A9DEE}
 
-/* o nível de controlo: uma linha com três pontos; o primeiro, cheio, é por onde começamos */
+/* o nível de controlo: não são passos, é um ajuste. Três posições numa linha (cada uma com o seu ícone) e um
+   marcador que desliza para a escolhida, como num regulador; por baixo, a explicação do nível escolhido e um
+   exemplo em que cada interruptor muda com o nível. A classe n0/n1/n2 em .au-nv diz qual está escolhido. */
 .au-ct-top{max-width:760px}
 .au-ct-top .ws-lead{max-width:560px}
-.au-nv{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:72px 0 0;padding:0;list-style:none}
-.au-nv::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:rgba(0,106,220,.35)}
-.au-nv>li{position:relative;padding:40px 24px 0 0}
-.au-nv-p{position:absolute;left:0;top:0;width:13px;height:13px;box-sizing:border-box;background:#EEF2F8;border:1.5px solid #006ADC}
-.au-nv>li.on .au-nv-p{background:#006ADC}
-.au-nv-t{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-.02em;color:#0A1B3D;text-wrap:balance}
-.au-nv-n{margin:12px 0 0;max-width:320px;font-size:16px;line-height:1.55;color:#44546B;text-wrap:pretty}
+.au-nv{position:relative;margin:72px 0 0}
+.au-nv-l{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+.au-nv-l::before{content:"";position:absolute;left:0;right:0;top:62px;height:1px;background:rgba(0,106,220,.35)}
+.au-nv-c{position:relative;display:flex;flex-direction:column;align-items:flex-start;margin:0;padding:0 24px 0 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a posição de cada nível na linha: um quadradinho vazio */
+.au-nv-c::before{content:"";position:absolute;left:0;top:59px;width:7px;height:7px;box-sizing:border-box;background:#EEF2F8;border:1px solid #006ADC}
+/* o marcador: desliza até ao nível escolhido e assenta com um pequeno balanço (--kx/--ky vêm do initNiveis) */
+.au-nv-m{position:absolute;z-index:1;left:-4px;top:55px;width:15px;height:15px;background:#006ADC;box-shadow:0 0 0 5px rgba(0,106,220,.14);transform:translate(var(--kx,0px),var(--ky,0px));transition:transform .55s cubic-bezier(.3,1.3,.45,1);pointer-events:none}
+.au-nv-i{flex:none;margin-left:-5px;color:#64738C;transition:color .3s}
+.au-nv-c.on .au-nv-i{color:#006ADC}
+.au-nv-t{display:block;margin:58px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-.02em;color:#64738C;text-wrap:balance;transition:color .3s}
+.au-nv-c.on .au-nv-t{color:#0A1B3D}
+.au-nv-n{display:block;margin:12px 0 0;max-width:320px;font-size:16px;line-height:1.55;color:#44546B;text-wrap:pretty}
+/* por baixo: a explicação (as três no mesmo sítio, para a altura não mudar) e o exemplo */
+.au-nv-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;align-items:center;margin-top:72px}
+.au-nv-ds{grid-column:1/3;display:grid}
+.au-nv-d{grid-area:1/1;align-self:center;max-width:600px;padding-right:24px;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+.au-nv-d.on{visibility:visible;opacity:1;transform:none;transition:opacity .4s .12s,transform .5s .12s cubic-bezier(.2,.7,.2,1)}
+.au-nv-dn{margin:0 0 12px;color:#006ADC}
+.au-nv-dt{margin:0;font-size:20px;line-height:1.55;color:#0A1B3D;text-wrap:pretty}
+.au-rg{grid-column:3;width:100%;max-width:372px;padding:20px 22px 8px;box-sizing:border-box;background:#FFFFFF;border-radius:18px;box-shadow:0 0 0 1px rgba(12,19,34,.06),var(--k-sombra-m);transform:rotate(1.2deg);font-size:14px;color:#0A1B3D}
+.au-rg-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px;font-weight:600}
+.au-rg-top .ws-mono{font-size:10px;color:#64738C}
+.au-rg ul{margin:0;padding:0;list-style:none}
+.au-rg-l{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #EEF1F5}
+.au-rg-sw{flex:none;position:relative;width:30px;height:18px;margin-top:1px;border-radius:9px;background:#C9D3E2;transition:background-color .3s}
+.au-rg-sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(12,19,34,.25);transition:transform .45s cubic-bezier(.3,1.3,.45,1)}
+.au-rg-x{display:flex;flex-direction:column;gap:2px;min-width:0}
+.au-rg-q{font-weight:500;line-height:1.4}
+.au-rg-e{display:grid;font-size:13px;line-height:1.4}
+.au-rg-a,.au-rg-s{grid-area:1/1;transition:opacity .3s}
+.au-rg-a{color:#44546B}
+.au-rg-s{color:#006ADC;opacity:0}
+.au-nv.n1 .au-rg-2 .au-rg-sw,.au-nv.n2 .au-rg-l .au-rg-sw{background:#006ADC}
+.au-nv.n1 .au-rg-2 .au-rg-sw::after,.au-nv.n2 .au-rg-l .au-rg-sw::after{transform:translateX(12px)}
+.au-nv.n1 .au-rg-2 .au-rg-a,.au-nv.n2 .au-rg-l .au-rg-a{opacity:0}
+.au-nv.n1 .au-rg-2 .au-rg-s,.au-nv.n2 .au-rg-l .au-rg-s{opacity:1}
+/* os interruptores mudam um a seguir ao outro, não todos de uma vez */
+.au-rg-l:nth-child(2) .au-rg-sw,.au-rg-l:nth-child(2) .au-rg-sw::after,.au-rg-l:nth-child(2) .au-rg-e>span{transition-delay:.09s}
+.au-rg-l:nth-child(3) .au-rg-sw,.au-rg-l:nth-child(3) .au-rg-sw::after,.au-rg-l:nth-child(3) .au-rg-e>span{transition-delay:.18s}
 .au-ct-fim{margin:56px 0 0;font-size:17px;font-weight:500;line-height:1.5;color:#0A1B3D}
 
 /* os exemplos: faixa escura */
@@ -971,11 +1006,31 @@ textarea.fd-in-alta{height:132px}
 @media (prefers-reduced-motion:reduce){.k-srvm,.k-srvb svg{transition:none!important}}
 
 @media (max-width:1099px){
-.au-nv{grid-template-columns:minmax(0,1fr);gap:0;margin-top:56px}
-.au-nv::before{left:6px;right:auto;top:0;bottom:0;width:1px;height:auto}
-.au-nv>li{padding:0 0 36px 40px}
-.au-nv>li:last-child{padding-bottom:0}
+/* níveis de controlo, uns por baixo dos outros: a linha fica de pé, à esquerda, e a explicação abre logo por
+   baixo do nível escolhido. O HTML é o mesmo: os níveis e as explicações passam a ser filhos diretos da grelha
+   (display:contents nas caixas do meio) e a ordem é dada por «order». A linha é desenhada aos bocados, um por
+   nível e um por explicação, para acabar onde acaba a lista. */
+.au-nv{display:grid;grid-template-columns:minmax(0,1fr);margin-top:56px}
+.au-nv-l,.au-nv-b,.au-nv-ds{display:contents}
+.au-nv-l::before{content:none}
+.au-nv-c{padding:0 0 28px 48px}
+.au-nv-c::after,.au-nv-d::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:1px;background:rgba(0,106,220,.35)}
+.au-nv-c::before{left:4px;top:15px;z-index:1}
+.au-nv-m{z-index:2;left:0;top:11px}
+.au-nv-c:first-child::after{top:18px}
+.au-nv-c:nth-child(3)::after{bottom:auto;height:18px}
+.au-nv-d:nth-child(3)::before{content:none}
+.au-nv-i{margin-left:-5px}
+.au-nv-t{margin-top:14px}
 .au-nv-n{max-width:520px}
+.au-nv-c:nth-child(2){order:2}.au-nv-c:nth-child(3){order:4}
+.au-nv-d{order:1}.au-nv-d:nth-child(2){order:3}.au-nv-d:nth-child(3){order:5}
+.au-nv-d{position:relative;display:grid;grid-template-rows:0fr;grid-area:auto;align-self:auto;max-width:none;padding:0;opacity:1;transform:none;transition:grid-template-rows .28s cubic-bezier(.2,.7,.2,1),visibility 0s .28s}
+.au-nv-d.on{grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.2,.7,.2,1)}
+.au-nv-d>div{overflow:hidden;min-height:0;padding-left:48px}
+.au-nv-dn{display:none}
+.au-nv-dt{max-width:520px;padding-bottom:32px;font-size:18px}
+.au-rg{grid-column:auto;order:6;margin-top:20px;max-width:400px}
 .au-ct-fim{margin-top:44px}
 .au-ex{padding:56px 0}
 .au-det{margin-top:44px}
@@ -1010,6 +1065,7 @@ textarea.fd-in-alta{height:132px}
 .au-h1{font-size:min(38px,9vw);text-wrap:balance}
 .au-h1>span{display:inline}
 .au-nv-t{font-size:24px}
+.au-nv-dt{font-size:17px}
 .au-ex-t{font-size:24px}
 .au-prova{padding:20px}
 .au-pcs{gap:28px}

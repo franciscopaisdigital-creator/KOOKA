@@ -425,7 +425,7 @@ test('página de automações: abre sem erros, mostra os exemplos e os pacotes, 
   const erros = vigiarErros(page);
   await page.goto('/automacoes/');
   await expect(page.locator('h1')).toContainText('com IA');
-  await expect(page.locator('#controlo .au-nv > li')).toHaveCount(3);
+  await expect(page.locator('#controlo [role=tab]')).toHaveCount(3);
   await expect(page.locator('#exemplos .au-ex')).toHaveCount(4);
   await expect(page.locator('#pacotes .ws-pc')).toHaveCount(3);
   for (const id of ['controlo', 'exemplos', 'pacotes', 'como-comecamos', 'perguntas', 'diagnostico']) {
@@ -451,6 +451,51 @@ test('página de automações: abre sem erros, mostra os exemplos e os pacotes, 
   // o Tab chega ao botão final
   await page.locator('#diagnostico .k-mega').focus();
   await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
+test('níveis de controlo (automações): escolher um nível mostra a sua explicação, move o marcador e muda o exemplo', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/automacoes/');
+  const caixa = page.locator('#controlo .au-nv');
+  const niveis = caixa.locator('[role=tab]');
+  const paineis = caixa.locator('[role=tabpanel]');
+  const marcador = caixa.locator('.au-nv-m');
+  await caixa.scrollIntoViewIfNeeded();
+  // começa no primeiro nível
+  await expect(niveis.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(paineis.nth(0)).toBeVisible();
+  await expect(paineis.nth(1)).toBeHidden();
+  const antes = (await marcador.boundingBox())!;
+  // segundo nível: o separador, a explicação, a classe da caixa (é ela que muda os interruptores do exemplo)
+  await niveis.nth(1).click();
+  await expect(niveis.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(niveis.nth(0)).toHaveAttribute('aria-selected', 'false');
+  await expect(paineis.nth(1)).toBeVisible();
+  await expect(paineis.nth(0)).toBeHidden();
+  await expect(caixa).toHaveClass(/\bn1\b/);
+  // o marcador saiu de onde estava e parou junto ao nível escolhido
+  await expect.poll(async () => {
+    const m = (await marcador.boundingBox())!;
+    const n = (await niveis.nth(1).boundingBox())!;
+    return Math.abs(m.x - n.x) < 8 && m.y - n.y > 0 && m.y - n.y < 70 && (Math.abs(m.x - antes.x) > 40 || Math.abs(m.y - antes.y) > 40);
+  }).toBe(true);
+  // no exemplo, o que é de rotina passou a seguir sozinho e o pedido com valores continua à espera
+  const estado = (linha: number) => caixa.locator('.au-rg-l').nth(linha).locator('.au-rg-s').evaluate((el) => getComputedStyle(el).opacity);
+  await expect.poll(() => estado(0)).toBe('1');
+  await expect.poll(() => estado(2)).toBe('0');
+  // teclado: as setas mudam de nível e dão a volta
+  await page.keyboard.press('ArrowRight');
+  await expect(niveis.nth(2)).toBeFocused();
+  await expect(niveis.nth(2)).toHaveAttribute('aria-selected', 'true');
+  await expect(paineis.nth(2)).toBeVisible();
+  await expect.poll(() => estado(2)).toBe('1');
+  await page.keyboard.press('ArrowRight');
+  await expect(niveis.nth(0)).toBeFocused();
+  await expect(paineis.nth(0)).toBeVisible();
+  await expect(paineis.nth(2)).toBeHidden();
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largura, 'a página tem scroll horizontal').toBeLessThanOrEqual(0);
   expect(erros).toEqual([]);
 });
 

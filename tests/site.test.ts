@@ -283,6 +283,26 @@ describe('pedido de proposta', () => {
     }
   });
 
+  it('níveis de controlo (/automacoes/): três separadores, cada um com a sua explicação, nas duas línguas', () => {
+    for (const p of ['/automacoes/index.html', '/en/automacoes/index.html']) {
+      const sec = HTML[p].match(/<section id="controlo"[\s\S]*?<\/section>/)![0];
+      const separadores = [...sec.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map((m) => m[0]);
+      expect(separadores, p).toHaveLength(3);
+      expect(separadores.filter((s) => s.includes('aria-selected="true"')), p).toHaveLength(1);
+      separadores.forEach((s, i) => {
+        const painel = s.match(/aria-controls="([^"]+)"/)![1];
+        const nome = s.match(/ id="([^"]+)"/)![1];
+        expect(sec, `${p}: nível ${i + 1}`).toMatch(new RegExp(`<div[^>]*role="tabpanel"[^>]*id="${painel}"[^>]*aria-labelledby="${nome}"|<div[^>]*aria-labelledby="${nome}"[^>]*id="${painel}"|<div[^>]*id="${painel}"[^>]*aria-labelledby="${nome}"`));
+      });
+      // cada explicação tem texto a sério (não ficou vazia nem por traduzir)
+      const textos = [...sec.matchAll(/<p class="au-nv-dt">([^<]+)<\/p>/g)].map((m) => m[1]);
+      expect(textos, p).toHaveLength(3);
+      textos.forEach((t) => expect(t.length, p).toBeGreaterThan(120));
+      expect(sec.match(/class="au-rg-l/g), p).toHaveLength(3);
+    }
+    expect(HTML['/en/automacoes/index.html']).toContain('Level 2 of 3');
+  });
+
   it('há um só botão no site: o componente Botao.astro (ninguém desenha botões à parte)', () => {
     const pasta = join(import.meta.dirname, '..', 'src', 'components');
     for (const f of readdirSync(pasta).filter((n) => n.endsWith('.astro') && n !== 'Botao.astro')) {

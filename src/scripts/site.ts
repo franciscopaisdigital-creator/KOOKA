@@ -369,6 +369,57 @@ for (let i = 0; i < 5; i++) {
   };
 }
 
+// ------------------------------------------------------------------ níveis de controlo (automações)
+// Três separadores: o rato por cima, o clique, o toque e o foco escolhem o nível; as setas mudam de nível.
+// O marcador desliza para o nível escolhido: --kx/--ky dizem onde está o botão desse nível dentro da lista
+// (lado a lado no computador, uns por baixo dos outros no telemóvel). O exemplo ao lado muda só com CSS,
+// pela classe n0/n1/n2 da caixa.
+function initNiveis() {
+  const caixa = $('.au-nv');
+  const marcador = caixa && $('.au-nv-m', caixa);
+  if (!caixa || !marcador) return;
+  const niveis = $$<HTMLButtonElement>('[role=tab]', caixa);
+  const paineis = $$('[role=tabpanel]', caixa);
+  let atual = Math.max(0, niveis.findIndex((n) => n.classList.contains('on')));
+  const colocar = (animado: boolean) => {
+    if (!animado) marcador.style.transition = 'none';
+    // de pé (níveis uns por baixo dos outros), a explicação aberta fica sempre depois do nível escolhido:
+    // a posição final do nível é a soma das alturas dos níveis que estão antes dele
+    const dePe = getComputedStyle(niveis[0].parentElement!).display === 'contents';
+    const y = niveis.slice(0, atual).reduce((soma, n) => soma + n.offsetHeight, 0);
+    marcador.style.setProperty('--kx', (dePe ? 0 : niveis[atual].offsetLeft) + 'px');
+    marcador.style.setProperty('--ky', (dePe ? y : 0) + 'px');
+    if (!animado) { void marcador.offsetWidth; marcador.style.transition = ''; }
+  };
+  const escolher = (i: number) => {
+    if (i === atual) return;
+    atual = i;
+    niveis.forEach((n, j) => {
+      n.classList.toggle('on', j === i);
+      n.setAttribute('aria-selected', String(j === i));
+      n.tabIndex = j === i ? 0 : -1;
+    });
+    paineis.forEach((p, j) => p.classList.toggle('on', j === i));
+    caixa.className = caixa.className.replace(/\bn\d\b/, 'n' + i);
+    colocar(true);
+  };
+  const comRato = window.matchMedia('(hover: hover)');
+  niveis.forEach((n, i) => {
+    n.addEventListener('click', () => escolher(i));
+    n.addEventListener('focus', () => escolher(i));
+    n.addEventListener('mouseenter', () => { if (comRato.matches) escolher(i); });
+    n.addEventListener('keydown', (e) => {
+      const para = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: niveis.length - 1 }[e.key];
+      if (para === undefined) return;
+      e.preventDefault();
+      niveis[(para + niveis.length) % niveis.length].focus();
+    });
+  });
+  colocar(false);
+  window.addEventListener('resize', () => colocar(false));
+  document.fonts?.ready.then(() => colocar(false));
+}
+
 // ------------------------------------------------------------------ quem somos
 function aplicarVista(sb: HTMLElement, v: 'duo' | 'd' | 'f') {
   sb.className = sb.className.replace(/\bv-(duo|d|f)\b/, 'v-' + v);
@@ -697,3 +748,4 @@ initFluxo();
 initFormulario();
 initPerguntas();
 initPacotes();
+initNiveis();

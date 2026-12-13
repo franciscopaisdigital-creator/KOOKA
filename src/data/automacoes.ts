@@ -10,12 +10,37 @@
 // Quem mudar uma frase tem de acrescentar a tradução a scripts/traducoes.json.
 import type { Pergunta } from './perguntas';
 
-/** Os três níveis de controlo. Escolhe-se em cada automação; começamos sempre pelo primeiro. */
-export interface Nivel { nome: string; texto: string; inicio?: boolean }
+/** Os três níveis de controlo. Escolhe-se em cada automação; começamos sempre pelo primeiro.
+    «texto» é a linha que está sempre à vista; «detalhe» é a explicação que aparece por baixo quando se escolhe o nível. */
+export interface Nivel { nome: string; texto: string; detalhe: string; inicio?: boolean }
 export const NIVEIS: Nivel[] = [
-  { nome: 'Aprovas tudo', texto: 'Nada sai sem o teu sim. É assim que começamos.', inicio: true },
-  { nome: 'Aprovas o que importa', texto: 'O que é de rotina segue sozinho. O que tem valores, reclamações ou dúvidas espera por ti.' },
-  { nome: 'A IA trata de tudo e avisa-te', texto: 'Faz tudo sozinha e manda-te um resumo.' },
+  {
+    nome: 'Aprovas tudo',
+    texto: 'Nada sai sem o teu sim. É assim que começamos.',
+    detalhe:
+      'A IA prepara tudo e deixa à tua espera: a resposta fica em rascunho no teu email, as linhas novas ficam por confirmar. Abres, alteras o que quiseres e és tu que dás o sim. Começamos sempre aqui, para veres como a IA trabalha antes de lhe dares mais espaço.',
+    inicio: true,
+  },
+  {
+    nome: 'Aprovas o que importa',
+    texto: 'O que é de rotina segue sozinho. O que tem valores, reclamações ou dúvidas espera por ti.',
+    detalhe:
+      'Dizes-nos o que é rotina no teu negócio, e isso passa a seguir sozinho: a resposta a uma boa avaliação, uma marcação na agenda. O que mexe com valores, uma reclamação ou um caso em que a IA tem dúvidas continua à espera do teu sim.',
+  },
+  {
+    nome: 'A IA trata de tudo e avisa-te',
+    texto: 'Faz tudo sozinha e manda-te um resumo.',
+    detalhe:
+      'Para as tarefas em que já confias no resultado. A IA faz o trabalho do princípio ao fim e manda-te um resumo, para saberes sempre o que saiu em teu nome. Há coisas que continuam a esperar por ti, como a resposta a uma avaliação negativa. E voltas a aprovar tudo quando quiseres.',
+  },
+];
+
+/** O exemplo ao lado dos níveis: três coisas do dia a dia e a partir de que nível (1, 2 ou 3) cada uma segue
+    sozinha. São casos dos exemplos desta página (avaliações, assistente, pedidos de orçamento). */
+export const NIVEIS_EXEMPLO: { tarefa: string; sozinhaNoNivel: 2 | 3 }[] = [
+  { tarefa: 'Resposta a uma avaliação de 5 estrelas', sozinhaNoNivel: 2 },
+  { tarefa: 'Marcação na tua agenda', sozinhaNoNivel: 2 },
+  { tarefa: 'Resposta a um pedido com valores', sozinhaNoNivel: 3 },
 ];
 
 export interface Exemplo {
