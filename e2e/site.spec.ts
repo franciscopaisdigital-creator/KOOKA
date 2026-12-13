@@ -167,3 +167,10 @@ test('a página 404 responde', async ({ page }) => {
   expect(r?.status()).toBe(404);
   await expect(page.locator('h1')).toContainText('não existe');
 });
+
+test('a página 404 em inglês responde nos endereços /en/', async ({ page }) => {
+  const r = await page.goto('/en/this-page-does-not-exist/');
+  expect(r?.status()).toBe(404);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('a', { hasText: 'Back' }).first()).toHaveAttribute('href', '/en/');
+});

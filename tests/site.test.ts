@@ -37,7 +37,7 @@ describe('páginas', () => {
   it('existem as páginas principais, em português e em inglês', () => {
     for (const p of ['/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
-      if (p !== '/404.html') expect(HTML['/en' + p], '/en' + p).toBeTruthy();
+      expect(HTML['/en' + p], '/en' + p).toBeTruthy();
     }
   });
 

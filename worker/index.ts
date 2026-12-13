@@ -5,7 +5,8 @@
 // ficheiro: é o caso de /api/diagnostico, para onde o formulário envia os dados, e de
 // /pedido/rever, a página onde revemos o rascunho da resposta antes de a enviar (só existe
 // com a automação ligada: ver worker/diagnostico.ts).
-// Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404.
+// Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404
+// (a inglesa, se o endereço começar por /en/).
 import { NEGOCIO_KOOKA, rascunhoLigado, tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
 import { tratarRevisao } from '../automacoes/resposta-pedidos/src/pedido';
 import { KOOKA } from '../automacoes/resposta-pedidos/src/negocios';
@@ -49,6 +50,12 @@ export default {
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const resposta = await env.ASSETS.fetch(request);
+    // Endereço inexistente na versão inglesa: a 404 em inglês, em vez da portuguesa
+    if (resposta.status === 404 && (pathname === '/en' || pathname.startsWith('/en/'))) {
+      const en = await env.ASSETS.fetch(new Request(new URL('/en/404', url), request));
+      if (en.ok) return new Response(en.body, { status: 404, headers: en.headers });
+    }
+    return resposta;
   },
 };
