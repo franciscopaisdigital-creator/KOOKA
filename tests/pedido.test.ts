@@ -454,4 +454,12 @@ describe('definições dos pedidos de proposta da KOOKA', () => {
     expect(NEGOCIOS.kooka.assuntoResposta).toBe('O seu pedido de diagnóstico · KOOKA');
     expect(NEGOCIOS.kooka.passoSeguinte).toContain('O diagnóstico chega a este email em até 2 dias úteis.');
   });
+
+  it('o diagnóstico também nunca diz «preço»: só «investimento» ou «valor» (13/12/2026)', () => {
+    const k = NEGOCIOS.kooka;
+    for (const frase of [k.processo, k.passoSeguinte, k.exemplo.resposta, ...k.faz, ...k.obrigatorias, ...k.seSobrar]) {
+      expect(frase).not.toMatch(/preços?/i);
+    }
+    expect(instrucoes(k)).toContain('Nunca escrevas a palavra "preço"');
+  });
 });

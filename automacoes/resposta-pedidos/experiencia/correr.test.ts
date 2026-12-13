@@ -58,12 +58,12 @@ function verificar(caso: Caso, analise: Analise): [string, boolean][] {
     ['Termina com a assinatura', r.trimEnd().endsWith((ingles && atelier.assinaturaEn) || atelier.assinatura)],
     ['Sem pontos de exclamação', !r.includes('!')],
     ['Cabe num ecrã (até 1100 caracteres)', r.length <= 1100],
-    // Pedidos de proposta: nunca a palavra "preço" e nada de diagnóstico (decisão de 13/12/2026).
+    // KOOKA: nunca a palavra "preço" (diagnóstico e proposta); nas propostas, nada de diagnóstico (13/12/2026).
+    ...(caso.negocio?.startsWith('kooka')
+      ? ([['Sem a palavra «preço»', !/\bpreços?\b|\bprice/i.test(r)]] as [string, boolean][])
+      : []),
     ...(caso.negocio === 'kooka-proposta'
-      ? ([
-          ['Sem a palavra «preço»', !/\bpreços?\b|\bprice/i.test(r)],
-          ['Não fala em diagnóstico', !/diagnóstico|\baudit\b/i.test(r)],
-        ] as [string, boolean][])
+      ? ([['Não fala em diagnóstico', !/diagnóstico|\baudit\b/i.test(r)]] as [string, boolean][])
       : []),
     ...(caso.porPreencher ? ([['Deixa a disponibilidade e o valor para o dono preencher', r.includes(POR_PREENCHER)]] as [string, boolean][]) : []),
     ...(caso.obrigatorio ? ([['Diz o que tem de dizer', caso.obrigatorio.every((p) => r.toLowerCase().includes(p.toLowerCase()))]] as [string, boolean][]) : []),
