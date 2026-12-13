@@ -1,0 +1,83 @@
+---
+// «Como funciona» desenhado como um percurso (versão nova, ao lado da atual: ver AutomacoesExemplos.astro).
+// Quatro passos ligados por uma linha: o que se recebe → a IA trabalha → tu aprovas → o resultado.
+// Cada passo: o ícone, o nome e o texto que já existe em data/automacoes.ts.
+//
+// Regras do desenho:
+//   - As ferramentas de terceiros (Gmail, Excel, Google, WhatsApp…) aparecem com o logótipo oficial, a cores
+//     (data/logotipos.ts). O que é nosso (o formulário do site, o serviço feito, a IA, o visto) é desenhado
+//     na nossa paleta. Nada de caixas, círculos ou fundos por trás dos ícones.
+//   - O símbolo da IA é o mesmo nos quatro percursos (a estrela do desenho ao lado do título, sem o quadrado).
+//   - «Tu aprovas» está em estado opcional (visto só em contorno, linhas a tracejado à volta): este passo muda
+//     com o nível de controlo que se escolhe. O contorno faz-se com dois traços: o de dentro tem a cor do fundo
+//     da secção (#071330).
+//   - O impulso que percorre a linha corre uma vez, quando a linha entra no ecrã (scripts/site.ts, initFluxo).
+import type { Exemplo } from '../data/automacoes';
+import { LOGOTIPOS, type IdLogotipo } from '../data/logotipos';
+
+interface Props { exemplo: Exemplo; n: number; versao?: string }
+const { exemplo: ex, n, versao } = Astro.props;
+
+const PASSOS = [
+  { chave: 'entra', nome: 'Recebido' },
+  { chave: 'ia', nome: 'A IA trabalha' },
+  { chave: 'tu', nome: 'Tu aprovas' },
+  { chave: 'sai', nome: 'Resultado' },
+] as const;
+
+type Nosso = 'formulario' | 'servico' | 'enviado' | 'estrela';
+type Icone = { logo: IdLogotipo; altura: number } | { nosso: Nosso };
+// O que se recebe e o resultado, por exemplo. Os dois passos do meio são iguais em todos.
+const ICONES: Record<string, { entra: Icone[]; sai: Icone[] }> = {
+  // o pedido vem do formulário do site do cliente → a resposta sai por email
+  pedidos: { entra: [{ nosso: 'formulario' }], sai: [{ logo: 'gmail', altura: 31 }, { nosso: 'enviado' }] },
+  // a fatura chega por email, em PDF → a folha de Excel
+  'pdf-excel': { entra: [{ logo: 'gmail', altura: 31 }, { logo: 'pdf', altura: 30 }], sai: [{ logo: 'excel', altura: 44 }] },
+  // um serviço acabado → a resposta à avaliação, no Google
+  avaliacoes: { entra: [{ nosso: 'servico' }], sai: [{ logo: 'google', altura: 38 }, { nosso: 'estrela' }] },
+  // a mensagem de um cliente → a marcação na agenda
+  assistente: { entra: [{ logo: 'whatsapp', altura: 40 }], sai: [{ logo: 'calendar', altura: 40 }] },
+};
+const icones = ICONES[ex.id];
+
+// Os logótipos trazem ids (gradientes); o mesmo logótipo pode aparecer mais de uma vez na página.
+let conta = 0;
+const corpo = (id: IdLogotipo) => {
+  const p = `af${n}${conta++}`;
+  return LOGOTIPOS[id].corpo
+    .replace(/\bid="([^"]+)"/g, `id="${p}$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`)
+    .replace(/href="#([^"]+)"/g, `href="#${p}$1"`);
+};
+const largura = (id: IdLogotipo, altura: number) => Math.round((altura * LOGOTIPOS[id].l) / LOGOTIPOS[id].a * 10) / 10;
+---
+<ol class="af" data-versao={versao}>
+{PASSOS.map((p, i) => (
+<li class:list={{ 'af-op': p.chave === 'tu' }}>
+<div class="af-top">
+<span class="af-ic">
+{(p.chave === 'entra' || p.chave === 'sai') && icones[p.chave].map((ic) => 'logo' in ic ? (
+<svg role="img" aria-label={LOGOTIPOS[ic.logo].nome} width={largura(ic.logo, ic.altura)} height={ic.altura} viewBox={`0 0 ${LOGOTIPOS[ic.logo].l} ${LOGOTIPOS[ic.logo].a}`} set:html={corpo(ic.logo)}></svg>
+) : ic.nosso === 'formulario' ? (
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="#DCE6F5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="6.5" width="31" height="27" rx="3"></rect><path d="M4.5 13.5h31M10.5 19h8"></path><rect x="10.5" y="22.5" width="19" height="5.5" rx="1" fill="#006ADC" stroke="none"></rect></svg>
+) : ic.nosso === 'servico' ? (
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="#DCE6F5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="8.5" width="29" height="26" rx="3"></rect><path d="M5.5 15.5h29M13 5v6.5M27 5v6.5M14.5 25l4.2 4.2 7.3-8.4"></path></svg>
+) : ic.nosso === 'enviado' ? (
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DCE6F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5L10.7 13.3M21.5 2.5l-6.8 19-4-8.2-8.2-4z"></path></svg>
+) : (
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FBBC04"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"></path></svg>
+))}
+{p.chave === 'ia' && (
+<svg aria-hidden="true" width="38" height="38" viewBox="0 0 14 14"><path d="M7 0l1.7 5.3L14 7l-5.3 1.7L7 14l-1.7-5.3L0 7l5.3-1.7z" fill="#006ADC"></path></svg>
+)}
+{p.chave === 'tu' && (
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 21.5l7.5 7.5L31.5 12" stroke="#5A9DEE" stroke-width="7.4"></path><path d="M8.5 21.5l7.5 7.5L31.5 12" stroke="#071330" stroke-width="4.2"></path></svg>
+)}
+</span>
+{i < PASSOS.length - 1 && <span class="af-ln" aria-hidden="true"><i></i></span>}
+</div>
+<span class="af-t">{p.nome}</span>
+<p>{ex.passos[p.chave]}</p>
+</li>
+))}
+</ol>

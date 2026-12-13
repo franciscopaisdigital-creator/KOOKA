@@ -13,19 +13,33 @@ src/
   layouts/Base.astro     <head>, fontes, SEO e o contentor de todas as páginas
   pages/
     index.astro          página inicial (a ordem das secções)
+    websites.astro       página de websites: pacotes, planos mensais e como funciona
+    automacoes.astro     página de automações: nível de controlo, quatro exemplos, pacotes e como começamos
     diagnostico/         página do pedido + página de agradecimento (envio sem JavaScript)
+    proposta/            pedido de proposta (/proposta/?pacote=<id>): o mesmo formulário, em modo «proposta»,
+                         + a sua página de agradecimento. Não está no menu: chega-se pelos botões dos pacotes
     404.astro, robots.txt.ts
   components/            uma secção por ficheiro: Nav, Hero, Diagnostico, Projetos, EmSintonia,
-                         PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario
+                         PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario,
+                         as da página de websites (WebsitesTopo, WebsitesPacotes, WebsitesPlanos,
+                         WebsitesComoFunciona) e as da página de automações (AutomacoesTopo,
+                         AutomacoesControlo, AutomacoesExemplos, AutomacoesPacotes, AutomacoesComoComecamos;
+                         ExemploDesenho traz os desenhos dos quatro exemplos da página inicial)
   data/
     perguntas.ts         as perguntas frequentes (a secção e os dados estruturados saem desta lista)
-    schema.ts            dados estruturados schema.org (Organization, WebSite e FAQPage) do <head>
+    websites.ts          a página de websites: pacotes, planos, passos e perguntas (texto e valores)
+    automacoes.ts        a página de automações: níveis, exemplos, pacotes, passos e perguntas
+    pacotes.ts           os sete pacotes que se podem pedir em /proposta/ (junta os de websites.ts e os de
+                         automacoes.ts, sem repetir nomes nem valores); os ids são únicos entre os dois serviços
+    schema.ts            dados estruturados schema.org do <head>: Organization, WebSite e FAQPage;
+                         nas páginas de serviços, mais um Service com uma oferta por pacote (e por plano)
   styles/site.css        todos os estilos (computador, telemóvel até 699px, formulário)
   scripts/site.ts        todas as interações, sem bibliotecas
 public/img/              fotografias e capturas dos projetos
 worker/
   index.ts               serve o site e encaminha /api/diagnostico
-  diagnostico.ts         recebe o formulário: guarda no Notion e avisa por email (Resend)
+  diagnostico.ts         recebe o formulário, nos dois modos (diagnóstico e pedido de proposta):
+                         guarda no Notion e avisa por email (Resend)
 ```
 
 Notas para quem mexe no código:
@@ -33,6 +47,13 @@ Notas para quem mexe no código:
 - Os componentes trazem os estilos inline, tal como saíram do design. Os estados (ativo, aberto, etc.) são classes que o `site.ts` liga e desliga; os elementos interativos estão marcados com `data-on-click="acao"` e `data-k-*="n"` (está explicado no topo do `site.ts`).
 - Na secção Peça a peça, os desenhos vivem dentro de cada item (como no telemóvel); no computador o script leva-os para o palco à direita.
 - O HTML não é comprimido (`compressHTML: false`): o editor de código desenhado na peça "Desenvolvimento" depende dos espaços.
+- A página de websites (`/websites/`) usa classes `ws-…` (parte 6 do `site.css`) em vez de estilos inline, com os mesmos valores do resto do site. Para mudar um valor ou uma frase, basta o `src/data/websites.ts` (e a tradução em `scripts/traducoes.json`).
+- As páginas de serviços estão em `SERVICOS` (`src/config.ts`). Na navegação, «Serviços» é um botão que abre um menu com uma ligação por página (`Nav.astro`; rato, clique e teclado, Esc fecha); no menu do telemóvel e no rodapé, as ligações estão todas à vista.
+- A página de automações (`/automacoes/`) é a secção de IA da página inicial, desenvolvida: os mesmos quatro exemplos e os mesmos desenhos (`ExemploDesenho.astro`, copiados de `IA.astro`: se um desenho mudar na página inicial, mudar também lá). Usa as classes `ws-…` da página de websites e as suas, `au-…` (parte 7 do `site.css`). O texto e os valores estão em `src/data/automacoes.ts`. Não se escreve que uma automação já funciona num cliente, nem jargão («workflow», «prompt», «agente»): há um teste que o confirma. O «Como funciona» de cada exemplo tem duas versões: a atual (texto com setas) e a nova (o percurso desenhado, `ExemploFluxo.astro`, com os logótipos oficiais de `src/data/logotipos.ts`). A nova e o seletor «← Atual · Nova →» só aparecem com `npm run dev`, que abre logo na nova (`?versao=atual` mostra a outra); o site construído mostra sempre a atual. Quando uma for escolhida, apaga-se a outra e o seletor.
+- Botões: há um só, o componente `src/components/Botao.astro` (`variante`: principal ou secundário; `tamanho`: normal, pequeno ou grande; `largo`; `seta`). O aspeto está no bloco «Botões» do `src/styles/site.css`. Um botão novo usa sempre este componente, nunca classes ou estilos escritos à parte (há um teste que o confirma).
+- Sombras: estão definidas num só sítio, no topo do `src/styles/site.css` (`--k-sombra-p`, `-m`, `-g` e as três dos botões). Os componentes usam `var(--k-sombra-…)`; para as afinar, muda-se só aí.
+- Tudo o que abre e fecha (perguntas frequentes, «O que inclui» dos pacotes) usa a mesma transição de altura, a do `initPerguntas` em `src/scripts/site.ts` (280 ms, `cubic-bezier(.2,.7,.2,1)`), e não pode fazer mexer o que está ao lado.
+- Regra de texto: nunca a palavra «preço» (nem «price»); usa-se «investimento» ou «valor». Há um teste que o confirma nas páginas de serviços, nas perguntas e no `llms.txt`.
 
 ## Trabalhar no computador
 
@@ -52,7 +73,7 @@ Para testar o envio do formulário no computador, copia `.dev.vars.example` para
 
 ## Testes
 
-- `tests/formulario.test.ts`: o worker do formulário com o Notion e o Resend simulados (pedido válido, sem website, sem chamada, campos em falta, robôs, outro site, serviços em baixo).
+- `tests/formulario.test.ts`: o worker do formulário com o Notion e o Resend simulados (pedido válido, sem website, sem chamada, campos em falta, robôs, outro site, serviços em baixo), e o pedido de proposta (tipo e pacote, pacote que não existe, tarefa obrigatória nas automações, emails próprios, colunas do Notion em falta).
 - `tests/worker.test.ts`: www → domínio principal, páginas e `/api/diagnostico`.
 - `tests/site.test.ts`: o site gerado — âncoras e ligações sem destino, imagens em falta, texto alternativo, ids repetidos, marcadores por preencher, title/description/canonical, sitemap e robots, formulário alinhado com o worker.
 - `e2e/site.spec.ts`: no Chromium, em computador (1440px) e telemóvel (Pixel 7): erros na consola, scroll horizontal, menu, interações das secções, formulário passo a passo e página 404.
@@ -88,7 +109,7 @@ O domínio está declarado em `wrangler.jsonc` (`kookadigital.com` e `www.kookad
    - `CLOUDFLARE_API_TOKEN`: o token do passo 3
    - `CLOUDFLARE_ACCOUNT_ID`: o Account ID (Cloudflare → Workers & Pages, na coluna da direita)
 5. **Primeira publicação.** GitHub → Actions → "Testar e publicar" → Run workflow (ou faz qualquer push para `main`).
-6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`, `TURNSTILE_SECRET` (secret). Na base de dados do Notion, liga a integração (••• → Connections).
+6. **Variáveis do formulário.** Cloudflare → Workers & Pages → `kooka` → Settings → Variables and Secrets (ver `.dev.vars.example`): `NOTION_TOKEN` (secret), `NOTION_DATA_SOURCE_ID`, `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `EMAIL_FROM`, `TURNSTILE_SECRET` (secret). Na base de dados do Notion, liga a integração (••• → Connections). A base de dados tem duas colunas de escolha única para o pedido de proposta, «Tipo» (Diagnóstico, Proposta) e «Pacote» (os nomes dos sete pacotes); se faltarem, o pedido guarda-se na mesma, sem elas. As notas de um pedido de proposta ficam escritas dentro da página do pedido.
 7. **Email.** No Resend, verifica `kookadigital.com` (os registos DNS vão para a Cloudflare) e preenche `EMAIL_FROM`, ex.: `KOOKA <ola@kookadigital.com>`.
 8. **Anti-robôs.** O formulário tem um campo-armadilha, ignora envios feitos em menos de 3 segundos e usa o Cloudflare Turnstile (widget "KOOKA — formulário de diagnóstico"; a chave do site está em `src/config.ts`, a secreta vai para `TURNSTILE_SECRET`). Na Cloudflare há ainda uma regra de rate limiting em `/api/diagnostico` (2 pedidos em 10 s por IP).
 

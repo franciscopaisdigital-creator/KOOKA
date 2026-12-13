@@ -36,6 +36,28 @@ document.addEventListener('click', (e) => {
   if (lingua?.classList.contains('open') && !(e.target as Element).closest('.k-lang')) menuLinguas(false);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menuLinguas(false); });
+// ------------------------------------------------------------------ menu «Serviços» (computador)
+// Abre com um clique ou com o teclado (o rato por cima é tratado no CSS). Fecha com Esc (o foco volta
+// ao botão), com um clique fora ou quando o foco sai do menu.
+const servicos = $('.k-srv');
+function menuServicos(aberto: boolean) {
+  if (!servicos) return;
+  servicos.classList.toggle('open', aberto);
+  $('.k-srvb', servicos)?.setAttribute('aria-expanded', String(aberto));
+}
+ACOES.toggleServicos = () => menuServicos(!servicos?.classList.contains('open'));
+document.addEventListener('click', (e) => {
+  if (servicos?.classList.contains('open') && !(e.target as Element).closest('.k-srv')) menuServicos(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !servicos?.classList.contains('open')) return;
+  const dentro = servicos.contains(document.activeElement);
+  menuServicos(false);
+  if (dentro) $('.k-srvb', servicos)?.focus();
+});
+servicos?.addEventListener('focusout', (e) => {
+  if (!servicos.contains(e.relatedTarget as Node | null)) menuServicos(false);
+});
 ACOES.closeMenu = () => menu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
 telemovel.addEventListener('change', () => menu(false));
@@ -85,6 +107,21 @@ function janelas(kooka: boolean, el: HTMLElement) {
 }
 ACOES.pickAntes = (el) => janelas(false, el);
 ACOES.pickKooka = (el) => janelas(true, el);
+
+// ------------------------------------------------------------------ página de websites: planos por mês ou por ano
+// O botão põe a classe .ano na secção e o CSS troca o valor que se vê (os dois estão sempre no HTML).
+function periodo(ano: boolean, el: HTMLElement) {
+  const sec = el.closest('section');
+  if (!sec) return;
+  sec.classList.toggle('ano', ano);
+  const [m, a] = $$('.k-seg', sec);
+  m?.classList.toggle('on', !ano);
+  a?.classList.toggle('on', ano);
+  m?.setAttribute('aria-pressed', String(!ano));
+  a?.setAttribute('aria-pressed', String(ano));
+}
+ACOES.pickMes = (el) => periodo(false, el);
+ACOES.pickAno = (el) => periodo(true, el);
 
 // ------------------------------------------------------------------ peça a peça
 // A secção fica presa ao topo enquanto se faz scroll por ela. Primeiro gesto (>40px): o título
@@ -283,7 +320,7 @@ function initPecas() {
 // ------------------------------------------------------------------ IA: cada linha corre uma vez
 // quando chega à altura dos olhos (o centro da linha passa ~45% do ecrã, a contar de cima).
 function initIA() {
-  const linhas = $$('article.k-ex');
+  const linhas = $$('.k-ex[data-k-ex]');
   if (!linhas.length) return;
   const verificar = () => {
     let faltam = 0;
@@ -298,6 +335,24 @@ function initIA() {
   document.addEventListener('scroll', verificar, { passive: true });
   window.addEventListener('resize', verificar);
   verificar();
+}
+
+// ------------------------------------------------------------------ automações: o percurso do «Como funciona»
+// O impulso percorre cada linha uma vez, quando ela entra no ecrã. No computador as três linhas entram juntas
+// e o CSS dá-lhes o atraso em sequência; no telemóvel (percurso na vertical) cada uma arranca quando aparece.
+// Sem movimento (prefers-reduced-motion), o CSS desliga a animação.
+function initFluxo() {
+  const linhas = $$('.af-ln');
+  if (!linhas.length || !('IntersectionObserver' in window)) return;
+  const obs = new IntersectionObserver(
+    (entradas) => entradas.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('go');
+      obs.unobserve(e.target);
+    }),
+    { rootMargin: '0px 0px -22% 0px' },
+  );
+  linhas.forEach((l) => obs.observe(l));
 }
 
 // ------------------------------------------------------------------ cinco passos
@@ -383,7 +438,12 @@ function initFormulario() {
   form.noValidate = true;
   const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
   const erro = $('.fd-err', form);
+  // O mesmo formulário serve o diagnóstico e o pedido de proposta (components/Formulario.astro).
+  const proposta = caixa.dataset.modo === 'proposta';
+  // Os passos são 0, 1 e 2. No pedido de proposta sem pacote no endereço há um passo antes, o -1:
+  // a escolha do pacote (no HTML, a classe «fsp» e o passo .fd-sp).
   let passo = 0;
+  let primeiro = 0; // até onde o «Voltar» recua
   // Anti-robôs: quanto tempo passou desde que a página abriu (o worker ignora envios em menos de 3 s)
   // e um token novo do Turnstile depois de cada tentativa (cada token só serve uma vez).
   const inicio = performance.now();
@@ -391,12 +451,61 @@ function initFormulario() {
 
   const irPara = (n: number) => {
     passo = n;
-    caixa.className = caixa.className.replace(/\bfs\d\b/, 'fs' + n);
+    caixa.className = caixa.className.replace(/\bfs[\dp]\b/, n < 0 ? 'fsp' : 'fs' + n);
     caixa.scrollIntoView({ block: 'start', behavior: semAnimacao.matches ? 'auto' : 'smooth' });
-    $<HTMLElement>('.fd-s' + n + ' .fd-in', form)?.focus({ preventScroll: true });
+    // o foco vai para o primeiro campo à vista (no pedido de proposta, há campos que só aparecem nas automações)
+    $$<HTMLElement>('.fd-s' + n + ' .fd-in', form).find((c) => c.offsetParent !== null)?.focus({ preventScroll: true });
   };
+
+  // ---- pedido de proposta: o pacote
+  // Cada pacote é um botão de escolha (name="pacote") no passo da escolha. O que está escolhido decide:
+  // a linha «Pacote: …» por cima do formulário, e se o passo 2 pede a tarefa a automatizar (só nas automações).
+  const pacotes = $$<HTMLInputElement>('input[name="pacote"]', form);
+  const pacoteEscolhido = () => pacotes.find((r) => r.checked);
+  const mostrarPacote = () => {
+    const r = pacoteEscolhido();
+    const servico = r?.dataset.servico;
+    caixa.classList.toggle('pk', !!r);
+    caixa.classList.toggle('sv-web', servico === 'websites');
+    caixa.classList.toggle('sv-auto', servico === 'automacoes');
+    campo('tarefa').required = servico === 'automacoes';
+    const cartao = r?.closest('label');
+    if (!r || !cartao) return;
+    // o nome e o investimento vêm do próprio cartão, que já está na língua da página
+    $('[data-pk-nome]', caixa)!.textContent = $('.fd-pko-c', cartao)!.textContent;
+    $('[data-pk-inv]', caixa)!.textContent = $('.fd-pko-i', cartao)!.textContent;
+    $<HTMLAnchorElement>('[data-pk-trocar]', caixa)!.href = (emIngles ? '/en' : '') + r.dataset.trocar;
+  };
+  // /proposta/?pacote=<id>: se o id for de um pacote que existe, fica escolhido
+  const pacoteDoEndereco = () => {
+    const id = new URLSearchParams(location.search).get('pacote');
+    const r = pacotes.find((x) => x.value === id);
+    if (r) r.checked = true;
+    mostrarPacote();
+    return !!r;
+  };
+  if (proposta) {
+    pacotes.forEach((r) => r.addEventListener('change', () => {
+      mostrarPacote();
+      // o endereço acompanha a escolha: quem recarregar ou partilhar a página fica no mesmo pacote
+      history.replaceState(null, '', '?pacote=' + r.value);
+    }));
+    if (pacoteDoEndereco()) {
+      caixa.className = caixa.className.replace(/\bfs[\dp]\b/, 'fs0');
+    } else {
+      passo = primeiro = -1;
+      caixa.classList.add('esc'); // veio pela escolha: o primeiro passo ganha um «Voltar»
+    }
+  }
+
   // valida só os campos visíveis do passo atual
   const passoValido = () => {
+    if (passo < 0) {
+      if (pacoteEscolhido()) return true;
+      pacotes[0]?.focus();
+      pacotes[0]?.reportValidity();
+      return false;
+    }
     const campos = $$<HTMLInputElement | HTMLTextAreaElement>('.fd-s' + passo + ' .fd-in', form)
       .filter((c) => c.offsetParent !== null);
     for (const c of campos) {
@@ -412,7 +521,7 @@ function initFormulario() {
   };
 
   ACOES.next = () => { if (passoValido()) irPara(Math.min(2, passo + 1)); };
-  ACOES.back = () => irPara(Math.max(0, passo - 1));
+  ACOES.back = () => irPara(Math.max(primeiro, passo - 1));
 
   ACOES.toggleSite = (el) => {
     const sem = !caixa.classList.contains('nosite');
@@ -450,14 +559,19 @@ function initFormulario() {
     campo('atividade').required = false;
     campo('telemovel').required = true;
     novoTurnstile();
-    irPara(0);
+    // no pedido de proposta, o pacote volta a ser o do endereço (limpar o formulário desmarcou-o)
+    irPara(proposta && !pacoteDoEndereco() ? -1 : 0);
   };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    // Enter num campo antes do último passo: avança, em vez de enviar o formulário a meio
+    if (passo < 2) { ACOES.next(form, e); return; }
     if (caixa.classList.contains('busy') || !passoValido()) return;
     const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
     dados.objetivos = $$<HTMLButtonElement>('.fd-chip.on', form).map((c) => c.value);
+    // pedido de proposta de um website: a tarefa a automatizar não se pede, por isso não segue
+    if (proposta && caixa.classList.contains('sv-web')) dados.tarefa = '';
     dados.tempo = Math.round(performance.now() - inicio);
     caixa.classList.add('busy');
     caixa.classList.remove('senderr');
@@ -501,13 +615,14 @@ document.addEventListener('focusin', (e) => {
 });
 $$('[data-on-enter]').forEach((el) => el.addEventListener('mouseenter', (e) => ACOES[el.dataset.onEnter!]?.(el, e)));
 
-// ------------------------------------------------------------------ perguntas
-// Os <details> abrem e fecham com uma transição de altura. Sem JavaScript, ou com
-// movimento reduzido, abrem e fecham como sempre.
+// ------------------------------------------------------------------ acordeões
+// Os <details> (perguntas frequentes e «O que inclui» dos pacotes) abrem e fecham com uma
+// transição de altura. Sem JavaScript, ou com movimento reduzido, abrem e fecham como sempre.
+// Regra do site: tudo o que abre e fecha usa esta mesma transição (280 ms, cubic-bezier(.2,.7,.2,1)).
 function initPerguntas() {
   const DURACAO = 280;
   const CURVA = 'cubic-bezier(.2,.7,.2,1)';
-  $$<HTMLDetailsElement>('.k-faq details').forEach((d) => {
+  $$<HTMLDetailsElement>('.k-faq details, details.ws-inc').forEach((d) => {
     const resumo = $<HTMLElement>('summary', d);
     if (!resumo) return;
     let anim: Animation | null = null;
@@ -536,9 +651,49 @@ function initPerguntas() {
   });
 }
 
+// ------------------------------------------------------------------ pacotes (/websites/)
+// Com tudo fechado, os cartões de cada linha têm a mesma altura. Para que nada mude de sítio quando
+// se abre o «O que inclui» de um deles (nem nesse, nem nos outros), cada cartão guarda a folga que
+// lhe falta para chegar ao mais alto da linha (--ws-folga, usada no CSS por baixo da frase «para quem é»).
+function initPacotes() {
+  const lista = $<HTMLElement>('.ws-pcs');
+  if (!lista) return;
+  const cartoes = $$<HTMLElement>('.ws-pc', lista);
+  const igualar = () => {
+    cartoes.forEach((c) => c.style.removeProperty('--ws-folga'));
+    lista.style.alignItems = 'start'; // para medir a altura que cada cartão tem por si
+    const linhas = new Map<number, { cartao: HTMLElement; altura: number }[]>();
+    cartoes.forEach((cartao) => {
+      // a altura do cartão fechado: se o «O que inclui» estiver aberto, desconta-se a parte aberta
+      const d = $<HTMLDetailsElement>('details', cartao);
+      const resumo = d && $<HTMLElement>('summary', d);
+      const aberto = d && resumo && d.open ? d.getBoundingClientRect().height - resumo.getBoundingClientRect().height : 0;
+      const caixa = cartao.getBoundingClientRect();
+      const topo = Math.round(caixa.top + window.scrollY);
+      if (!linhas.has(topo)) linhas.set(topo, []);
+      linhas.get(topo)!.push({ cartao, altura: caixa.height - aberto });
+    });
+    lista.style.alignItems = '';
+    linhas.forEach((linha) => {
+      const maxima = Math.max(...linha.map((x) => x.altura));
+      linha.forEach((x) => x.cartao.style.setProperty('--ws-folga', `${Math.max(0, maxima - x.altura)}px`));
+    });
+  };
+  igualar();
+  let largura = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === largura) return;
+    largura = window.innerWidth;
+    igualar();
+  });
+  document.fonts?.ready.then(igualar);
+}
+
 initSintonia();
 initPecas();
 initQuemSomos();
 initIA();
+initFluxo();
 initFormulario();
 initPerguntas();
+initPacotes();

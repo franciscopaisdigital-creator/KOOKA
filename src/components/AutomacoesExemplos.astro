@@ -1,0 +1,136 @@
+---
+// Os quatro exemplos da página inicial, um por bloco, na mesma faixa escura. Cada bloco: o título e o problema,
+// o desenho com a animação que já existe (components/ExemploDesenho.astro) e, por baixo, o detalhe:
+// como funciona em quatro passos (texto com setas), o que fica de fora de propósito e o pacote em que se encaixa.
+// O texto vem de data/automacoes.ts.
+//
+// VERSÕES do «Como funciona»: a atual (texto com setas) e a nova (o percurso desenhado, ExemploFluxo.astro).
+// A nova e o seletor «← Atual · Nova →» só existem em desenvolvimento (npm run dev): no site construído sai
+// sempre a atual, mesmo que este ramo seja junto à main. Em desenvolvimento a página abre na nova (é a que
+// está em revisão); a escolha fica no endereço (?versao=atual ou ?versao=nova).
+// Quando uma das duas for a escolhida, apaga-se a outra e o seletor.
+import ExemploDesenho from './ExemploDesenho.astro';
+import ExemploFluxo from './ExemploFluxo.astro';
+import { EXEMPLOS, PACOTES_AUTOMACOES } from '../data/automacoes';
+const pacote = (id: string) => PACOTES_AUTOMACOES.find((p) => p.id === id)!;
+const PASSOS = [
+  { chave: 'entra', nome: 'Recebido' },
+  { chave: 'ia', nome: 'A IA trabalha' },
+  { chave: 'tu', nome: 'Tu aprovas' },
+  { chave: 'sai', nome: 'Resultado' },
+] as const;
+const numero = (n: number) => String(n).padStart(2, '0');
+const DEV = import.meta.env.DEV;
+---
+<section id="exemplos" class="k-dark au-exs" data-sec="a3-exemplos">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<div class="au-exs-top">
+<p class="k-eye ws-mono au-eye">Quatro exemplos, passo a passo</p>
+<h2 class="ws-h2">O que a IA faz e o que fica de fora.</h2>
+{DEV && (
+<div class="au-vs" data-nosnippet>
+<style is:inline>
+[data-versao][hidden]{display:none!important}
+.au-vs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:36px 0 0}
+.au-vs-d{font-size:13px;color:#A3AEC0}
+.au-vs-c{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 4px;box-shadow:inset 0 0 0 1px rgba(148,192,245,.32);border-radius:10px}
+.au-vs button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:7px;background:none;color:#94C0F5;font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.au-vs button:hover{background:rgba(148,192,245,.14);color:#FFFFFF}
+.au-vs button:focus-visible{outline:2px solid #94C0F5;outline-offset:1px}
+.au-vs-n{min-width:132px;text-align:center;color:#FFFFFF;white-space:nowrap}
+.au-vs-n b{font-weight:500;color:#A3AEC0}
+</style>
+<div class="au-vs-c" role="group" aria-label="Versão do «Como funciona» (só em desenvolvimento)">
+<button type="button" data-au-vs="-1" aria-label="Versão anterior">←</button>
+<span class="ws-mono au-vs-n" aria-live="polite"><b>Versão ·</b> <span data-au-vs-nome>Nova</span></span>
+<button type="button" data-au-vs="1" aria-label="Versão seguinte">→</button>
+</div>
+<span class="au-vs-d">Só em desenvolvimento · também com as setas ← → do teclado</span>
+<script is:inline>
+(() => {
+  const VERSOES = ['atual', 'nova'];
+  const NOMES = { atual: 'Atual', nova: 'Nova' };
+  const pedida = new URL(location.href).searchParams.get('versao');
+  let v = VERSOES.includes(pedida) ? pedida : 'nova';
+  const mostrar = (gravar) => {
+    // o exemplo que está a meio do ecrã fica no mesmo sítio depois da troca (as versões não têm a mesma altura)
+    const meio = innerHeight / 2;
+    const ancora = [...document.querySelectorAll('.au-det')].sort((a, b) => Math.abs(a.getBoundingClientRect().top - meio) - Math.abs(b.getBoundingClientRect().top - meio))[0];
+    const antes = ancora && gravar ? ancora.getBoundingClientRect().top : null;
+    document.querySelectorAll('[data-versao]').forEach((el) => { el.hidden = el.dataset.versao !== v; });
+    if (antes !== null) scrollBy({ top: ancora.getBoundingClientRect().top - antes, behavior: 'instant' });
+    document.querySelector('[data-au-vs-nome]').textContent = NOMES[v];
+    if (!gravar) return;
+    const u = new URL(location.href);
+    u.searchParams.set('versao', v);
+    history.replaceState(null, '', u);
+  };
+  const andar = (passo) => {
+    v = VERSOES[(VERSOES.indexOf(v) + passo + VERSOES.length) % VERSOES.length];
+    mostrar(true);
+  };
+  document.querySelectorAll('[data-au-vs]').forEach((b) => b.addEventListener('click', () => andar(Number(b.dataset.auVs))));
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') andar(-1);
+    if (e.key === 'ArrowRight') andar(1);
+  });
+  // as versões vêm depois do seletor no HTML: mostra-se a escolhida logo que a página estiver lida
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mostrar(false)); else mostrar(false);
+})();
+</script>
+</div>
+)}
+</div>
+
+
+{EXEMPLOS.map((ex, i) => (
+<article class="au-ex" id={`exemplo-${ex.id}`}>
+
+<div class="k-ex" data-k-ex={i} style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) 88px minmax(0, 3fr); gap: 16px 24px; align-items: center">
+<div>
+<p class="ws-mono au-ex-n" aria-hidden="true">{numero(i + 1)}</p>
+<h3 class="au-ex-t">{ex.titulo}</h3>
+<p class="au-ex-p">{ex.problema}</p>
+</div>
+<ExemploDesenho n={i as 0 | 1 | 2 | 3} />
+</div>
+
+<div class="au-det">
+<h4 class="ws-mono au-lb">Como funciona</h4>
+<ol class="au-fl" data-versao={DEV ? 'atual' : undefined} hidden={DEV ? true : undefined}>
+{PASSOS.map((p) => (
+<li><span class="au-fl-t">{p.nome}</span><p>{ex.passos[p.chave]}</p></li>
+))}
+</ol>
+{DEV && <ExemploFluxo exemplo={ex} n={i} versao="nova" />}
+</div>
+
+<div class="au-base">
+<div class="au-fora">
+<h4 class="ws-mono au-lb">Fica de fora, de propósito</h4>
+<ul>
+{ex.fora.map((f) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg><span>{f}</span></li>
+))}
+</ul>
+</div>
+<div class="au-pac">
+<h4 class="ws-mono au-lb">Pacote</h4>
+<a class="k-tl k-fw k-fl" href="#pacotes">{pacote(ex.pacote).nome}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+</div>
+
+{ex.prova && (
+<div class="au-prova">
+<p class="au-prova-t"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{ex.prova}</span></p>
+{ex.estudo && <p class="au-prova-e">{ex.estudo}</p>}
+</div>
+)}
+
+</article>
+))}
+
+</div>
+</section>

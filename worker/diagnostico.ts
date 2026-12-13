@@ -1,4 +1,5 @@
-// Recebe o formulário de diagnóstico (POST /api/diagnostico).
+// Recebe o formulário de diagnóstico e o do pedido de proposta (os dois em POST /api/diagnostico).
+// É o mesmo formulário em dois modos: o campo «tipo» diz qual é.
 // Corre no Worker da Cloudflare (ver worker/index.ts), não no browser.
 // O que faz, por esta ordem:
 //   1. valida os campos (e descarta spam óbvio);
@@ -12,6 +13,10 @@
 //   negocio, website | sem_site=sim + atividade, objetivos[], tarefa, nome, email,
 //   ligar=sim|nao, telemovel (obrigatório com ligar=sim), empresa_site (armadilha para robôs),
 //   tempo (ms desde que a página abriu), cf-turnstile-response (token do Cloudflare Turnstile).
+// No pedido de proposta (tipo=proposta) vêm também:
+//   pacote (o id de um pacote de src/data/pacotes.ts, obrigatório),
+//   tarefa (a tarefa a automatizar: obrigatória nos pacotes de automações) e notas (opcional).
+//   Não traz objetivos[].
 // O pedido conta como recebido se ficar guardado no Notion OU se o aviso por email seguir;
 // se nenhum dos dois funcionar, quem preencheu vê um erro e não fica a pensar que enviou.
 //
@@ -38,6 +43,8 @@
 
 import { registarPedido, type Armazem } from '../automacoes/resposta-pedidos/src/pedido';
 import { KOOKA } from '../automacoes/resposta-pedidos/src/negocios';
+
+import { PACOTES_PROPOSTA, type PacoteProposta } from '../src/data/pacotes';
 
 export interface Env {
   NOTION_TOKEN?: string;
@@ -79,6 +86,19 @@ const REMETENTE_DE_TESTE = 'KOOKA <onboarding@resend.dev>';
 const VERSAO_NOTION = '2026-03-11';
 
 type Lang = 'pt' | 'en';
+type Tipo = 'diagnostico' | 'proposta';
+
+// Os nomes dos pacotes em inglês, para os emails a quem pediu a proposta numa página inglesa.
+// São os do dicionário do site (scripts/traducoes.json); um teste confirma que não se afastam.
+export const PACOTES_EN: Record<string, string> = {
+  'landing-page': 'Landing page',
+  website: 'Website',
+  'website-que-capta-clientes': 'Website that wins clients',
+  'website-a-medida': 'Custom website',
+  'automacao-simples': 'Simple automation',
+  'automacao-varios-passos': 'Multi-step automation',
+  'automacao-a-medida': 'Custom system',
+};
 
 // Mensagens para quem preenche o formulário, na língua da página de onde veio.
 const MSG = {
@@ -89,6 +109,8 @@ const MSG = {
     nome: 'Diz-nos o teu nome.',
     email: 'Confirma o email.',
     telemovel: 'Falta o teu número. Se preferires só o email, desliga a opção da chamada.',
+    pacote: 'Escolhe um pacote.',
+    tarefa: 'Diz-nos que tarefa queres automatizar.',
     recusado: 'Pedido recusado.',
     lerFormulario: 'Não conseguimos ler o formulário.',
     porCorrigir: 'Há campos por corrigir.',
@@ -104,6 +126,8 @@ const MSG = {
     nome: 'Tell us your name.',
     email: 'Please check the email address.',
     telemovel: "Your number is missing. If you'd rather stick to email, turn off the call option.",
+    pacote: 'Choose a package.',
+    tarefa: 'Tell us which task you want to automate.',
     recusado: 'Request refused.',
     lerFormulario: "We couldn't read the form.",
     porCorrigir: 'Some fields need fixing.',
@@ -116,6 +140,11 @@ const MSG = {
 
 interface Pedido {
   lang: Lang;
+  tipo: Tipo;
+  /** Só no pedido de proposta: o pacote pedido. */
+  pacote: PacoteProposta | null;
+  /** Só no pedido de proposta: o que mais devemos saber (opcional). */
+  notas: string;
   negocio: string;
   semSite: boolean;
   website: string;
@@ -162,9 +191,19 @@ function normalizarUrl(valor: string): string | null {
   }
 }
 
-function validar(campos: Record<string, unknown>, lang: Lang): { pedido?: Pedido; erros: Erros } {
+function validar(campos: Record<string, unknown>, lang: Lang, tipo: Tipo): { pedido?: Pedido; erros: Erros } {
   const erros: Erros = {};
   const m = MSG[lang];
+
+  // Pedido de proposta: o pacote tem de ser um dos que existem; nas automações, a tarefa é obrigatória.
+  // No diagnóstico não há pacote: se vier algum, ignora-se.
+  let pacote: PacoteProposta | null = null;
+  const tarefa = texto(campos.tarefa, 4000);
+  if (tipo === 'proposta') {
+    pacote = PACOTES_PROPOSTA.find((p) => p.id === campos.pacote) ?? null;
+    if (!pacote) erros.pacote = m.pacote;
+    else if (pacote.servico === 'automacoes' && tarefa.length < 2) erros.tarefa = m.tarefa;
+  }
 
   const negocio = texto(campos.negocio, 160);
   if (negocio.length < 2) erros.negocio = m.negocio;
@@ -203,12 +242,15 @@ function validar(campos: Record<string, unknown>, lang: Lang): { pedido?: Pedido
     erros,
     pedido: {
       lang,
+      tipo,
+      pacote,
+      notas: tipo === 'proposta' ? texto(campos.notas, 4000) : '',
       negocio,
       semSite,
       website,
       atividade,
-      objetivos: [...new Set(objetivos)],
-      tarefa: texto(campos.tarefa, 4000),
+      objetivos: tipo === 'proposta' ? [] : [...new Set(objetivos)],
+      tarefa,
       nome,
       email,
       ligar,
@@ -244,6 +286,16 @@ async function turnstileValido(token: string, ip: string | null, segredo: string
 const richText = (valor: string) =>
   (valor.match(/[\s\S]{1,2000}/g) ?? []).map((parte) => ({ text: { content: parte } }));
 
+// As duas colunas do pedido de proposta («Tipo» e «Pacote», as duas de escolha única).
+// Vão à parte porque são mais novas do que a base de dados: se alguém as apagar ou lhes mudar o nome,
+// o pedido guarda-se na mesma, sem elas (ver guardarNoNotion).
+function colunasDaProposta(pedido: Pedido): Record<string, unknown> {
+  return {
+    Tipo: { select: { name: pedido.tipo === 'proposta' ? 'Proposta' : 'Diagnóstico' } },
+    ...(pedido.pacote ? { Pacote: { select: { name: pedido.pacote.nomeCompleto } } } : {}),
+  };
+}
+
 async function guardarNoNotion(pedido: Pedido, env: Env): Promise<boolean> {
   if (!env.NOTION_TOKEN || !env.NOTION_DATA_SOURCE_ID) return false;
 
@@ -261,15 +313,30 @@ async function guardarNoNotion(pedido: Pedido, env: Env): Promise<boolean> {
   if (pedido.atividade) propriedades['O que faz e onde'] = { rich_text: richText(pedido.atividade) };
   if (pedido.tarefa) propriedades['Tarefa que rouba tempo'] = { rich_text: richText(pedido.tarefa) };
 
-  const resposta = await fetch('https://api.notion.com/v1/pages', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.NOTION_TOKEN}`,
-      'Notion-Version': VERSAO_NOTION,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ parent: { data_source_id: env.NOTION_DATA_SOURCE_ID }, properties: propriedades }),
-  });
+  // As notas do pedido de proposta não têm coluna: ficam escritas dentro da página do pedido.
+  const corpo = pedido.notas
+    ? { children: [{ object: 'block', type: 'paragraph', paragraph: { rich_text: richText(`Notas: ${pedido.notas}`) } }] }
+    : {};
+
+  const criar = (properties: Record<string, unknown>) =>
+    fetch('https://api.notion.com/v1/pages', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.NOTION_TOKEN}`,
+        'Notion-Version': VERSAO_NOTION,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ parent: { data_source_id: env.NOTION_DATA_SOURCE_ID }, properties, ...corpo }),
+    });
+
+  let resposta = await criar({ ...propriedades, ...colunasDaProposta(pedido) });
+  if (resposta.status === 400) {
+    // O Notion recusa o pedido inteiro se uma coluna não existir. Para não perder o pedido por causa
+    // das duas colunas novas, tenta-se outra vez sem elas (um 400 não chega a criar nada, por isso
+    // não há pedidos em duplicado).
+    console.error('Notion recusou o pedido; segunda tentativa sem «Tipo» e «Pacote»:', await resposta.text());
+    resposta = await criar(propriedades);
+  }
   if (!resposta.ok) {
     console.error('Notion:', resposta.status, await resposta.text());
     return false;
@@ -299,7 +366,41 @@ async function enviarEmail(
   return true;
 }
 
+const tabela = (linhas: [string, string][]) =>
+  '<table cellpadding="6" style="font-family:Arial,sans-serif;font-size:15px;border-collapse:collapse">' +
+  linhas
+    .map(
+      ([campo, valor]) =>
+        `<tr><td style="color:#44546B;vertical-align:top;white-space:nowrap">${escapar(campo)}</td>` +
+        `<td style="color:#0A1B3D;white-space:pre-wrap">${escapar(valor)}</td></tr>`,
+    )
+    .join('') +
+  '</table>';
+
+// Aviso de um pedido de proposta: o pacote à cabeça, e sem as perguntas que só o diagnóstico faz.
+function avisoDeProposta(pedido: Pedido, pacote: PacoteProposta) {
+  const linhas: [string, string][] = [
+    ['Pacote', `${pacote.nomeCompleto} (${pacote.investimento})`],
+    ['Negócio', pedido.negocio],
+    ['Website atual', pedido.semSite ? 'Ainda não tem website' : pedido.website],
+    ...(pedido.semSite ? [['O que faz e onde', pedido.atividade] as [string, string]] : []),
+    ...(pacote.servico === 'automacoes' ? [['Tarefa a automatizar', pedido.tarefa] as [string, string]] : []),
+    ['Notas', pedido.notas || '—'],
+    ...(pedido.lang === 'en' ? [['Língua', 'inglês (respondam em inglês)'] as [string, string]] : []),
+    ['Nome', pedido.nome],
+    ['Email', pedido.email],
+    ['Ligar para marcar a conversa', pedido.ligar ? 'Sim' : 'Não, só email'],
+    ['Telemóvel', pedido.telemovel || '—'],
+  ];
+  return {
+    subject: `Pedido de proposta: ${pacote.nomeCompleto} — ${pedido.negocio}${pedido.ligar ? ' (ligar)' : ''}`,
+    text: linhas.map(([campo, valor]) => `${campo}: ${valor}`).join('\n'),
+    html: tabela(linhas),
+  };
+}
+
 function avisoInterno(pedido: Pedido) {
+  if (pedido.pacote) return avisoDeProposta(pedido, pedido.pacote);
   const linhas: [string, string][] = [
     ['Negócio', pedido.negocio],
     ['Website atual', pedido.semSite ? 'Ainda não tem website' : pedido.website],
@@ -315,16 +416,39 @@ function avisoInterno(pedido: Pedido) {
   return {
     subject: `Pedido de diagnóstico: ${pedido.negocio}${pedido.ligar ? ' (ligar)' : ''}`,
     text: linhas.map(([campo, valor]) => `${campo}: ${valor}`).join('\n'),
-    html:
-      '<table cellpadding="6" style="font-family:Arial,sans-serif;font-size:15px;border-collapse:collapse">' +
-      linhas
-        .map(
-          ([campo, valor]) =>
-            `<tr><td style="color:#44546B;vertical-align:top;white-space:nowrap">${escapar(campo)}</td>` +
-            `<td style="color:#0A1B3D;white-space:pre-wrap">${escapar(valor)}</td></tr>`,
-        )
-        .join('') +
-      '</table>',
+    html: tabela(linhas),
+  };
+}
+
+const corpoDoEmail = (paragrafos: string[]) => ({
+  text: paragrafos.join('\n\n'),
+  html:
+    '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px">' +
+    paragrafos.map((p) => `<p style="margin:0 0 16px">${escapar(p).replace(/\n/g, '<br>')}</p>`).join('') +
+    '</div>',
+});
+
+// Confirmação de um pedido de proposta. Em português, na terceira pessoa (sem «tu» nem «você»).
+function confirmacaoDeProposta(pedido: Pedido, pacote: PacoteProposta) {
+  const primeiroNome = pedido.nome.split(/\s+/)[0];
+  const paragrafos = pedido.lang === 'en' ? [
+    `Hello, ${primeiroNome}.`,
+    `We've received your proposal request for the ${PACOTES_EN[pacote.id] ?? pacote.nomeCompleto} package.`,
+    "We'll reply within 1 working day to book a 20-minute call; the proposal with a fixed quote follows after that." +
+      (pedido.ligar ? " We'll call the number you left us." : ''),
+    "If you'd like to add anything, just reply to this email.",
+    'Francisco and Diogo\nKOOKA',
+  ] : [
+    `Olá, ${primeiroNome}.`,
+    `Recebemos o seu pedido de proposta para o pacote ${pacote.nomeCompleto}.`,
+    'Respondemos em 1 dia útil para marcar uma conversa de 20 minutos; a proposta com valor fechado segue depois.' +
+      (pedido.ligar ? ' Ligamos para o número que nos deixou.' : ''),
+    'Se quiser acrescentar alguma coisa, basta responder a este email.',
+    'Francisco e Diogo\nKOOKA',
+  ];
+  return {
+    subject: pedido.lang === 'en' ? 'Proposal request received' : 'Pedido de proposta recebido',
+    ...corpoDoEmail(paragrafos),
   };
 }
 
@@ -348,6 +472,7 @@ export function textoDoDiagnostico(pedido: Pedido): string {
 
 // Confirmação para quem preencheu (só sai com domínio verificado no Resend).
 function confirmacao(pedido: Pedido) {
+  if (pedido.pacote) return confirmacaoDeProposta(pedido, pedido.pacote);
   const primeiroNome = pedido.nome.split(/\s+/)[0];
   const paragrafos = pedido.lang === 'en' ? [
     `Hello, ${primeiroNome}.`,
@@ -366,17 +491,21 @@ function confirmacao(pedido: Pedido) {
   ];
   return {
     subject: pedido.lang === 'en' ? 'Audit request received' : 'Pedido de diagnóstico recebido',
-    text: paragrafos.join('\n\n'),
-    html:
-      '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px">' +
-      paragrafos.map((p) => `<p style="margin:0 0 16px">${escapar(p).replace(/\n/g, '<br>')}</p>`).join('') +
-      '</div>',
+    ...corpoDoEmail(paragrafos),
   };
 }
 
 // ---------------------------------------------------------------- resposta
 
-function responder(request: Request, estado: number, corpo: { ok: boolean; mensagem?: string; erros?: Erros }, lang: Lang = 'pt') {
+function responder(
+  request: Request,
+  estado: number,
+  corpo: { ok: boolean; mensagem?: string; erros?: Erros },
+  lang: Lang = 'pt',
+  tipo: Tipo = 'diagnostico',
+) {
+  // A página de onde veio o pedido: /diagnostico/ ou /proposta/ (em inglês, com /en à frente).
+  const pagina = `${lang === 'en' ? '/en' : ''}/${tipo === 'proposta' ? 'proposta' : 'diagnostico'}/`;
   // O formulário envia por fetch e pede JSON. Sem JavaScript, o browser envia o formulário
   // normalmente: aí respondemos com um redirecionamento ou com uma página simples de erro.
   if ((request.headers.get('accept') ?? '').includes('application/json')) {
@@ -386,7 +515,7 @@ function responder(request: Request, estado: number, corpo: { ok: boolean; mensa
     });
   }
   if (corpo.ok) {
-    return new Response(null, { status: 303, headers: { Location: lang === 'en' ? '/en/diagnostico/obrigado/' : '/diagnostico/obrigado/' } });
+    return new Response(null, { status: 303, headers: { Location: `${pagina}obrigado/` } });
   }
   const detalhes = [corpo.mensagem, ...Object.values(corpo.erros ?? {})].filter(Boolean) as string[];
   return new Response(
@@ -395,7 +524,7 @@ function responder(request: Request, estado: number, corpo: { ok: boolean; mensa
       '<body style="font-family:Arial,sans-serif;max-width:560px;margin:15vh auto;padding:0 24px;color:#0A1B3D">' +
       `<h1 style="font-size:28px">${MSG[lang].falhaTitulo}</h1>` +
       `<ul>${detalhes.map((d) => `<li>${escapar(d)}</li>`).join('')}</ul>` +
-      `<p><a href="${lang === 'en' ? '/en/diagnostico/' : '/diagnostico/'}" style="color:#006ADC">${MSG[lang].falhaVoltar}</a></p></body></html>`,
+      `<p><a href="${pagina}" style="color:#006ADC">${MSG[lang].falhaVoltar}</a></p></body></html>`,
     { status: estado, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   );
 }
@@ -424,18 +553,20 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
 
   // A língua da página de onde veio o pedido decide a língua das respostas e dos emails.
   const lang: Lang = campos.lang === 'en' ? 'en' : 'pt';
+  // O modo do formulário: diagnóstico (por omissão) ou pedido de proposta.
+  const tipo: Tipo = campos.tipo === 'proposta' ? 'proposta' : 'diagnostico';
 
   // Campo-armadilha: está escondido, por isso só um robô o preenche.
   // Responde-se como se tivesse corrido bem, mas não se guarda nem se envia nada.
-  if (texto(campos.empresa_site, 200) !== '') return responder(request, 200, { ok: true }, lang);
+  if (texto(campos.empresa_site, 200) !== '') return responder(request, 200, { ok: true }, lang, tipo);
 
   // Preenchido depressa demais para ser uma pessoa: mesmo tratamento que a armadilha.
   const tempo = Number(campos.tempo);
-  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) return responder(request, 200, { ok: true }, lang);
+  if (Number.isFinite(tempo) && tempo > 0 && tempo < TEMPO_MINIMO_MS) return responder(request, 200, { ok: true }, lang, tipo);
 
-  const { pedido, erros } = validar(campos, lang);
+  const { pedido, erros } = validar(campos, lang, tipo);
   if (!pedido) {
-    return responder(request, 400, { ok: false, mensagem: MSG[lang].porCorrigir, erros }, lang);
+    return responder(request, 400, { ok: false, mensagem: MSG[lang].porCorrigir, erros }, lang, tipo);
   }
 
   // Cloudflare Turnstile: só é exigido quando a chave secreta está configurada.
@@ -443,7 +574,7 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
     const token = texto(campos['cf-turnstile-response'], 2048);
     const ip = request.headers.get('cf-connecting-ip');
     if (!token || !(await turnstileValido(token, ip, env.TURNSTILE_SECRET))) {
-      return responder(request, 403, { ok: false, mensagem: MSG[lang].robo }, lang);
+      return responder(request, 403, { ok: false, mensagem: MSG[lang].robo }, lang, tipo);
     }
   }
 
@@ -457,8 +588,8 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
   ]);
 
   if (!guardado && !avisado) {
-    console.error('Pedido de diagnóstico perdido: nem Notion nem email funcionaram.');
-    return responder(request, 502, { ok: false, mensagem: MSG[lang].geral }, lang);
+    console.error(`Pedido de ${tipo === 'proposta' ? 'proposta' : 'diagnóstico'} perdido: nem Notion nem email funcionaram.`);
+    return responder(request, 502, { ok: false, mensagem: MSG[lang].geral }, lang, tipo);
   }
 
   // Confirmação a quem preencheu: só com remetente de domínio verificado.
@@ -488,5 +619,5 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
     );
   }
 
-  return responder(request, 200, { ok: true }, lang);
+  return responder(request, 200, { ok: true }, lang, tipo);
 }
