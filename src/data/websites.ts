@@ -54,7 +54,7 @@ export const PACOTES: Pacote[] = [
     id: 'website',
     nome: 'Website',
     valor: 1000,
-    quem: 'O website completo de uma PME: apresenta o negócio, convence e traz pedidos de contacto.',
+    quem: 'O website de uma PME: apresenta o negócio, convence e traz pedidos de contacto.',
     factos: { paginas: 'até 5', prazo: '2 semanas', revisoes: '2 rondas' },
     inclui: [
       'Estratégia: o objetivo do site e o texto',
