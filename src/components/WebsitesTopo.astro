@@ -1,6 +1,7 @@
 ---
 // Topo da página de websites: o mesmo desenho do topo da página inicial (carris, sobretítulo, título com
 // a moldura de seleção, botão principal), sem a animação. Por baixo do botão, a linha discreta do WhatsApp.
+import Botao from './Botao.astro';
 import ContactoDireto from './ContactoDireto.astro';
 ---
 <section id="topo" data-sec="w1-topo" class="ws-topo">
@@ -13,7 +14,7 @@ import ContactoDireto from './ContactoDireto.astro';
 
 <p class="k-sub" style="font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #44546B; text-wrap: balance; margin: 28px 0 0; max-width: 720px">Quatro pacotes e dois planos mensais, com o que cada um inclui e quanto custa.</p>
 
-<a class="k-btn" data-cta="websites-topo" href="/diagnostico/" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 40px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), var(--k-sombra-botao); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap; margin-top: 48px">Pedir diagnóstico gratuito</a>
+<Botao data-cta="websites-topo" href="/diagnostico/" style="margin-top: 48px">Pedir diagnóstico gratuito</Botao>
 
 <ContactoDireto style="margin-top: 24px; text-align: center" />
 

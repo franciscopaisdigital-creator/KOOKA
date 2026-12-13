@@ -310,9 +310,9 @@ test('página inicial: os botões dos pacotes ficam por baixo do Peça a peça e
   expect(await fim.evaluate((el) => el.previousElementSibling?.id)).toBe('servicos');
   expect(await page.locator('#servicos .pp-fim').count()).toBe(0);
   await fim.scrollIntoViewIfNeeded();
-  await expect(fim.locator('.k-b2')).toHaveText(['Ver pacotes de websites', 'Ver pacotes de automações']);
+  await expect(fim.locator('.k-btn2')).toHaveText(['Ver pacotes de websites', 'Ver pacotes de automações']);
   await expect(fim.locator('.pp-fim-n a')).toHaveAttribute('href', '/diagnostico/');
-  await fim.locator('.k-b2').nth(1).click();
+  await fim.locator('.k-btn2').nth(1).click();
   await expect(page).toHaveURL(/\/automacoes\/#pacotes$/);
 });
 

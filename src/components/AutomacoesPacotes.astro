@@ -6,6 +6,7 @@
 import { PACOTES_AUTOMACOES } from '../data/automacoes';
 import { hrefProposta } from '../data/pacotes';
 import { euros } from '../data/websites';
+import Botao from './Botao.astro';
 ---
 <section id="pacotes" data-sec="a4-pacotes" class="ws-sec ws-cinza">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
@@ -32,7 +33,7 @@ import { euros } from '../data/websites';
 ))}
 </ul>
 </details>
-<a class:list={['ws-pc-cta', { 'ws-pc-cta-on': p.destaque }]} id={`pacote-${p.id}-pedir`} aria-labelledby={`pacote-${p.id}-pedir pacote-${p.id}-nome`} href={hrefProposta(p.id)}>Pedir proposta</a>
+<Botao variante={p.destaque ? 'principal' : 'secundario'} largo class="ws-pc-cta" id={`pacote-${p.id}-pedir`} aria-labelledby={`pacote-${p.id}-pedir pacote-${p.id}-nome`} href={hrefProposta(p.id)}>Pedir proposta</Botao>
 </li>
 ))}
 </ul>

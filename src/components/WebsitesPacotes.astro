@@ -4,9 +4,10 @@
 // (com JavaScript, abre com a mesma transição das perguntas frequentes).
 // O «À medida» é de outra natureza (não tem valor nem factos): cartão em tracejado, sem fundo nem sombra,
 // com o caminho do levantamento no lugar dos factos.
-// Cada cartão acaba no botão «Pedir proposta» (→ /proposta/?pacote=<id>): em contorno, para não disputar o
-// botão do diagnóstico, que continua a ser a ação principal da página; cheio só no pacote em destaque.
+// Cada cartão acaba no botão «Pedir proposta» (→ /proposta/?pacote=<id>): o botão do site (Botao.astro),
+// principal no pacote em destaque e secundário (em contorno) nos outros.
 import { PACOTES, euros } from '../data/websites';
+import Botao from './Botao.astro';
 import { hrefProposta } from '../data/pacotes';
 ---
 <section id="pacotes" data-sec="w2-pacotes" class="ws-sec ws-cinza">
@@ -51,7 +52,7 @@ import { hrefProposta } from '../data/pacotes';
 </dl>
 )}
 {p.nota && <p class="ws-lev-n">{p.nota}</p>}
-<a class:list={['ws-pc-cta', { 'ws-pc-cta-on': p.destaque }]} id={`pacote-${p.id}-pedir`} aria-labelledby={`pacote-${p.id}-pedir pacote-${p.id}-nome`} href={hrefProposta(p.id)}>Pedir proposta</a>
+<Botao variante={p.destaque ? 'principal' : 'secundario'} largo class="ws-pc-cta" id={`pacote-${p.id}-pedir`} aria-labelledby={`pacote-${p.id}-pedir pacote-${p.id}-nome`} href={hrefProposta(p.id)}>Pedir proposta</Botao>
 </li>
 ))}
 </ul>

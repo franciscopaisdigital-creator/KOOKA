@@ -271,13 +271,29 @@ describe('pedido de proposta', () => {
         const cartoes = HTML[p].match(/<ul class="ws-pcs[\s\S]*?<p class="ws-nota"/)![0].split('<li class="ws-pc').slice(1);
         expect(cartoes, p).toHaveLength(ids.length);
         cartoes.forEach((cartao, i) => {
-          const botoes = [...cartao.matchAll(/<a class="ws-pc-cta[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+          const botoes = [...cartao.matchAll(/<a class="[^"]*\bws-pc-cta\b[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
           expect(botoes, `${p}: pacote ${ids[i]}`).toHaveLength(1);
           expect(botoes[0][1]).toBe(`${prefixo}/proposta/?pacote=${ids[i]}`);
           expect(botoes[0][2]).toBe(texto);
         });
-        // cheio só no pacote em destaque
-        expect(cartoes.filter((c) => c.includes('ws-pc-cta-on')), p).toHaveLength(1);
+        // o botão principal (azul) só no pacote em destaque; nos outros, o secundário
+        expect(cartoes.filter((c) => /<a class="k-btn [^"]*\bws-pc-cta\b/.test(c)), p).toHaveLength(1);
+        expect(cartoes.filter((c) => /<a class="k-btn2 [^"]*\bws-pc-cta\b/.test(c)), p).toHaveLength(ids.length - 1);
+      }
+    }
+  });
+
+  it('há um só botão no site: o componente Botao.astro (ninguém desenha botões à parte)', () => {
+    const pasta = join(import.meta.dirname, '..', 'src', 'components');
+    for (const f of readdirSync(pasta).filter((n) => n.endsWith('.astro') && n !== 'Botao.astro')) {
+      // nenhum outro componente escreve as classes do botão à mão
+      expect(ler(join(pasta, f)), f).not.toMatch(/class(:list)?=["{][^>]*\bk-(btn2?|btnnav|mega)\b/);
+    }
+    // e no site gerado nenhum botão traz o aspeto escrito no próprio elemento (só a margem pode ir no style)
+    for (const [p, html] of Object.entries(HTML)) {
+      for (const m of html.matchAll(/<(?:a|button) class="[^"]*\bk-btn2?\b[^"]*"[^>]*>/g)) {
+        const estilo = m[0].match(/ style="([^"]*)"/)?.[1] ?? '';
+        expect(estilo, `${p}: ${m[0]}`).toMatch(/^(margin-top: \d+px)?$/);
       }
     }
   });

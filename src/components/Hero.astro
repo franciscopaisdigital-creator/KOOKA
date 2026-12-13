@@ -1,3 +1,6 @@
+---
+import Botao from './Botao.astro';
+---
 <section id="topo" data-sec="01-hero" style="position: relative; padding: clamp(40px, 4.4vw, 60px) 0 150px; background: #FFFFFF; text-align: center">
 <div aria-hidden="true" class="k-rails" style="position: absolute; top: 0; bottom: 0; left: 50%; width: min(1200px, calc(100% - 64px)); transform: translateX(-50%); border-left: 1px solid rgba(0,106,220,0.14); border-right: 1px solid rgba(0,106,220,0.14); pointer-events: none"><span style="position: absolute; left: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span><span style="position: absolute; right: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span></div>
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center">
@@ -11,7 +14,7 @@
 
 <p class="k-sub" style="font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #44546B; text-wrap: pretty; margin: 24px 0 0; max-width: 620px"><span style="display: block">Além de estéticos, feitos para atrair clientes.</span> <span style="display: block">Tu tratas do teu negócio e nós tratamos do resto.</span></p>
 
-<a class="k-btn" data-cta="hero" href="/diagnostico/" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 40px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), var(--k-sombra-botao); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap; margin-top: 64px">Pedir diagnóstico gratuito</a>
+<Botao data-cta="hero" href="/diagnostico/" style="margin-top: 64px">Pedir diagnóstico gratuito</Botao>
 
 <p class="k-by" style="margin: 18px 0 0; font-size: 15px; line-height: 1.5; color: #2C3B56; text-align: center; text-wrap: balance; max-width: 600px"><span style="font-weight: 600; color: #0A1B3D">Sem compromisso:</span> analisamos o teu caso, como apareces no Google e onde a&nbsp;IA te pode ajudar.</p>
 
