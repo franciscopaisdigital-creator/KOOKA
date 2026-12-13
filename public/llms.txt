@@ -23,7 +23,7 @@
 - Automação simples: montagem a partir de 200 €, mensalidade a partir de 29 €/mês. Uma tarefa, uma ferramenta.
 - Automação com vários passos: montagem a partir de 400 €, mensalidade a partir de 49 €/mês. Liga várias ferramentas, com a aprovação do cliente onde ele quiser.
 - Sistema à medida: montagem a partir de 800 €, mensalidade a partir de 99 €/mês. Várias automações juntas, um assistente ou software interno. Começa por um levantamento.
-- A mensalidade inclui alojamento, IA, email, acompanhamento e correções. O investimento sobe com o número de passos, de ferramentas ligadas e de pedidos por mês, e fica escrito na proposta.
+- A mensalidade inclui alojamento, custos da IA, email, acompanhamento e correções. O investimento sobe se a automação tiver mais passos, mais ferramentas ligadas ou mais pedidos por mês, e fica escrito na proposta.
 - [Automações com IA](https://kookadigital.com/automacoes/)
 
 ## Como começar

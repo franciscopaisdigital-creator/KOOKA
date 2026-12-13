@@ -13,10 +13,10 @@ import ExemploFluxo from './ExemploFluxo.astro';
 import { EXEMPLOS, PACOTES_AUTOMACOES } from '../data/automacoes';
 const pacote = (id: string) => PACOTES_AUTOMACOES.find((p) => p.id === id)!;
 const PASSOS = [
-  { chave: 'entra', nome: 'Entra' },
-  { chave: 'ia', nome: 'A IA faz' },
+  { chave: 'entra', nome: 'Recebido' },
+  { chave: 'ia', nome: 'A IA trabalha' },
   { chave: 'tu', nome: 'Tu aprovas' },
-  { chave: 'sai', nome: 'Sai' },
+  { chave: 'sai', nome: 'Resultado' },
 ] as const;
 const numero = (n: number) => String(n).padStart(2, '0');
 const DEV = import.meta.env.DEV;
@@ -26,7 +26,7 @@ const DEV = import.meta.env.DEV;
 
 <div class="au-exs-top">
 <p class="k-eye ws-mono au-eye">Quatro exemplos, passo a passo</p>
-<h2 class="ws-h2">O que a IA faz, e o que fica de fora.</h2>
+<h2 class="ws-h2">O que a IA faz e o que fica de fora.</h2>
 {DEV && (
 <div class="au-vs" data-nosnippet>
 <style is:inline>

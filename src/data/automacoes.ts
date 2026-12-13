@@ -14,8 +14,8 @@ import type { Pergunta } from './perguntas';
 export interface Nivel { nome: string; texto: string; inicio?: boolean }
 export const NIVEIS: Nivel[] = [
   { nome: 'Aprovas tudo', texto: 'Nada sai sem o teu sim. É assim que começamos.', inicio: true },
-  { nome: 'Aprovas o que importa', texto: 'O rotineiro segue sozinho. O que tem valores, reclamações ou dúvidas espera por ti.' },
-  { nome: 'A IA trata e avisa-te', texto: 'Segue sozinha e recebes um resumo.' },
+  { nome: 'Aprovas o que importa', texto: 'O que é de rotina segue sozinho. O que tem valores, reclamações ou dúvidas espera por ti.' },
+  { nome: 'A IA trata de tudo e avisa-te', texto: 'Faz tudo sozinha e manda-te um resumo.' },
 ];
 
 export interface Exemplo {
@@ -43,7 +43,7 @@ export const EXEMPLOS: Exemplo[] = [
     passos: {
       entra: 'O pedido chega pelo formulário do teu site.',
       ia: 'Em menos de um minuto, prepara a resposta com as perguntas que faltam. Se nos deres a tua tabela de serviços e valores, junta também uma proposta.',
-      tu: 'Abres no telemóvel, alteras o que quiseres e envias. Ou segue sozinha, se for esse o nível que escolheste.',
+      tu: 'Abres no telemóvel, alteras o que quiseres e envias. Ou a resposta segue sozinha, se for esse o nível que escolheste.',
       sai: 'A resposta chega ao cliente em teu nome. O que ele responder vai para o teu email.',
     },
     fora: [
@@ -53,16 +53,16 @@ export const EXEMPLOS: Exemplo[] = [
     ],
     prova: 'Construímos e testámos esta automação com os pedidos de diagnóstico da própria KOOKA.',
     estudo:
-      'Num estudo de 2011 com 2.241 empresas dos EUA (Harvard Business Review), quem respondia a um pedido na primeira hora tinha quase 7 vezes mais probabilidade de avançar com o cliente.',
+      'Num estudo de 2011 com 2.241 empresas dos EUA (Harvard Business Review), as empresas que respondiam na primeira hora tinham quase 7 vezes mais hipóteses de chegar à conversa com o cliente.',
     pacote: 'varios-passos',
   },
   {
     id: 'pdf-excel',
-    titulo: 'Dados em PDF passados para o Excel, sem ninguém digitar',
+    titulo: 'Dados em PDF passados para o Excel, sem ninguém os escrever à mão',
     problema: 'Recebes faturas ou encomendas em PDF e passas os valores à mão para o Excel, linha a linha.',
     passos: {
       entra: 'Chega uma fatura ou uma encomenda em PDF.',
-      ia: 'Lê o documento e preenche a tua folha, uma linha por documento.',
+      ia: 'Lê o PDF e preenche a tua folha, uma linha por documento.',
       tu: 'Confirmas as linhas novas antes de entrarem nas tuas contas. Ou entram sozinhas, e recebes um resumo.',
       sai: 'A folha fica atualizada, e as tuas fórmulas fazem as contas.',
     },
@@ -78,8 +78,8 @@ export const EXEMPLOS: Exemplo[] = [
     problema: 'Os clientes ficam satisfeitos, mas poucos se lembram de deixar uma avaliação, e pedir uma a uma dá trabalho.',
     passos: {
       entra: 'Acabas um serviço.',
-      ia: 'Envia ao cliente uma mensagem a pedir a avaliação. Quando ela chega, escreve a resposta, no teu tom.',
-      tu: 'Aprovas a resposta, ou alteras primeiro. Ou é publicada sozinha, se for esse o nível que escolheste.',
+      ia: 'Envia ao cliente uma mensagem a pedir a avaliação. Quando a avaliação chega, escreve a resposta no teu tom.',
+      tu: 'Aprovas a resposta, tal como está ou com alterações. Ou é publicada sozinha, se for esse o nível que escolheste.',
       sai: 'A resposta fica publicada no teu perfil do Google.',
     },
     fora: [
@@ -126,7 +126,7 @@ export interface PacoteAutomacao {
 }
 
 /** Igual nos três pacotes: o que a mensalidade inclui. */
-export const NA_MENSALIDADE = 'Na mensalidade: alojamento, IA, email, acompanhamento e correções';
+export const NA_MENSALIDADE = 'Na mensalidade: alojamento, custos da IA, email, acompanhamento e correções';
 
 export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
   {
@@ -134,13 +134,13 @@ export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
     nome: 'Automação simples',
     montagem: 200,
     mes: 29,
-    quem: 'Uma tarefa, uma ferramenta, um gatilho.',
+    quem: 'Uma tarefa, numa ferramenta que já usas.',
     exemplos: 'Por exemplo: pedir e responder a avaliações no Google, ou passar dados de PDF para o Excel.',
     comeca: 'Diagnóstico gratuito',
     inclui: [
       'Uma automação, ligada a uma ferramenta que já usas',
       'Os textos no teu tom, aprovados por ti',
-      'Testes com exemplos antes de ligar',
+      'Testes com exemplos antes de pôr a funcionar',
       'O nível de controlo que escolheres',
       NA_MENSALIDADE,
     ],
@@ -159,7 +159,7 @@ export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
       'Várias ferramentas ligadas entre si',
       'A tua aprovação nos passos que escolheres',
       'Os textos no teu tom, aprovados por ti',
-      'Testes com exemplos antes de ligar',
+      'Testes com exemplos antes de pôr a funcionar',
       NA_MENSALIDADE,
     ],
   },
@@ -175,7 +175,7 @@ export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
       'Um levantamento de como trabalhas hoje',
       'Várias automações a trabalhar juntas',
       'A tua aprovação nos passos que escolheres',
-      'Testes com exemplos antes de ligar',
+      'Testes com exemplos antes de pôr a funcionar',
       NA_MENSALIDADE,
     ],
   },
@@ -186,9 +186,9 @@ export interface PassoAutomacao { passo: string; texto: string }
 export const PASSOS_AUTOMACOES: PassoAutomacao[] = [
   { passo: 'Pedes o diagnóstico gratuito', texto: 'Um formulário curto. A resposta chega ao teu email em 2 dias úteis, no máximo.' },
   { passo: 'Mapeamos o processo contigo', texto: 'Vemos como fazes a tarefa hoje, passo a passo, e onde a IA ajuda.' },
-  { passo: 'Montamos e testamos', texto: 'Antes de ligar, pomos a automação à prova com exemplos como os teus.' },
+  { passo: 'Montamos e testamos', texto: 'Antes de a pôr a funcionar, testamos a automação com exemplos como os teus.' },
   { passo: 'Escolhes o nível de controlo', texto: 'Decides o que passa por ti e aprovas os textos, para saírem no teu tom.' },
-  { passo: 'Ligamos', texto: 'A automação começa a trabalhar no teu negócio.' },
+  { passo: 'Pomos a funcionar', texto: 'A automação começa a trabalhar no teu negócio.' },
   { passo: 'Acompanhamos todos os meses', texto: 'Vemos como corre, corrigimos e afinamos. Está incluído na mensalidade.' },
 ];
 
@@ -196,7 +196,7 @@ export const PERGUNTAS_AUTOMACOES: Pergunta[] = [
   {
     pergunta: 'A IA responde sozinha aos meus clientes?',
     resposta:
-      'Só se quiseres. Começamos com tudo a passar por ti: nada sai sem o teu sim. Depois, escolhes o que passa a seguir sozinho, e mudas quando quiseres.',
+      'Só se quiseres. Começamos com tudo a passar por ti: nada sai sem o teu sim. Depois, escolhes o que passa a seguir sozinho e mudas quando quiseres.',
   },
   {
     pergunta: 'O que acontece aos dados dos meus clientes?',
