@@ -39,10 +39,12 @@
 //   SEGREDO_LINKS           segredo com que se assinam os links de "Rever e enviar"
 //   IA_MODELO               opcional: outro modelo
 // O rascunho vai para o NOTIFY_EMAIL. Para a IA seguem só o primeiro nome e o texto do pedido
-// (textoDoDiagnostico): o email e o telemóvel nunca saem daqui.
+// (textoDoDiagnostico ou textoDaProposta): o email e o telemóvel nunca saem daqui.
+// Os pedidos de proposta (tipo=proposta) usam as definições KOOKA_PROPOSTA: sem diagnóstico, a
+// resposta confirma o pacote e propõe marcar a conversa. Os de diagnóstico não mudam.
 
 import { registarPedido, type Armazem } from '../automacoes/resposta-pedidos/src/pedido';
-import { KOOKA } from '../automacoes/resposta-pedidos/src/negocios';
+import { KOOKA, KOOKA_PROPOSTA } from '../automacoes/resposta-pedidos/src/negocios';
 
 import { PACOTES_PROPOSTA, type PacoteProposta } from '../src/data/pacotes';
 
@@ -61,6 +63,8 @@ export interface Env {
 
 /** Chave das definições da KOOKA em automacoes/resposta-pedidos/src/negocios.ts. */
 export const NEGOCIO_KOOKA = 'kooka';
+/** Chave das definições dos pedidos de proposta da KOOKA (o mesmo ficheiro). */
+export const NEGOCIO_KOOKA_PROPOSTA = 'kooka-proposta';
 
 /** A automação só corre com o armazém, a chave da IA e o segredo dos links. */
 export const rascunhoLigado = (env: Env): env is Env & { PEDIDOS: Armazem } =>
@@ -470,6 +474,27 @@ export function textoDoDiagnostico(pedido: Pedido): string {
   ].join('\n');
 }
 
+/**
+ * O pedido de proposta num só texto, uma linha por campo, para a IA (definições KOOKA_PROPOSTA).
+ * Tal como no diagnóstico, não leva o nome, o email nem o telemóvel. O formato é o dos pedidos de
+ * teste p1 a p8 (automacoes/resposta-pedidos/experiencia/pedidos.json): mudar aqui é mudar lá.
+ */
+export function textoDaProposta(pedido: Pedido & { pacote: PacoteProposta }): string {
+  const numaLinha = (valor: string) => valor.replace(/\s+/g, ' ').trim();
+  const { pacote } = pedido;
+  return [
+    ...(pedido.lang === 'en' ? ['Língua do formulário: inglês'] : []),
+    `Pacote: ${pedido.lang === 'en' ? (PACOTES_EN[pacote.id] ?? pacote.nomeCompleto) : pacote.nomeCompleto}`,
+    `Serviço: ${pacote.servico === 'automacoes' ? 'automações' : 'websites'}`,
+    `Negócio: ${numaLinha(pedido.negocio)}`,
+    `Website atual: ${pedido.semSite ? 'ainda não tem' : pedido.website}`,
+    ...(pedido.semSite ? [`O que faz e onde: ${numaLinha(pedido.atividade)}`] : []),
+    ...(pacote.servico === 'automacoes' ? [`Tarefa a automatizar: ${numaLinha(pedido.tarefa) || 'não disse'}`] : []),
+    `O que devemos saber: ${numaLinha(pedido.notas) || 'não disse'}`,
+    `Para marcar a conversa: ${pedido.ligar ? 'prefere que liguemos' : 'prefere tratar por email'}`,
+  ].join('\n');
+}
+
 // Confirmação para quem preencheu (só sai com domínio verificado no Resend).
 function confirmacao(pedido: Pedido) {
   if (pedido.pacote) return confirmacaoDeProposta(pedido, pedido.pacote);
@@ -603,14 +628,22 @@ export async function tratarDiagnostico({ request, env, waitUntil }: Contexto): 
 
   // Automação interna: o rascunho da primeira resposta chega-nos por email, com o botão para
   // rever e enviar. Corre depois de responder a quem preencheu e nunca estraga o pedido.
+  // O pedido de proposta tem as suas próprias definições: sem diagnóstico, a resposta confirma o
+  // pacote e propõe a conversa. O diagnóstico segue exatamente como antes.
   if (rascunhoLigado(env)) {
+    const proposta = pedido.pacote ? { ...pedido, pacote: pedido.pacote } : null;
     waitUntil(
       registarPedido(
-        { nome: pedido.nome, email: pedido.email, telemovel: pedido.telemovel, mensagem: textoDoDiagnostico(pedido) },
+        {
+          nome: pedido.nome,
+          email: pedido.email,
+          telemovel: pedido.telemovel,
+          mensagem: proposta ? textoDaProposta(proposta) : textoDoDiagnostico(pedido),
+        },
         new URL(request.url).origin,
         { ...env, DONO_EMAIL: env.NOTIFY_EMAIL },
-        KOOKA,
-        NEGOCIO_KOOKA,
+        proposta ? KOOKA_PROPOSTA : KOOKA,
+        proposta ? NEGOCIO_KOOKA_PROPOSTA : NEGOCIO_KOOKA,
       )
         .then((guardado) => {
           if (!guardado) console.error('Rascunho da resposta: o armazém falhou, fica só o aviso habitual.');

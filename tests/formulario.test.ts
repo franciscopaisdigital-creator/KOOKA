@@ -389,6 +389,81 @@ describe('rascunho da primeira resposta', () => {
     expect(registos()[0]).toMatchObject({ estado: 'enviado', editada: true });
   });
 
+  // ---------- pedidos de proposta (desde 13/12/2026): definições próprias, sem diagnóstico
+  it('proposta de website: usa as definições da proposta e manda à IA o pacote, as notas e a preferência de contacto', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    const { estado } = await enviar(PROPOSTA, ligado(kv));
+    expect(estado).toBe(200);
+
+    const [registo] = registos();
+    expect(registo).toMatchObject({ negocio: 'kooka-proposta', estado: 'rascunho', nome: 'Ana Ribeiro' });
+    expect(registo.mensagem).toBe(
+      'Pacote: Website\nServiço: websites\nNegócio: Contabilidade Ribeiro\nWebsite atual: https://contabilidaderibeiro.pt/\n' +
+        'O que devemos saber: Cinco páginas, em português e inglês.\nPara marcar a conversa: prefere que liguemos',
+    );
+
+    const [chamada] = servicos.ia();
+    const sistema = String(chamada.corpo.system);
+    expect(sistema).toContain('pedido de proposta');
+    expect(sistema).toContain('Nunca escrevas a palavra "preço"');
+    expect(sistema).not.toContain('O diagnóstico chega a este email');
+    const enviado = JSON.stringify(chamada.corpo.messages);
+    expect(enviado).not.toContain('ana@exemplo.pt');
+    expect(enviado).not.toContain('912');
+
+    // O rascunho vem para nós; para o cliente só seguiu a confirmação de sempre.
+    expect(servicos.emails().some((e) => e.corpo.to === 'nos@kooka.test' && String(e.corpo.subject).startsWith('Pedido novo'))).toBe(true);
+    expect(servicos.emails().filter((e) => e.corpo.to === 'ana@exemplo.pt')).toHaveLength(1);
+  });
+
+  it('proposta de automação, em inglês e sem website: leva a tarefa, o nome inglês do pacote e o que o negócio faz', async () => {
+    const { kv, registos } = armazem();
+    simularComIA();
+    await enviar(
+      { ...PROPOSTA, lang: 'en', pacote: 'automacao-varios-passos', sem_site: 'sim', website: '', atividade: 'Guesthouse near Tomar', tarefa: 'Answer booking emails', notas: '', ligar: 'nao', telemovel: '' },
+      ligado(kv),
+    );
+    expect(registos()[0].mensagem).toBe(
+      'Língua do formulário: inglês\nPacote: Multi-step automation\nServiço: automações\nNegócio: Contabilidade Ribeiro\nWebsite atual: ainda não tem\n' +
+        'O que faz e onde: Guesthouse near Tomar\nTarefa a automatizar: Answer booking emails\nO que devemos saber: não disse\nPara marcar a conversa: prefere tratar por email',
+    );
+  });
+
+  it('proposta de ponta a ponta: aprovamos na página de revisão e o cliente recebe a resposta com o assunto da proposta', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    const env = ligado(kv);
+    await enviar(PROPOSTA, env);
+    const link = /https:\/\/kooka\.test\/pedido\/rever\?id=[0-9a-f-]{36}&s=[0-9a-f]{64}/.exec(
+      servicos.emails().find((e) => String(e.corpo.subject).startsWith('Pedido novo'))?.corpo.text ?? '',
+    )?.[0] ?? '';
+    const ambiente = { ...env, ASSETS: { fetch: async () => new Response('ficheiro') } } as never;
+    const ctx = { waitUntil() {} };
+    expect((await worker.fetch(new Request(link), ambiente, ctx)).status).toBe(200);
+
+    const aprovado = 'Olá, Ana,\n\nRecebemos o pedido de proposta para o pacote Website.\n\nCom os melhores cumprimentos,\nFrancisco e Diogo\nKOOKA';
+    const enviado = await worker.fetch(
+      new Request(link, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://kooka.test' }, body: JSON.stringify({ resposta: aprovado }) }),
+      ambiente,
+      ctx,
+    );
+    expect(enviado.status).toBe(200);
+    const resposta = servicos.emails().find((e) => e.corpo.subject === 'O seu pedido de proposta · KOOKA');
+    expect(resposta?.corpo.to).toBe('ana@exemplo.pt');
+    expect(resposta?.corpo.text).toBe(aprovado);
+    expect(registos()[0]).toMatchObject({ negocio: 'kooka-proposta', estado: 'enviado' });
+  });
+
+  it('o diagnóstico continua com as suas definições, mesmo que o pedido traga um pacote', async () => {
+    const { kv, registos } = armazem();
+    const servicos = simularComIA();
+    await enviar({ ...VALIDO, pacote: 'website' }, ligado(kv));
+    expect(registos()[0].negocio).toBe('kooka');
+    expect(registos()[0].mensagem.startsWith('Negócio: Contabilidade Ribeiro')).toBe(true);
+    expect(String(servicos.ia()[0].corpo.system)).toContain('O diagnóstico chega a este email em até 2 dias úteis.');
+  });
+
   it('robôs não chegam à IA', async () => {
     const { kv, registos } = armazem();
     const servicos = simularComIA();

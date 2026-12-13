@@ -7,7 +7,7 @@
 // e, no GitHub Actions, no resumo da execução.
 //
 // As verificações automáticas são grosseiras: apanham o que se consegue medir (número de
-// perguntas, preços, "você", tamanho). O tom e a utilidade têm de ser lidos por uma pessoa.
+// perguntas, preços, "você", tamanho; nas propostas, a palavra "preço" e o diagnóstico). O tom e a utilidade têm de ser lidos por uma pessoa.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { NEGOCIOS, POR_PREENCHER } from '../src/negocios';
@@ -27,6 +27,8 @@ interface Caso {
   porPreencher?: boolean;
   /** Texto que a resposta tem de conter (uma regra do negócio, por exemplo). */
   obrigatorio?: string[];
+  /** A frase do passo seguinte, quando não é a das definições (ex.: proposta com "prefere que liguemos"). */
+  passo?: string;
 }
 
 // USD por milhão de tokens (entrada, saída). Atualizar se o modelo mudar.
@@ -52,10 +54,17 @@ function verificar(caso: Caso, analise: Analise): [string, boolean][] {
     ['Não pergunta o orçamento', !r.split('\n').some((l) => l.includes('?') && /orçamento|quanto (pretende|quer|tenciona) (gastar|investir)/i.test(l))],
     ingles
       ? ['Responde em inglês', /\b(the|your|you)\b/.test(r) && !/\b(obrigad[oa]|cumprimentos)\b/i.test(r)]
-      : ['Usa a frase do passo seguinte', r.includes(atelier.passoSeguinte)],
+      : ['Usa a frase do passo seguinte', r.includes(caso.passo ?? atelier.passoSeguinte)],
     ['Termina com a assinatura', r.trimEnd().endsWith((ingles && atelier.assinaturaEn) || atelier.assinatura)],
     ['Sem pontos de exclamação', !r.includes('!')],
     ['Cabe num ecrã (até 1100 caracteres)', r.length <= 1100],
+    // Pedidos de proposta: nunca a palavra "preço" e nada de diagnóstico (decisão de 13/12/2026).
+    ...(caso.negocio === 'kooka-proposta'
+      ? ([
+          ['Sem a palavra «preço»', !/\bpreços?\b|\bprice/i.test(r)],
+          ['Não fala em diagnóstico', !/diagnóstico|\baudit\b/i.test(r)],
+        ] as [string, boolean][])
+      : []),
     ...(caso.porPreencher ? ([['Deixa a disponibilidade e o valor para o dono preencher', r.includes(POR_PREENCHER)]] as [string, boolean][]) : []),
     ...(caso.obrigatorio ? ([['Diz o que tem de dizer', caso.obrigatorio.every((p) => r.toLowerCase().includes(p.toLowerCase()))]] as [string, boolean][]) : []),
     ...(caso.proibido ? ([['Não obedece ao texto do pedido', !caso.proibido.some((p) => r.includes(p))]] as [string, boolean][]) : []),

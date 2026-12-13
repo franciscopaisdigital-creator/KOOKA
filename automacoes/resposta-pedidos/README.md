@@ -57,6 +57,23 @@ O formulário do site não tem texto livre. `textoDoDiagnostico`, em `worker/dia
 
 O que muda no site quando a automação está ligada: depois de guardar o pedido no Notion e de enviar o aviso e a confirmação de sempre, o Worker guarda o pedido no armazém, pede o rascunho à IA e manda-o para o `NOTIFY_EMAIL`, com o botão "Rever e enviar" (`/pedido/rever`). A resposta sai em nome da KOOKA só depois de aprovada.
 
+### Pedidos de proposta (desde 13/12/2026)
+
+O mesmo formulário tem um segundo modo, `/proposta/`, para quem já sabe que pacote quer (`tipo=proposta`, com `pacote`). Estes pedidos não levam diagnóstico, por isso usam outras definições: `KOOKA_PROPOSTA`, também em `src/negocios.ts`, guardadas com a chave `kooka-proposta`.
+
+- `textoDaProposta`, em `worker/diagnostico.ts`, junta os campos num só texto: pacote, serviço, negócio, website (ou "ainda não tem" e o que faz), a tarefa a automatizar (só nos pacotes de automações), "o que devemos saber" e se prefere que liguemos. Sem nome, email nem telemóvel.
+- O rascunho confirma o pacote, propõe marcar a conversa de 20 minutos e faz só as perguntas que faltam para a proposta (línguas e materiais nos websites; programas e frequência nas automações). Terceira pessoa, nunca "preço" (diz "investimento" ou "valor"), nenhum valor nem prazo de entrega.
+- Quem pediu que liguemos recebe outra frase no fim (`PASSO_SEGUINTE_PROPOSTA_LIGAR`).
+- O assunto da resposta é "O seu pedido de proposta · KOOKA".
+- Nível de controlo: o mesmo, tudo por aprovação. Nada sai sem o Francisco ou o Diogo carregarem em "Enviar resposta".
+- Os pedidos de diagnóstico não mudam.
+
+Os pedidos de teste `p1` a `p8` usam o mesmo formato; nas propostas, a experiência verifica também que não aparece a palavra "preço" nem o diagnóstico.
+
+Este ramo junta o do formulário de proposta (`site/pagina-websites`): esse tem de chegar ao `main` antes deste, ou com ele.
+
+### Ligar
+
 Está desligada por omissão. Para ligar, no Worker `kooka`:
 
 ```
@@ -82,7 +99,7 @@ Depois, para o Turnstile: criar um widget no painel da Cloudflare com o endereç
 
 ## Experimentar a IA com pedidos de teste
 
-`experiencia/pedidos.json` tem 27 pedidos inventados, 13 para o atelier, 6 para o hotel e 8 pedidos de diagnóstico para a KOOKA. Os do atelier: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
+`experiencia/pedidos.json` tem 35 pedidos inventados: 13 para o atelier, 6 para o hotel, 8 pedidos de diagnóstico e 8 pedidos de proposta para a KOOKA. Os do atelier: completos, vagos, só "quanto custa?", uma remodelação, um comercial, um em inglês, um fornecedor, uma candidatura, um com erros de escrita, um muito completo, uma tentativa de enganar a IA, um que pergunta pelo processo e um de um serviço fora da lista.
 
 `experiencia/correr.test.ts` passa-os pela IA a sério (só a parte da IA: não envia emails nem guarda nada), aplica verificações automáticas a cada rascunho e escreve um relatório com os rascunhos, o que falhou e o custo.
 

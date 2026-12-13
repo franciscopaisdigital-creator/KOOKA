@@ -3,9 +3,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tratarPedido, tratarRevisao, type Armazem, type Env, type Registo } from '../automacoes/resposta-pedidos/src/pedido';
 import { ATELIER } from '../automacoes/resposta-pedidos/src/atelier';
-import { lerAnalise } from '../automacoes/resposta-pedidos/src/ia';
+import { instrucoes, lerAnalise } from '../automacoes/resposta-pedidos/src/ia';
 import demo from '../automacoes/resposta-pedidos/src/index';
-import { NEGOCIOS, PALADIM, POR_PREENCHER } from '../automacoes/resposta-pedidos/src/negocios';
+import {
+  KOOKA_PROPOSTA,
+  NEGOCIOS,
+  PALADIM,
+  PASSO_SEGUINTE_PROPOSTA,
+  PASSO_SEGUINTE_PROPOSTA_LIGAR,
+  POR_PREENCHER,
+} from '../automacoes/resposta-pedidos/src/negocios';
 
 const RASCUNHO = 'Boa noite, Rui,\n\nObrigada pelo contacto.\n\n1. Em que freguesia fica o terreno?\n\nCom os melhores cumprimentos,\nAna Ferreira\nAtelier Exemplo';
 const ANALISE = {
@@ -413,6 +420,38 @@ describe('demonstração com o nome de um negócio verdadeiro (hotel)', () => {
     const request = new Request('https://demo.test/api/pedido?n=nao-existe', { method: 'POST', headers: { Origin: 'https://demo.test' }, body: '{}' });
     const resposta = await demo.fetch(request, ambiente(kv) as never, { waitUntil: () => {} });
     expect(resposta.status).toBe(404);
-    expect(Object.keys(NEGOCIOS)).toEqual(['', 'paladim-alagoamar', 'kooka']);
+    expect(Object.keys(NEGOCIOS)).toEqual(['', 'paladim-alagoamar', 'kooka', 'kooka-proposta']);
+  });
+});
+
+// Os pedidos de proposta da KOOKA (desde 13/12/2026): a resposta modelo é a referência de tom que
+// a IA copia, por isso tem de cumprir as regras que se pedem à IA.
+describe('definições dos pedidos de proposta da KOOKA', () => {
+  it('a resposta modelo cumpre as regras: terceira pessoa, sem «preço», sem valores, com o passo seguinte', () => {
+    const r = KOOKA_PROPOSTA.exemplo.resposta;
+    expect(r).not.toMatch(/preços?|\bvocês?\b|\btu\b|\bteu\b|diagnóstico|!/i);
+    expect(r).not.toMatch(/\d\s*(€|euros?\b|%)/i);
+    expect((r.match(/^\s*\d+[.)]\s/gm) ?? []).length).toBeLessThanOrEqual(3);
+    expect(r).toContain(PASSO_SEGUINTE_PROPOSTA);
+    expect(r.trimEnd().endsWith(KOOKA_PROPOSTA.assinatura)).toBe(true);
+    expect(KOOKA_PROPOSTA.assuntoResposta).not.toMatch(/diagnóstico/i);
+  });
+
+  it('as instruções dizem à IA que não há diagnóstico, que nunca escreve «preço» e como propor a conversa', () => {
+    const texto = instrucoes(KOOKA_PROPOSTA);
+    expect(texto).toContain('pedido de proposta');
+    expect(texto).toContain('Nunca escrevas a palavra "preço"');
+    expect(texto).toContain('não fales em diagnóstico');
+    expect(texto).toContain(PASSO_SEGUINTE_PROPOSTA);
+    expect(texto).toContain(PASSO_SEGUINTE_PROPOSTA_LIGAR);
+    // nada nas frases fixas que a IA copia leva valores nem a palavra proibida
+    for (const frase of [PASSO_SEGUINTE_PROPOSTA, PASSO_SEGUINTE_PROPOSTA_LIGAR, ...KOOKA_PROPOSTA.faz, KOOKA_PROPOSTA.processo]) {
+      expect(frase).not.toMatch(/preços?|\d\s*€/i);
+    }
+  });
+
+  it('o diagnóstico continua com as definições de antes', () => {
+    expect(NEGOCIOS.kooka.assuntoResposta).toBe('O seu pedido de diagnóstico · KOOKA');
+    expect(NEGOCIOS.kooka.passoSeguinte).toContain('O diagnóstico chega a este email em até 2 dias úteis.');
   });
 });

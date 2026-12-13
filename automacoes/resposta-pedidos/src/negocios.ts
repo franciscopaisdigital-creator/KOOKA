@@ -117,8 +117,82 @@ export const KOOKA: Atelier = {
   },
 };
 
+// Os pedidos de proposta da KOOKA (kookadigital.com/proposta/), desde 13/12/2026: quem já sabe que
+// pacote quer. Não levam diagnóstico. A resposta confirma o pacote, propõe marcar a conversa de
+// 20 minutos e faz só as perguntas que faltam para a proposta (sops/diagnostico.md, "Pedido direto").
+// Os campos chegam juntos num só texto, uma linha por campo (ver textoDaProposta em
+// worker/diagnostico.ts). Regras que vêm do cérebro: nunca "preço" (escrita/voz-e-tom.md), nenhum
+// valor na resposta (o investimento fechado só vem na proposta), tratamento na terceira pessoa.
+export const PASSO_SEGUINTE_PROPOSTA =
+  'Diga-nos que dia e hora lhe dão mais jeito para a conversa de 20 minutos, por telefone ou videochamada. A proposta, com o investimento fechado, segue depois da conversa.';
+export const PASSO_SEGUINTE_PROPOSTA_LIGAR =
+  'Diga-nos que dia e hora lhe dão mais jeito e ligamos para o número que nos deixou. A proposta, com o investimento fechado, segue depois da conversa.';
+
+export const KOOKA_PROPOSTA: Atelier = {
+  nome: 'KOOKA',
+  descricao: KOOKA.descricao,
+  quemAprova: KOOKA.quemAprova,
+  assinatura: KOOKA.assinatura,
+  assinaturaEn: KOOKA.assinaturaEn,
+  faz: [
+    'Websites, em quatro pacotes: Landing page (uma página), Website (até 5 páginas), Website que capta clientes (até 8 páginas, com resposta rápida aos pedidos e emails de seguimento) e Website à medida',
+    'Automações com IA, em três pacotes: Automação simples (uma tarefa, numa ferramenta que o negócio já usa), Automação com vários passos (liga várias ferramentas) e Sistema à medida (várias automações juntas, um assistente ou software interno)',
+    'Acompanhamento mensal depois do lançamento: alojamento e manutenção, com SEO e GEO à escolha',
+    'A proposta com o investimento fechado, enviada depois de uma conversa de 20 minutos',
+  ],
+  processo:
+    'Antes da proposta, falamos 20 minutos, por telefone ou videochamada, para confirmar o pacote e o âmbito: o que entra, o que fica de fora e os extras. Depois enviamos a proposta com o investimento fechado. Os pacotes à medida (Website à medida e Sistema à medida) começam por um levantamento, cujo valor é descontado se o projeto avançar. Num website não são precisas reuniões presenciais. Nas automações, os textos são aprovados pelo cliente e nada sai sem o "sim" dele.',
+  pedidoE: 'um pedido de proposta para um pacote da KOOKA, feito por um negócio',
+  naoEPedido: KOOKA.naoEPedido,
+  campos: ['Pacote', 'Negócio', 'Website atual'],
+  obrigatorias: [
+    'O que o negócio faz e onde (só quando não há website nem a linha "O que faz e onde")',
+    'Nos pacotes de websites: se o site precisa de outra língua além do português',
+    'Nos pacotes de websites: se já têm logótipo, fotografias e textos, ou se é preciso tratar disso',
+    'Nos pacotes de automações: que programas usam hoje nessa tarefa (email, folhas de cálculo, sistema de reservas ou de faturação)',
+    'Nos pacotes de automações: quantas vezes a tarefa acontece, mais ou menos, por semana',
+  ],
+  seSobrar: ['Para quando gostariam de ter o projeto a funcionar'],
+  regras: [
+    'Escreves em nome da KOOKA, na primeira pessoa do plural ("recebemos", "falamos").',
+    'O pedido vem de um formulário, uma linha por campo, sem saudação: começa por "Olá, " e o primeiro nome. O que estiver numa linha é o que a pessoa escreveu nesse campo.',
+    'Tratamento na terceira pessoa, como nos outros emails a clientes ("pode", "prefere", "diga-nos"). Nunca "tu", "teu" nem "você".',
+    'É um pedido de proposta, não de diagnóstico: não fales em diagnóstico, não comentes o website nem o negócio e não dês recomendações.',
+    'No primeiro parágrafo, confirma numa frase o pacote pedido, com o nome tal como vem na linha "Pacote", e o negócio. Não digas se o pacote é o mais indicado: isso vê-se na conversa.',
+    'Nunca escrevas a palavra "preço" nem "preços": diz "investimento" ou "valor".',
+    'Nunca dês valores, nem sequer "a partir de", nem prazos de entrega. Se perguntarem quanto custa, diz que o investimento fechado vem na proposta, depois da conversa.',
+    'Pergunta só o que falta para a proposta e que o pedido não diz, contando com a linha "O que devemos saber". Se não faltar nada, não faças perguntas: diz numa frase que o resto fica para a conversa.',
+    'Nos pacotes à medida (Website à medida, Sistema à medida), diz numa frase que começam por um levantamento, que explicamos na conversa.',
+    `Se a linha "Para marcar a conversa" disser que prefere que liguemos, troca a frase do passo seguinte por esta, tal como está: "${PASSO_SEGUINTE_PROPOSTA_LIGAR}"`,
+    'Se a linha "Língua do formulário" disser inglês, responde em inglês e traduz também a frase do passo seguinte e a despedida; em inglês, a proposta é "proposal" e o investimento é "investment".',
+    'Nunca perguntes o orçamento nem peças documentos, acessos ou palavras-passe.',
+    'Não fazemos gestão de redes sociais: se a pedirem, diz com simpatia que não é um serviço nosso.',
+  ],
+  passoSeguinte: PASSO_SEGUINTE_PROPOSTA,
+  assuntoResposta: 'O seu pedido de proposta · KOOKA',
+  exemplo: {
+    pedido: [
+      'Pacote: Website que capta clientes',
+      'Serviço: websites',
+      'Negócio: Clínica Dentária Sorriso, em Setúbal',
+      'Website atual: https://clinicasorriso.example/',
+      'O que devemos saber: queremos que os pacientes peçam marcação pelo site',
+      'Para marcar a conversa: prefere tratar por email',
+    ].join('\n'),
+    resposta: [
+      'Olá, Sara,',
+      'Recebemos o pedido de proposta para o pacote Website que capta clientes, para a Clínica Dentária Sorriso. Fica registado que querem receber os pedidos de marcação pelo site.',
+      'Antes da proposta, falamos 20 minutos para confirmar o que entra no projeto. Duas respostas ajudam-nos a preparar a conversa:',
+      '1. O site precisa de outra língua além do português?\n2. Já têm logótipo, fotografias e textos, ou é preciso tratar disso?',
+      PASSO_SEGUINTE_PROPOSTA,
+      'Com os melhores cumprimentos,\nFrancisco e Diogo\nKOOKA',
+    ].join('\n\n'),
+  },
+};
+
 export const NEGOCIOS: Record<string, Atelier> = {
   '': ATELIER,
   'paladim-alagoamar': PALADIM,
   kooka: KOOKA,
+  'kooka-proposta': KOOKA_PROPOSTA,
 };

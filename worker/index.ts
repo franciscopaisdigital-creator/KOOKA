@@ -7,9 +7,9 @@
 // com a automação ligada: ver worker/diagnostico.ts).
 // Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404
 // (a inglesa, se o endereço começar por /en/).
-import { NEGOCIO_KOOKA, rascunhoLigado, tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
+import { NEGOCIO_KOOKA, NEGOCIO_KOOKA_PROPOSTA, rascunhoLigado, tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
 import { tratarRevisao } from '../automacoes/resposta-pedidos/src/pedido';
-import { KOOKA } from '../automacoes/resposta-pedidos/src/negocios';
+import { KOOKA, KOOKA_PROPOSTA } from '../automacoes/resposta-pedidos/src/negocios';
 
 interface Env extends EnvDiagnostico {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -46,7 +46,8 @@ export default {
         env: { ...env, DONO_EMAIL: env.NOTIFY_EMAIL },
         waitUntil: (promessa) => ctx.waitUntil(promessa),
         atelier: KOOKA,
-        negocios: { [NEGOCIO_KOOKA]: KOOKA },
+        // Cada pedido é revisto com as definições de onde veio: diagnóstico ou proposta.
+        negocios: { [NEGOCIO_KOOKA]: KOOKA, [NEGOCIO_KOOKA_PROPOSTA]: KOOKA_PROPOSTA },
       });
     }
 
