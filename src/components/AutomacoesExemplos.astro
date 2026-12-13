@@ -6,7 +6,8 @@
 //
 // VERSÕES do «Como funciona»: a atual (texto com setas) e a nova (o percurso desenhado, ExemploFluxo.astro).
 // A nova e o seletor «← Atual · Nova →» só existem em desenvolvimento (npm run dev): no site construído sai
-// sempre a atual, mesmo que este ramo seja junto à main. A escolha fica no endereço (?versao=nova).
+// sempre a atual, mesmo que este ramo seja junto à main. Em desenvolvimento a página abre na nova (é a que
+// está em revisão); a escolha fica no endereço (?versao=atual ou ?versao=nova).
 // Quando uma das duas for a escolhida, apaga-se a outra e o seletor.
 import ExemploDesenho from './ExemploDesenho.astro';
 import ExemploFluxo from './ExemploFluxo.astro';
@@ -42,7 +43,7 @@ const DEV = import.meta.env.DEV;
 </style>
 <div class="au-vs-c" role="group" aria-label="Versão do «Como funciona» (só em desenvolvimento)">
 <button type="button" data-au-vs="-1" aria-label="Versão anterior">←</button>
-<span class="ws-mono au-vs-n" aria-live="polite"><b>Versão ·</b> <span data-au-vs-nome>Atual</span></span>
+<span class="ws-mono au-vs-n" aria-live="polite"><b>Versão ·</b> <span data-au-vs-nome>Nova</span></span>
 <button type="button" data-au-vs="1" aria-label="Versão seguinte">→</button>
 </div>
 <span class="au-vs-d">Só em desenvolvimento · também com as setas ← → do teclado</span>
@@ -51,7 +52,7 @@ const DEV = import.meta.env.DEV;
   const VERSOES = ['atual', 'nova'];
   const NOMES = { atual: 'Atual', nova: 'Nova' };
   const pedida = new URL(location.href).searchParams.get('versao');
-  let v = VERSOES.includes(pedida) ? pedida : 'atual';
+  let v = VERSOES.includes(pedida) ? pedida : 'nova';
   const mostrar = (gravar) => {
     // o exemplo que está a meio do ecrã fica no mesmo sítio depois da troca (as versões não têm a mesma altura)
     const meio = innerHeight / 2;
@@ -62,7 +63,7 @@ const DEV = import.meta.env.DEV;
     document.querySelector('[data-au-vs-nome]').textContent = NOMES[v];
     if (!gravar) return;
     const u = new URL(location.href);
-    if (v === 'atual') u.searchParams.delete('versao'); else u.searchParams.set('versao', v);
+    u.searchParams.set('versao', v);
     history.replaceState(null, '', u);
   };
   const andar = (passo) => {
@@ -98,7 +99,7 @@ const DEV = import.meta.env.DEV;
 
 <div class="au-det">
 <h4 class="ws-mono au-lb">Como funciona</h4>
-<ol class="au-fl" data-versao={DEV ? 'atual' : undefined}>
+<ol class="au-fl" data-versao={DEV ? 'atual' : undefined} hidden={DEV ? true : undefined}>
 {PASSOS.map((p) => (
 <li><span class="au-fl-t">{p.nome}</span><p>{ex.passos[p.chave]}</p></li>
 ))}

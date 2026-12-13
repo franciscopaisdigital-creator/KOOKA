@@ -51,7 +51,7 @@ const corpo = (id: IdLogotipo) => {
 };
 const largura = (id: IdLogotipo, altura: number) => Math.round((altura * LOGOTIPOS[id].l) / LOGOTIPOS[id].a * 10) / 10;
 ---
-<ol class="af" data-versao={versao} hidden={versao ? true : undefined}>
+<ol class="af" data-versao={versao}>
 {PASSOS.map((p, i) => (
 <li class:list={{ 'af-op': p.chave === 'tu' }}>
 <div class="af-top">
