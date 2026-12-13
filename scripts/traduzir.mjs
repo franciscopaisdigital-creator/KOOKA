@@ -54,7 +54,7 @@ function foraDeScripts(html, fn) {
 // Os nomes próprios (KOOKA Digital, pessoas) ficam como estão. Um Service com página própria (o da página
 // de websites) passa a apontar para a página inglesa.
 const CAMPOS_DE_TEXTO = new Set(['description', 'disambiguatingDescription', 'jobTitle', 'text', 'unitText', 'serviceType']);
-const TIPOS_COM_NOME_TRADUZIDO = new Set(['Offer', 'OfferCatalog', 'Service', 'Question', 'Country', 'Place']);
+const TIPOS_COM_NOME_TRADUZIDO = new Set(['Offer', 'OfferCatalog', 'Service', 'Question', 'Country', 'Place', 'PriceSpecification', 'UnitPriceSpecification']);
 const paraEn = (url) => url.replace(/(https:\/\/[^/]+)\//, '$1/en/');
 
 function traduzirDados(no) {

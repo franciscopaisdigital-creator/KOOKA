@@ -37,6 +37,7 @@ import { PACOTES, euros } from '../data/websites';
 <li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
 ))}
 </ul>
+{p.ligacao && <p class="ws-inc-lig"><a class="k-cd k-tl k-fw" href={p.ligacao.href}>{p.ligacao.texto}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></p>}
 </details>
 )}
 {p.caminho && (

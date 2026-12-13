@@ -35,7 +35,7 @@ beforeAll(() => {
 
 describe('páginas', () => {
   it('existem as páginas principais, em português e em inglês', () => {
-    for (const p of ['/index.html', '/websites/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
+    for (const p of ['/index.html', '/websites/index.html', '/automacoes/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
       if (p !== '/404.html') expect(HTML['/en' + p], '/en' + p).toBeTruthy();
     }
@@ -86,14 +86,16 @@ describe('páginas', () => {
   });
 
   // Regra de texto (12/12/2026): nunca «preço» (nem «price»); usa-se «investimento» ou «valor».
-  // Vale para a página de websites, para as perguntas frequentes e para o llms.txt. O resto da página inicial fica para outra tarefa.
-  it('a página de websites, as perguntas e o llms.txt não usam a palavra «preço» (nem «price»)', () => {
+  // Vale para as páginas de serviços, para as perguntas frequentes e para o llms.txt. O resto da página inicial fica para outra tarefa.
+  it('as páginas de serviços, as perguntas e o llms.txt não usam a palavra «preço» (nem «price»)', () => {
     const proibido = /pre[çc]os?\b|\bpric(e|es|ing)\b/i;
     const aVista = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
     const perguntas = (html: string) => html.match(/<section id="perguntas"[\s\S]*?<\/section>/)?.[0] ?? '';
     const textos: Record<string, string> = {
       '/websites/': aVista(HTML['/websites/index.html']),
       '/en/websites/': aVista(HTML['/en/websites/index.html']),
+      '/automacoes/': aVista(HTML['/automacoes/index.html']),
+      '/en/automacoes/': aVista(HTML['/en/automacoes/index.html']),
       'perguntas da página inicial': perguntas(HTML['/index.html']),
       'perguntas da página inicial (EN)': perguntas(HTML['/en/index.html']),
       'llms.txt': ler(join(DIST, 'llms.txt')),
@@ -175,6 +177,8 @@ describe('ligações e ficheiros', () => {
     expect(sitemap).toContain(`<loc>${DOMINIO}/diagnostico/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/websites/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/websites/</loc>`);
+    expect(sitemap).toContain(`<loc>${DOMINIO}/automacoes/</loc>`);
+    expect(sitemap).toContain(`<loc>${DOMINIO}/en/automacoes/</loc>`);
     expect(sitemap).not.toContain('obrigado');
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/</loc>`);
     expect(ler(join(DIST, 'robots.txt'))).toContain(`Sitemap: ${DOMINIO}/sitemap-index.xml`);
@@ -288,8 +292,43 @@ describe('dados estruturados (schema.org)', () => {
     for (const [p, valores] of [['/websites/index.html', ['500 €', '1.000 €', '2.000 €', '80 €', '800 €', '200 €']], ['/en/websites/index.html', ['€500', '€1,000', '€2,000', '€80', '€800', '€200']]] as const) {
       for (const v of valores) expect(HTML[p], `${p}: ${v}`).toContain(`>${v}<`);
     }
-    // só esta página tem o Service
+    // só as páginas de serviços têm um Service
     expect(no('/index.html', 'Service')).toBeUndefined();
+  });
+
+  it('a página de automações tem um Service com uma oferta por pacote: montagem e mensalidade mínimas, em EUR', () => {
+    const pt = no('/automacoes/index.html', 'Service')!;
+    const en = no('/en/automacoes/index.html', 'Service')!;
+    expect(pt.url).toBe(`${DOMINIO}/automacoes/`);
+    expect(en.url).toBe(`${DOMINIO}/en/automacoes/`);
+    expect(pt.provider).toEqual({ '@id': `${DOMINIO}/#organization` });
+    const ofertas = (s: any) => s.hasOfferCatalog.itemListElement as any[];
+    expect(ofertas(pt).map((o) => o.name)).toEqual(['Automação simples', 'Automação com vários passos', 'Sistema à medida']);
+    expect(ofertas(en).map((o) => o.name)).toEqual(['Simple automation', 'Multi-step automation', 'Custom system']);
+    // montagem (uma vez) e mensalidade (por mês): os valores mínimos de cada pacote
+    expect(ofertas(pt).map((o) => o.priceSpecification.map((v: any) => v.minPrice))).toEqual([[200, 29], [400, 49], [800, 99]]);
+    expect(ofertas(en).map((o) => o.priceSpecification.map((v: any) => v.minPrice))).toEqual([[200, 29], [400, 49], [800, 99]]);
+    for (const o of [...ofertas(pt), ...ofertas(en)]) for (const v of o.priceSpecification) expect(v.priceCurrency, o.name).toBe('EUR');
+    expect(ofertas(en)[0].priceSpecification.map((v: any) => v.name)).toEqual(['Setup', 'Monthly fee']);
+    expect(ofertas(en)[0].priceSpecification[1].unitText).toBe('month');
+    expect(en.name).toBe('AI automations');
+    expect(en.description).not.toBe(pt.description);
+    // o que está à vista bate certo com os dados: a montagem em grande e a mensalidade em cada cartão
+    for (const [p, valores] of [['/automacoes/index.html', ['200 €', '400 €', '800 €', 'a partir de 29 €/mês', 'a partir de 49 €/mês', 'a partir de 99 €/mês']], ['/en/automacoes/index.html', ['€200', '€400', '€800', 'from €29/month', 'from €49/month', 'from €99/month']]] as const) {
+      for (const v of valores) expect(HTML[p], `${p}: ${v}`).toContain(`>${v}<`);
+    }
+  });
+
+  it('a página de automações não promete o que não deve: sem clientes a usar, sem certificações, sem jargão', () => {
+    for (const p of ['/automacoes/index.html', '/en/automacoes/index.html']) {
+      const texto = HTML[p].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+      for (const proibido of [/\bworkflows?\b/i, /\bprompts?\b/i, /\bLLM\b/, /\bagentes?\b/i, /\bagents?\b/i, /RGPD|GDPR/, /certifica/i, /certified/i]) {
+        expect(texto.match(proibido)?.[0], `${p}: ${proibido}`).toBeUndefined();
+      }
+    }
+    // o exemplo já construído diz onde foi testado, e o estudo diz que é dos EUA
+    expect(HTML['/automacoes/index.html']).toContain('Construímos e testámos esta automação com os pedidos de diagnóstico da própria KOOKA.');
+    expect(HTML['/automacoes/index.html']).toMatch(/estudo de 2011 com 2\.241 empresas dos EUA \(Harvard Business Review\)/);
   });
 
   it('cada página tem canonical para si própria e hreflang pt-PT, en e x-default entre as duas versões', () => {

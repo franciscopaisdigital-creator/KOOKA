@@ -66,13 +66,15 @@ const dadosEstruturados = gerarDadosEstruturados(Astro.site!, perguntas, dadosEx
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(dadosEstruturados)} />
 
-<!-- Sem JavaScript: o que depende de animações de entrada fica visível, o formulário mostra os três passos
-     e o botão Por mês / Por ano da página de websites sai (os dois valores continuam à vista). -->
+<!-- Sem JavaScript: o que depende de animações de entrada fica visível, o formulário mostra os três passos,
+     o botão Por mês / Por ano da página de websites sai (os dois valores continuam à vista)
+     e o menu «Serviços» abre quando o botão recebe o foco. -->
 <noscript>
 <style>
 .pp-t, .pp-it, .pp-stage { opacity: 1 !important; transform: none !important; }
 .fd-step { display: flex !important; flex-direction: column; min-height: 0 !important; }
 .fd-pg, .fd-acts > button[type=button], .ws-seg { display: none !important; }
+.k-srv:focus-within .k-srvm { opacity: 1; visibility: visible; transform: translateX(-50%); }
 </style>
 </noscript>
 </head>

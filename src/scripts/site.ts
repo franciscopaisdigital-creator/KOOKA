@@ -36,6 +36,28 @@ document.addEventListener('click', (e) => {
   if (lingua?.classList.contains('open') && !(e.target as Element).closest('.k-lang')) menuLinguas(false);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menuLinguas(false); });
+// ------------------------------------------------------------------ menu «Serviços» (computador)
+// Abre com um clique ou com o teclado (o rato por cima é tratado no CSS). Fecha com Esc (o foco volta
+// ao botão), com um clique fora ou quando o foco sai do menu.
+const servicos = $('.k-srv');
+function menuServicos(aberto: boolean) {
+  if (!servicos) return;
+  servicos.classList.toggle('open', aberto);
+  $('.k-srvb', servicos)?.setAttribute('aria-expanded', String(aberto));
+}
+ACOES.toggleServicos = () => menuServicos(!servicos?.classList.contains('open'));
+document.addEventListener('click', (e) => {
+  if (servicos?.classList.contains('open') && !(e.target as Element).closest('.k-srv')) menuServicos(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !servicos?.classList.contains('open')) return;
+  const dentro = servicos.contains(document.activeElement);
+  menuServicos(false);
+  if (dentro) $('.k-srvb', servicos)?.focus();
+});
+servicos?.addEventListener('focusout', (e) => {
+  if (!servicos.contains(e.relatedTarget as Node | null)) menuServicos(false);
+});
 ACOES.closeMenu = () => menu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
 telemovel.addEventListener('change', () => menu(false));
@@ -298,7 +320,7 @@ function initPecas() {
 // ------------------------------------------------------------------ IA: cada linha corre uma vez
 // quando chega à altura dos olhos (o centro da linha passa ~45% do ecrã, a contar de cima).
 function initIA() {
-  const linhas = $$('article.k-ex');
+  const linhas = $$('.k-ex[data-k-ex]');
   if (!linhas.length) return;
   const verificar = () => {
     let faltam = 0;

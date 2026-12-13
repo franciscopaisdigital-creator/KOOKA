@@ -6,6 +6,7 @@
 import { CONTACTOS, EQUIPA } from '../config';
 import type { Pergunta } from './perguntas';
 import { PACOTES, PLANOS } from './websites';
+import { PACOTES_AUTOMACOES } from './automacoes';
 
 const ID_ORGANIZACAO = '#organization';
 const ID_SITE = '#website';
@@ -149,6 +150,44 @@ export function servicoWebsites(site: URL | string): Record<string, unknown>[] {
         '@type': 'OfferCatalog',
         name: 'Pacotes de websites e planos mensais',
         itemListElement: [...pacotes, ...planos],
+      },
+    },
+  ];
+}
+
+/**
+ * O serviço da página /automacoes/: um Service com um catálogo (OfferCatalog) e uma Offer por pacote,
+ * com o investimento mínimo da montagem e a mensalidade mínima, em EUR.
+ * Os nomes e os valores vêm de data/automacoes.ts, os mesmos que estão à vista na página.
+ */
+export function servicoAutomacoes(site: URL | string): Record<string, unknown>[] {
+  const url = (caminho: string) => new URL(caminho, site).href;
+  return [
+    {
+      '@type': 'Service',
+      '@id': url('/automacoes/#service'),
+      name: 'Automações com IA',
+      serviceType: 'Automações com IA',
+      description:
+        'Automações com inteligência artificial para pequenas e médias empresas, feitas à medida, em três pacotes com o investimento definido à partida. Cada cliente escolhe o que a IA faz sozinha e o que espera pela sua aprovação.',
+      url: url('/automacoes/'),
+      provider: { '@id': url('/' + ID_ORGANIZACAO) },
+      areaServed: [
+        { '@type': 'Country', name: 'Portugal' },
+        { '@type': 'Place', name: 'União Europeia' },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Pacotes de automações',
+        itemListElement: PACOTES_AUTOMACOES.map((p) => ({
+          '@type': 'Offer',
+          name: p.nome,
+          description: p.quem,
+          priceSpecification: [
+            { '@type': 'PriceSpecification', name: 'Montagem', minPrice: p.montagem, priceCurrency: 'EUR' },
+            { '@type': 'UnitPriceSpecification', name: 'Mensalidade', minPrice: p.mes, priceCurrency: 'EUR', unitCode: 'MON', unitText: 'mês' },
+          ],
+        })),
       },
     },
   ];

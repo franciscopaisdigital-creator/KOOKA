@@ -1,0 +1,28 @@
+---
+// O nível de controlo: quanto a IA faz sozinha. Três níveis numa linha com três pontos (texto, sem pílulas);
+// o primeiro, a azul, é por onde começamos. Os níveis vêm de data/automacoes.ts.
+import { NIVEIS } from '../data/automacoes';
+---
+<section id="controlo" data-sec="a2-controlo" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<div class="au-ct-top">
+<p class="k-eye ws-mono au-eye">É o teu nome que está em jogo</p>
+<h2 class="ws-h2">Tu escolhes quanto a IA faz sozinha.</h2>
+<p class="ws-lead">Há quem queira que a IA trate de tudo, e há quem queira aprovar certas partes. As duas coisas estão certas.</p>
+</div>
+
+<ol class="au-nv">
+{NIVEIS.map((n) => (
+<li class:list={{ on: n.inicio }}>
+<span class="au-nv-p" aria-hidden="true"></span>
+<h3 class="au-nv-t">{n.nome}</h3>
+<p class="au-nv-n">{n.texto}</p>
+</li>
+))}
+</ol>
+
+<p class="au-ct-fim">Escolhes o nível em cada automação, e mudas quando quiseres.</p>
+
+</div>
+</section>

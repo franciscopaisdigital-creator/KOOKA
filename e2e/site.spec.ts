@@ -50,7 +50,8 @@ test('menu: no telemóvel abre o ☰, no computador os links estão à vista', a
     await expect(page.locator('.k-mb')).toHaveAttribute('aria-expanded', 'false');
   } else {
     await expect(page.locator('.k-mb')).toBeHidden();
-    await expect(page.locator('.k-links a')).toHaveCount(4);
+    // Projetos, IA, Quem somos e as duas páginas do menu «Serviços»
+    await expect(page.locator('.k-links a')).toHaveCount(5);
     await page.locator('.k-links a', { hasText: 'IA' }).click();
   }
   await expect(page).toHaveURL(/#ia$/);
@@ -192,19 +193,97 @@ test('página de websites: o «O que inclui» e os botões funcionam só com o t
   await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
 });
 
-test('o link «Serviços» da navegação leva à página de websites', async ({ page }) => {
+test('«Serviços» na navegação: um menu com as duas páginas (no telemóvel, as duas à vista no ☰)', async ({ page }) => {
+  const links = telemovel(page) ? '.k-mp a' : '.k-srvm a';
+  // abre o menu: no telemóvel o ☰, no computador o botão «Serviços»
+  const abrir = async () => {
+    if (telemovel(page)) return page.locator('.k-mb').click();
+    await page.locator('.k-srvb').click();
+    await expect(page.locator('.k-srvb')).toHaveAttribute('aria-expanded', 'true');
+  };
   await page.goto('/');
-  const links = telemovel(page) ? '.k-mp a' : '.k-links a';
-  if (telemovel(page)) await page.locator('.k-mb').click();
-  await page.locator(links, { hasText: 'Serviços' }).click();
+  await abrir();
+  await expect(page.locator(links, { hasText: 'Websites' })).toBeVisible();
+  await expect(page.locator(links, { hasText: 'Automações' })).toBeVisible();
+  await page.locator(links, { hasText: 'Websites' }).click();
   await expect(page).toHaveURL(/\/websites\/$/);
-  await expect(page.locator(links + '[aria-current="page"]')).toContainText('Serviços');
-  // em inglês, o mesmo link leva à página inglesa
+  await expect(page.locator(links + '[aria-current="page"]')).toHaveText(/Websites/);
+  await abrir();
+  await page.locator(links, { hasText: 'Automações' }).click();
+  await expect(page).toHaveURL(/\/automacoes\/$/);
+  await expect(page.locator(links + '[aria-current="page"]')).toHaveText(/Automações/);
+  // em inglês, as mesmas ligações levam às páginas inglesas
   await page.goto('/en/');
-  if (telemovel(page)) await page.locator('.k-mb').click();
-  await page.locator(links, { hasText: 'Services' }).click();
+  await abrir();
+  await page.locator(links, { hasText: 'Automations' }).click();
+  await expect(page).toHaveURL(/\/en\/automacoes\/$/);
+  await expect(page.locator('h1')).toContainText('with AI');
+  await abrir();
+  await page.locator(links, { hasText: 'Websites' }).click();
   await expect(page).toHaveURL(/\/en\/websites\/$/);
   await expect(page.locator('h1')).toContainText('clear investment');
+});
+
+test('menu «Serviços» só com o teclado: Enter abre, Tab chega às ligações, Esc fecha', async ({ page }) => {
+  test.skip(telemovel(page), 'no telemóvel as ligações estão no menu ☰');
+  await page.goto('/');
+  const botao = page.locator('.k-srvb');
+  await botao.focus();
+  await page.keyboard.press('Enter');
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.k-srvm a').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.k-srvm a').nth(1)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(botao).toHaveAttribute('aria-expanded', 'false');
+  await expect(botao).toBeFocused();
+  // com o foco fora do menu, fecha sozinho
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(botao).toHaveAttribute('aria-expanded', 'false');
+  // e a ligação segue com Enter
+  await botao.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/automacoes\/$/);
+});
+
+test('página de automações: abre sem erros, mostra os exemplos e os pacotes, e funciona só com o teclado', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/automacoes/');
+  await expect(page.locator('h1')).toContainText('com IA');
+  await expect(page.locator('#controlo .au-nv > li')).toHaveCount(3);
+  await expect(page.locator('#exemplos .au-ex')).toHaveCount(4);
+  await expect(page.locator('#pacotes .ws-pc')).toHaveCount(3);
+  for (const id of ['controlo', 'exemplos', 'pacotes', 'como-comecamos', 'perguntas', 'diagnostico']) {
+    await expect(page.locator('#' + id)).toBeAttached();
+  }
+  // percorre a página toda (dispara as animações dos exemplos) e confirma que nada sai fora do ecrã na horizontal
+  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < altura; y += 600) await page.evaluate((y) => window.scrollTo(0, y), y);
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largura, 'a página tem scroll horizontal').toBeLessThanOrEqual(0);
+  await expect(page.locator('#exemplos .k-ex.go')).toHaveCount(4);
+  // cada exemplo liga ao seu pacote
+  await page.locator('#exemplo-pedidos .au-pac a').click();
+  await expect(page).toHaveURL(/#pacotes$/);
+  // «O que inclui» do pacote em destaque: Enter abre, Enter fecha
+  const inclui = page.locator('#pacotes details').nth(1);
+  await inclui.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(inclui).toHaveAttribute('open', '');
+  await expect(inclui.locator('li').first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(inclui).not.toHaveAttribute('open', '');
+  // o Tab chega ao botão final
+  await page.locator('#diagnostico .k-mega').focus();
+  await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
+  expect(erros).toEqual([]);
 });
 
 test('o seletor de língua troca entre português e inglês', async ({ page }) => {

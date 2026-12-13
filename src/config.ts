@@ -10,10 +10,12 @@ export const SITE = {
   corTema: '#FFFFFF',
 };
 
-// As páginas de serviços. Com uma só, o link «Serviços» da navegação leva lá diretamente; quando entrar
-// a segunda (as automações), acrescenta-se aqui e o link passa a abrir um menu com as duas
-// (ver components/Nav.astro). O rodapé mostra uma ligação por página.
-export const SERVICOS = [{ nome: 'Websites', href: '/websites/' }];
+// As páginas de serviços. Na navegação, «Serviços» abre um menu com uma ligação por página
+// (ver components/Nav.astro); no telemóvel e no rodapé, as ligações estão todas à vista.
+export const SERVICOS = [
+  { id: 'websites', nome: 'Websites', href: '/websites/' },
+  { id: 'automacoes', nome: 'Automações', href: '/automacoes/' },
+] as const;
 
 // Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {

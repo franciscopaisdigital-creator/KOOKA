@@ -5,7 +5,7 @@
 ## O que fazemos
 - Websites completos: estratégia (incluindo o texto), design, desenvolvimento, SEO, GEO (aparecer nas respostas de assistentes de IA) e Google Business Profile, tratados por uma só equipa. Investimento a partir de 1.000 € (landing page a partir de 500 €).
 - Acompanhamento mensal: alojamento e manutenção, com SEO e GEO à escolha. A partir de 80 €/mês.
-- IA no dia a dia do negócio: automações e software à medida para PME.
+- Automações com IA, feitas à medida: montagem a partir de 200 € e mensalidade a partir de 29 €/mês. O cliente escolhe o que a IA faz sozinha e o que espera pela sua aprovação.
 - Valores sem IVA. O site e o código ficam do cliente.
 
 ## Websites: pacotes e investimento
@@ -16,6 +16,15 @@
 - Plano mensal, a partir do lançamento: Essencial, 80 €/mês ou 800 €/ano (alojamento, segurança, cópias de segurança, pequenas alterações); Crescimento, 200 €/mês ou 2.000 €/ano (tudo do Essencial, mais SEO e GEO todos os meses, Google Business e relatório mensal).
 - O valor sobe com páginas a mais, uma segunda língua, loja ou automações, e fica escrito na proposta. Valores sem IVA (isenção do art. 53.º do CIVA).
 - [Pacotes e investimento](https://kookadigital.com/websites/)
+
+## Automações com IA: pacotes e investimento
+- Cada automação é feita à medida, e o cliente escolhe o nível de controlo: aprova tudo (é assim que se começa), aprova só o que importa, ou a IA trata e avisa. Muda-se quando se quiser.
+- Exemplos: pedidos de orçamento respondidos na hora; dados em PDF passados para o Excel; pedir e responder a avaliações no Google; um assistente que conhece o negócio e faz marcações.
+- Automação simples: montagem a partir de 200 €, mensalidade a partir de 29 €/mês. Uma tarefa, uma ferramenta.
+- Automação com vários passos: montagem a partir de 400 €, mensalidade a partir de 49 €/mês. Liga várias ferramentas, com a aprovação do cliente onde ele quiser.
+- Sistema à medida: montagem a partir de 800 €, mensalidade a partir de 99 €/mês. Várias automações juntas, um assistente ou software interno. Começa por um levantamento.
+- A mensalidade inclui alojamento, IA, email, acompanhamento e correções. O investimento sobe com o número de passos, de ferramentas ligadas e de pedidos por mês, e fica escrito na proposta.
+- [Automações com IA](https://kookadigital.com/automacoes/)
 
 ## Como começar
 - Diagnóstico gratuito e sem compromisso: em até 2 dias úteis, dizemos o que está bem, o que falta, o que recomendamos e quanto costuma custar. Segue-se uma conversa de cerca de 20 minutos e, se fizer sentido, uma proposta com valor fechado.
@@ -28,6 +37,7 @@
 ## Páginas
 - [Início](https://kookadigital.com/): a oferta, o processo, projetos, perguntas frequentes.
 - [Websites](https://kookadigital.com/websites/): os pacotes, os planos mensais e o investimento de cada um.
+- [Automações](https://kookadigital.com/automacoes/): os níveis de controlo, quatro exemplos passo a passo e os pacotes.
 - [Diagnóstico gratuito](https://kookadigital.com/diagnostico/)
 - [Política de privacidade](https://kookadigital.com/privacidade/)
 
@@ -39,6 +49,8 @@
 - KOOKA Digital is a Portuguese company based in Lisbon, Portugal. It builds complete websites for small and medium-sized businesses (strategy, design, code, Google and AI) with one team, and works across Portugal and remotely across the European Union. Not to be confused with Kooka Digital in Australia.
 - Website packages: landing page, investment from €500; website, investment from €1,000; website that wins clients, investment from €2,000; custom projects on quote. Monthly plans from €80 a month.
 - [Home (EN)](https://kookadigital.com/en/)
+- AI automations, custom-built: setup from €200 and a monthly fee from €29. The client chooses what the AI does on its own and what waits for approval.
 - [Websites: packages and investment (EN)](https://kookadigital.com/en/websites/)
+- [AI automations (EN)](https://kookadigital.com/en/automacoes/)
 - [Free diagnosis (EN)](https://kookadigital.com/en/diagnostico/)
 - [Privacy policy (EN)](https://kookadigital.com/en/privacidade/)

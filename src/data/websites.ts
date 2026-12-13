@@ -25,6 +25,8 @@ export interface Pacote {
   /** Só no pacote à medida: em vez de factos, o caminho (começa por um levantamento) e a nota. */
   caminho?: { quando: string; oque: string }[];
   nota?: string;
+  /** Uma ligação discreta no fim do «O que inclui» (ex.: para a página de automações). */
+  ligacao?: { texto: string; href: string };
 }
 
 export const PACOTES: Pacote[] = [
@@ -74,6 +76,7 @@ export const PACOTES: Pacote[] = [
       'Todos os contactos num só sítio',
       'Resumo mensal dos pedidos',
     ],
+    ligacao: { texto: 'Ver como funciona', href: '/automacoes/#exemplo-pedidos' },
   },
   {
     id: 'a-medida',

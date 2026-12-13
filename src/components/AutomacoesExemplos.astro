@@ -1,0 +1,72 @@
+---
+// Os quatro exemplos da página inicial, um por bloco, na mesma faixa escura. Cada bloco: o título e o problema,
+// o desenho com a animação que já existe (components/ExemploDesenho.astro) e, por baixo, o detalhe:
+// como funciona em quatro passos (texto com setas), o que fica de fora de propósito e o pacote em que se encaixa.
+// O texto vem de data/automacoes.ts.
+import ExemploDesenho from './ExemploDesenho.astro';
+import { EXEMPLOS, PACOTES_AUTOMACOES } from '../data/automacoes';
+const pacote = (id: string) => PACOTES_AUTOMACOES.find((p) => p.id === id)!;
+const PASSOS = [
+  { chave: 'entra', nome: 'Entra' },
+  { chave: 'ia', nome: 'A IA faz' },
+  { chave: 'tu', nome: 'Tu aprovas' },
+  { chave: 'sai', nome: 'Sai' },
+] as const;
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="exemplos" class="k-dark au-exs" data-sec="a3-exemplos">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<div class="au-exs-top">
+<p class="k-eye ws-mono au-eye">Quatro exemplos, passo a passo</p>
+<h2 class="ws-h2">O que a IA faz, e o que fica de fora.</h2>
+</div>
+
+{EXEMPLOS.map((ex, i) => (
+<article class="au-ex" id={`exemplo-${ex.id}`}>
+
+<div class="k-ex" data-k-ex={i} style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) 88px minmax(0, 3fr); gap: 16px 24px; align-items: center">
+<div>
+<p class="ws-mono au-ex-n" aria-hidden="true">{numero(i + 1)}</p>
+<h3 class="au-ex-t">{ex.titulo}</h3>
+<p class="au-ex-p">{ex.problema}</p>
+</div>
+<ExemploDesenho n={i as 0 | 1 | 2 | 3} />
+</div>
+
+<div class="au-det">
+<h4 class="ws-mono au-lb">Como funciona</h4>
+<ol class="au-fl">
+{PASSOS.map((p) => (
+<li><span class="au-fl-t">{p.nome}</span><p>{ex.passos[p.chave]}</p></li>
+))}
+</ol>
+</div>
+
+<div class="au-base">
+<div class="au-fora">
+<h4 class="ws-mono au-lb">Fica de fora, de propósito</h4>
+<ul>
+{ex.fora.map((f) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg><span>{f}</span></li>
+))}
+</ul>
+</div>
+<div class="au-pac">
+<h4 class="ws-mono au-lb">Pacote</h4>
+<a class="k-tl k-fw k-fl" href="#pacotes">{pacote(ex.pacote).nome}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+</div>
+
+{ex.prova && (
+<div class="au-prova">
+<p class="au-prova-t"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{ex.prova}</span></p>
+{ex.estudo && <p class="au-prova-e">{ex.estudo}</p>}
+</div>
+)}
+
+</article>
+))}
+
+</div>
+</section>

@@ -14,17 +14,21 @@ src/
   pages/
     index.astro          página inicial (a ordem das secções)
     websites.astro       página de websites: pacotes, planos mensais e como funciona
+    automacoes.astro     página de automações: nível de controlo, quatro exemplos, pacotes e como começamos
     diagnostico/         página do pedido + página de agradecimento (envio sem JavaScript)
     404.astro, robots.txt.ts
   components/            uma secção por ficheiro: Nav, Hero, Diagnostico, Projetos, EmSintonia,
                          PecaAPeca, IA, Processo, QuemSomos, Perguntas, CTAFinal, Rodape, Formulario,
-                         e as da página de websites (WebsitesTopo, WebsitesPacotes, WebsitesPlanos,
-                         WebsitesComoFunciona)
+                         as da página de websites (WebsitesTopo, WebsitesPacotes, WebsitesPlanos,
+                         WebsitesComoFunciona) e as da página de automações (AutomacoesTopo,
+                         AutomacoesControlo, AutomacoesExemplos, AutomacoesPacotes, AutomacoesComoComecamos;
+                         ExemploDesenho traz os desenhos dos quatro exemplos da página inicial)
   data/
     perguntas.ts         as perguntas frequentes (a secção e os dados estruturados saem desta lista)
     websites.ts          a página de websites: pacotes, planos, passos e perguntas (texto e valores)
+    automacoes.ts        a página de automações: níveis, exemplos, pacotes, passos e perguntas
     schema.ts            dados estruturados schema.org do <head>: Organization, WebSite e FAQPage;
-                         na página de websites, mais um Service com uma oferta por pacote e por plano
+                         nas páginas de serviços, mais um Service com uma oferta por pacote (e por plano)
   styles/site.css        todos os estilos (computador, telemóvel até 699px, formulário)
   scripts/site.ts        todas as interações, sem bibliotecas
 public/img/              fotografias e capturas dos projetos
@@ -39,10 +43,11 @@ Notas para quem mexe no código:
 - Na secção Peça a peça, os desenhos vivem dentro de cada item (como no telemóvel); no computador o script leva-os para o palco à direita.
 - O HTML não é comprimido (`compressHTML: false`): o editor de código desenhado na peça "Desenvolvimento" depende dos espaços.
 - A página de websites (`/websites/`) usa classes `ws-…` (parte 6 do `site.css`) em vez de estilos inline, com os mesmos valores do resto do site. Para mudar um valor ou uma frase, basta o `src/data/websites.ts` (e a tradução em `scripts/traducoes.json`).
-- As páginas de serviços estão em `SERVICOS` (`src/config.ts`). Com uma só, o link «Serviços» da navegação leva lá diretamente; quando entrar a segunda, falta fazer o menu no `Nav.astro` (o rodapé já mostra uma ligação por página).
+- As páginas de serviços estão em `SERVICOS` (`src/config.ts`). Na navegação, «Serviços» é um botão que abre um menu com uma ligação por página (`Nav.astro`; rato, clique e teclado, Esc fecha); no menu do telemóvel e no rodapé, as ligações estão todas à vista.
+- A página de automações (`/automacoes/`) é a secção de IA da página inicial, desenvolvida: os mesmos quatro exemplos e os mesmos desenhos (`ExemploDesenho.astro`, copiados de `IA.astro`: se um desenho mudar na página inicial, mudar também lá). Usa as classes `ws-…` da página de websites e as suas, `au-…` (parte 7 do `site.css`). O texto e os valores estão em `src/data/automacoes.ts`. Não se escreve que uma automação já funciona num cliente, nem jargão («workflow», «prompt», «agente»): há um teste que o confirma.
 - Sombras: estão definidas num só sítio, no topo do `src/styles/site.css` (`--k-sombra-p`, `-m`, `-g` e as três dos botões). Os componentes usam `var(--k-sombra-…)`; para as afinar, muda-se só aí.
 - Tudo o que abre e fecha (perguntas frequentes, «O que inclui» dos pacotes) usa a mesma transição de altura, a do `initPerguntas` em `src/scripts/site.ts` (280 ms, `cubic-bezier(.2,.7,.2,1)`), e não pode fazer mexer o que está ao lado.
-- Regra de texto: nunca a palavra «preço» (nem «price»); usa-se «investimento» ou «valor». Há um teste que o confirma na página de websites, nas perguntas e no `llms.txt`.
+- Regra de texto: nunca a palavra «preço» (nem «price»); usa-se «investimento» ou «valor». Há um teste que o confirma nas páginas de serviços, nas perguntas e no `llms.txt`.
 
 ## Trabalhar no computador
 
