@@ -1,3 +1,6 @@
+---
+import Botao from './Botao.astro';
+---
 <section id="ia" class="k-dark" data-sec="06-ia" style="position: relative; padding: clamp(88px, 9vw, 128px) 0 0; background: #071330; color: #FFFFFF; overflow: hidden">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
 
@@ -33,7 +36,7 @@
 
 <article class="k-ex" data-k-ex="1" style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) 88px minmax(0, 3fr); gap: 16px 24px; align-items: center; padding: 24px 0; border-top: 1px solid rgba(148,192,245,0.16)">
 <div>
-<h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #FFFFFF; max-width: 400px">Dados em PDF passados para o Excel, sem ninguém digitar</h3>
+<h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #FFFFFF; max-width: 400px">Dados em PDF passados para o Excel, sem ninguém os escrever à mão</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 10px; max-width: 440px">Recebes faturas ou encomendas em PDF e passas os valores à mão para o Excel, para as tuas fórmulas fazerem as contas. A IA lê cada documento e preenche a folha sozinha, linha a linha.</p>
 </div>
 <div data-nosnippet aria-hidden="true" style="border-radius: 12px; background: #172846; box-shadow: 0 0 0 1px rgba(148,192,245,0.16); align-self: stretch; padding: 14px 16px 16px">
@@ -97,7 +100,7 @@
 <img src="/img/ia-horizonte.webp" alt="" width="1344" height="768" loading="lazy" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%); mask-image: linear-gradient(to bottom, transparent, #000 45%)">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
 <p style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(26px, 2.9vw, 40px); font-weight: 500; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; max-width: 760px; margin: 0 auto; color: #FFFFFF">Não sabes por onde começar? O diagnóstico mostra-te onde a IA faz sentido, e onde não faz.</p>
-<a class="k-btn" data-cta="ia" href="/diagnostico/" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 40px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap; margin-top: 40px">Pedir diagnóstico gratuito</a>
+<div class="k-bts" style="margin-top: 40px"><Botao data-cta="ia" href="/diagnostico/">Pedir diagnóstico gratuito</Botao><Botao variante="secundario" fundo="escuro" href="/automacoes/">Ver automações e pacotes</Botao></div>
 </div>
 </div>
 </section>

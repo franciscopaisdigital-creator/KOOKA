@@ -1,0 +1,36 @@
+---
+// O botão do site. Há um só: todos os botões (e as ligações com aspeto de botão) passam por aqui, para terem
+// sempre a mesma altura, os mesmos cantos, a mesma sombra e a mesma reação ao rato. Não desenhar botões à parte.
+//   variante  principal (azul cheio: a ação principal) | secundario (em contorno: não disputa o principal)
+//   tamanho   normal (56 px) | pequeno (44 px: o da barra do topo) | grande (o do fim das páginas)
+//   fundo     claro (por omissão) | escuro: o secundário sobre uma fotografia ou um fundo escuro (contorno e texto brancos)
+//   largo     ocupa a largura toda de onde está (cartões dos pacotes)
+//   seta      põe a seta → no fim do texto
+// Com «href» é uma ligação (<a>); sem «href» é um <button> (type="button" por omissão).
+// Os outros atributos (id, data-…, aria-…, e «style» só para a margem) passam tal e qual.
+// O aspeto está todo em src/styles/site.css, no bloco «Botões».
+interface Props {
+  variante?: 'principal' | 'secundario';
+  tamanho?: 'normal' | 'pequeno' | 'grande';
+  fundo?: 'claro' | 'escuro';
+  largo?: boolean;
+  seta?: boolean;
+  href?: string;
+  type?: 'button' | 'submit';
+  class?: string;
+  [atributo: string]: unknown;
+}
+const { variante = 'principal', tamanho = 'normal', fundo = 'claro', largo = false, seta = false, href, type = 'button', class: extra, ...resto } = Astro.props;
+const classes = [
+  tamanho === 'pequeno' && 'k-btnnav',
+  variante === 'principal' ? 'k-btn' : 'k-btn2',
+  variante === 'secundario' && fundo === 'escuro' && 'k-btn2-esc',
+  tamanho === 'grande' && 'k-mega',
+  largo && 'k-btn-largo',
+  seta && 'k-btn-seta',
+  extra,
+];
+---
+{href
+  ? <a class:list={classes} href={href} {...resto}><slot />{seta && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>}</a>
+  : <button class:list={classes} type={type} {...resto}><slot />{seta && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>}</button>}

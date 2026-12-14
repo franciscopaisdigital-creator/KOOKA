@@ -264,3 +264,238 @@ describe('anti-robôs: tempo e Turnstile', () => {
     expect(chamadas.some((c) => c.url.includes('notion'))).toBe(true);
   });
 });
+
+// ------------------------------------------------------------------ pedido de proposta
+// O mesmo formulário em modo «proposta» (/proposta/): traz o tipo e o pacote, e não traz objetivos.
+const PROPOSTA = {
+  tipo: 'proposta',
+  pacote: 'website',
+  negocio: 'Contabilidade Ribeiro',
+  website: 'contabilidaderibeiro.pt',
+  sem_site: 'nao',
+  notas: 'Cinco páginas, em português e inglês.',
+  nome: 'Ana Ribeiro',
+  email: 'ana@exemplo.pt',
+  ligar: 'sim',
+  telemovel: '912 345 678',
+  empresa_site: '',
+};
+
+describe('pedido de proposta', () => {
+  it('guarda o tipo e o pacote no Notion, avisa com o pacote no assunto e confirma na terceira pessoa', async () => {
+    const chamadas = simularServicos();
+    const { estado, corpo } = await enviar(PROPOSTA);
+    expect(estado).toBe(200);
+    expect(corpo.ok).toBe(true);
+
+    const notion = chamadas.find((c) => c.url.includes('api.notion.com'))!;
+    const p = notion.corpo.properties;
+    expect(p.Tipo).toEqual({ select: { name: 'Proposta' } });
+    expect(p.Pacote).toEqual({ select: { name: 'Website' } });
+    expect(p['Negócio'].rich_text[0].text.content).toBe('Contabilidade Ribeiro');
+    expect(p['Quer melhorar'].multi_select).toEqual([]);
+    // as notas não têm coluna: ficam escritas dentro da página do pedido
+    expect(notion.corpo.children[0].paragraph.rich_text[0].text.content).toBe('Notas: Cinco páginas, em português e inglês.');
+
+    const emails = chamadas.filter((c) => c.url.includes('resend'));
+    const aviso = emails.find((e) => e.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Website — Contabilidade Ribeiro (ligar)');
+    for (const texto of ['Website (a partir de 1.000 €)', 'contabilidaderibeiro.pt', 'Cinco páginas', 'Ana Ribeiro', 'ana@exemplo.pt', '912 345 678']) {
+      expect(aviso.corpo.text).toContain(texto);
+    }
+    expect(aviso.corpo.text).not.toContain('Quer melhorar');
+
+    const confirmacao = emails.find((e) => e.corpo.to === 'ana@exemplo.pt')!;
+    expect(confirmacao.corpo.subject).toBe('Pedido de proposta recebido');
+    expect(confirmacao.corpo.text).toContain('Recebemos o seu pedido de proposta para o pacote Website.');
+    expect(confirmacao.corpo.text).toContain('Respondemos em 1 dia útil para marcar uma conversa de 20 minutos; a proposta com valor fechado segue depois.');
+    // nem diagnóstico, nem «tu», nem «você», nem a palavra proibida
+    expect(confirmacao.corpo.text).not.toMatch(/diagnóstico|\btu\b|\bteu\b|você|preço/i);
+  });
+
+  it('sem chamada: o assunto do aviso não leva «(ligar)»', async () => {
+    const chamadas = simularServicos();
+    await enviar({ ...PROPOSTA, pacote: 'website-a-medida', ligar: 'nao', telemovel: '' });
+    const aviso = chamadas.find((c) => c.url.includes('resend') && c.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Website à medida — Contabilidade Ribeiro');
+    const p = chamadas.find((c) => c.url.includes('notion'))!.corpo.properties;
+    expect(p.Pacote.select.name).toBe('Website à medida');
+  });
+
+  it('recusa um pedido sem pacote ou com um pacote que não existe', async () => {
+    const chamadas = simularServicos();
+    for (const pacote of [undefined, '', 'a-medida', 'pacote-inventado']) {
+      const { estado, corpo } = await enviar({ ...PROPOSTA, pacote });
+      expect(estado).toBe(400);
+      expect(corpo.erros.pacote).toBe('Escolhe um pacote.');
+    }
+    expect(chamadas).toHaveLength(0);
+  });
+
+  it('automações: a tarefa a automatizar é obrigatória e segue no aviso e no Notion', async () => {
+    const chamadas = simularServicos();
+    const semTarefa = await enviar({ ...PROPOSTA, pacote: 'automacao-simples' });
+    expect(semTarefa.estado).toBe(400);
+    expect(semTarefa.corpo.erros.tarefa).toBe('Diz-nos que tarefa queres automatizar.');
+    expect(chamadas).toHaveLength(0);
+
+    const { estado } = await enviar({ ...PROPOSTA, pacote: 'automacao-simples', tarefa: 'Passar faturas para o Excel' });
+    expect(estado).toBe(200);
+    const p = chamadas.find((c) => c.url.includes('notion'))!.corpo.properties;
+    expect(p.Pacote.select.name).toBe('Automação simples');
+    expect(p['Tarefa que rouba tempo'].rich_text[0].text.content).toBe('Passar faturas para o Excel');
+    const aviso = chamadas.find((c) => c.url.includes('resend') && c.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Automação simples — Contabilidade Ribeiro (ligar)');
+    expect(aviso.corpo.text).toContain('Tarefa a automatizar: Passar faturas para o Excel');
+    expect(aviso.corpo.text).toContain('montagem a partir de 200 € + 29 €/mês');
+  });
+
+  it('websites: a tarefa não é pedida e as notas são opcionais', async () => {
+    const chamadas = simularServicos();
+    const { estado } = await enviar({ ...PROPOSTA, notas: '' });
+    expect(estado).toBe(200);
+    expect(chamadas.find((c) => c.url.includes('notion'))!.corpo.children).toBeUndefined();
+  });
+
+  it('em inglês: valida, avisa-nos da língua e confirma em inglês, com o nome inglês do pacote', async () => {
+    const chamadas = simularServicos();
+    const semPacote = await enviar({ ...PROPOSTA, lang: 'en', pacote: '' });
+    expect(semPacote.corpo.erros.pacote).toBe('Choose a package.');
+
+    await enviar({ ...PROPOSTA, lang: 'en', pacote: 'website-completo' });
+    const emails = chamadas.filter((c) => c.url.includes('resend'));
+    const aviso = emails.find((e) => e.corpo.to === 'nos@kooka.test')!;
+    // o aviso é para nós: fica em português, com o nome do pacote como está no Notion
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Website completo — Contabilidade Ribeiro (ligar)');
+    expect(aviso.corpo.text).toContain('inglês');
+    const confirmacao = emails.find((e) => e.corpo.to === 'ana@exemplo.pt')!;
+    expect(confirmacao.corpo.subject).toBe('Proposal request received');
+    expect(confirmacao.corpo.text).toContain("We've received your proposal request for the Complete website package.");
+    expect(confirmacao.corpo.text).toContain("We'll reply within 1 working day to book a 20-minute call; the proposal with a fixed quote follows after that.");
+    expect(confirmacao.corpo.text).not.toMatch(/audit|price/i);
+  });
+
+  it('os nomes ingleses dos pacotes são os do dicionário do site', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { PACOTES_PROPOSTA } = await import('../src/data/pacotes');
+    const { PACOTES_EN } = await import('../worker/diagnostico');
+    const dicionario = JSON.parse(readFileSync(new URL('../scripts/traducoes.json', import.meta.url), 'utf8'));
+    expect(Object.keys(PACOTES_EN).sort()).toEqual(PACOTES_PROPOSTA.map((p) => p.id).sort());
+    for (const p of PACOTES_PROPOSTA) expect(PACOTES_EN[p.id]).toBe(dicionario[p.nomeCompleto]);
+  });
+
+  it('os ids dos pacotes não se repetem entre os dois serviços', async () => {
+    const { PACOTES_PROPOSTA } = await import('../src/data/pacotes');
+    const ids = PACOTES_PROPOSTA.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(['landing-page', 'website', 'website-completo', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida']);
+  });
+
+  it('sem JavaScript, redireciona para a página de agradecimento da proposta (e para a inglesa)', async () => {
+    simularServicos();
+    for (const [lang, destino] of [['pt', '/proposta/obrigado/'], ['en', '/en/proposta/obrigado/']]) {
+      const dados = new FormData();
+      for (const [k, v] of Object.entries({ ...PROPOSTA, lang })) dados.append(k, String(v));
+      const request = new Request('https://kooka.test/api/diagnostico', { method: 'POST', headers: { Origin: 'https://kooka.test' }, body: dados });
+      const resposta = await tratarDiagnostico({ request, env: ENV, waitUntil: () => {} });
+      expect(resposta.status).toBe(303);
+      expect(resposta.headers.get('location')).toBe(destino);
+    }
+  });
+
+  it('sem JavaScript e com erros, a página de erro volta ao formulário da proposta', async () => {
+    simularServicos();
+    const dados = new FormData();
+    for (const [k, v] of Object.entries({ ...PROPOSTA, pacote: '' })) dados.append(k, String(v));
+    const request = new Request('https://kooka.test/api/diagnostico', { method: 'POST', headers: { Origin: 'https://kooka.test' }, body: dados });
+    const resposta = await tratarDiagnostico({ request, env: ENV, waitUntil: () => {} });
+    expect(resposta.status).toBe(400);
+    expect(await resposta.text()).toContain('href="/proposta/"');
+  });
+
+  it('as mesmas proteções do diagnóstico: armadilha, tempo e outra origem', async () => {
+    const chamadas = simularServicos();
+    expect((await enviar({ ...PROPOSTA, empresa_site: 'http://spam.test' })).corpo.ok).toBe(true);
+    expect((await enviar({ ...PROPOSTA, tempo: 900 })).corpo.ok).toBe(true);
+    expect((await enviar(PROPOSTA, ENV, { Origin: 'https://outro.test' })).estado).toBe(403);
+    expect(chamadas).toHaveLength(0);
+  });
+
+  it('com TURNSTILE_SECRET e sem token: recusa sem guardar nada', async () => {
+    const chamadas = simularServicos();
+    const { estado } = await enviar(PROPOSTA, { ...ENV, TURNSTILE_SECRET: 'segredo' });
+    expect(estado).toBe(403);
+    expect(chamadas).toHaveLength(0);
+  });
+});
+
+describe('as colunas «Tipo» e «Pacote» do Notion', () => {
+  // O Notion recusa o pedido inteiro (400) quando uma coluna não existe.
+  function notionSemColunasNovas() {
+    const chamadas: Chamada[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      const corpo = JSON.parse(String(init.body));
+      chamadas.push({ url, corpo });
+      if (url.includes('notion') && (corpo.properties.Tipo || corpo.properties.Pacote)) {
+        return new Response('{"object":"error","status":400,"code":"validation_error","message":"Tipo is not a property that exists."}', { status: 400 });
+      }
+      return new Response('{}', { status: 200 });
+    }));
+    return chamadas;
+  }
+
+  it('se as colunas não existirem, o pedido guarda-se na mesma, sem elas', async () => {
+    const chamadas = notionSemColunasNovas();
+    const { estado } = await enviar(PROPOSTA);
+    expect(estado).toBe(200);
+    const notion = chamadas.filter((c) => c.url.includes('notion'));
+    expect(notion).toHaveLength(2);
+    expect(notion[0].corpo.properties.Tipo).toBeDefined();
+    expect(notion[1].corpo.properties.Tipo).toBeUndefined();
+    expect(notion[1].corpo.properties.Pacote).toBeUndefined();
+    expect(notion[1].corpo.properties.Nome.title[0].text.content).toBe('Ana Ribeiro');
+    // o pacote não se perde: vai no aviso por email
+    const aviso = chamadas.find((c) => c.url.includes('resend') && c.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toContain('Pedido de proposta: Website');
+  });
+
+  it('o diagnóstico também fica marcado com o tipo, e sem pacote', async () => {
+    const chamadas = simularServicos();
+    await enviar({ ...VALIDO, pacote: 'website' });
+    const p = chamadas.find((c) => c.url.includes('notion'))!.corpo.properties;
+    expect(p.Tipo).toEqual({ select: { name: 'Diagnóstico' } });
+    expect(p.Pacote).toBeUndefined();
+  });
+});
+
+describe('os emails do diagnóstico não mudaram', () => {
+  it('o aviso e a confirmação saem como antes do pedido de proposta existir', async () => {
+    const chamadas = simularServicos();
+    await enviar(VALIDO);
+    const emails = chamadas.filter((c) => c.url.includes('resend'));
+    const aviso = emails.find((e) => e.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toBe('Pedido de diagnóstico: Contabilidade Ribeiro (ligar)');
+    expect(aviso.corpo.text).toBe([
+      'Negócio: Contabilidade Ribeiro',
+      'Website atual: https://contabilidaderibeiro.pt/',
+      'Quer melhorar: Aparecer no Google, Poupar tempo com IA',
+      'Tarefa que rouba tempo: Passar faturas para o Excel',
+      'Nome: Ana Ribeiro',
+      'Email: ana@exemplo.pt',
+      'Ligar para explicar: Sim',
+      'Telemóvel: 912 345 678',
+    ].join('\n'));
+    const confirmacao = emails.find((e) => e.corpo.to === 'ana@exemplo.pt')!;
+    expect(confirmacao.corpo.subject).toBe('Pedido de diagnóstico recebido');
+    expect(confirmacao.corpo.text).toBe([
+      'Olá, Ana.',
+      'Recebemos o pedido de diagnóstico para Contabilidade Ribeiro.',
+      'O diagnóstico chega a este email em até 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
+      'Depois, se fizer sentido, falamos 20 minutos. Ligamos para o número que nos deixou.',
+      'Se quiser acrescentar alguma coisa, basta responder a este email.',
+      'Francisco e Diogo\nKOOKA',
+    ].join('\n\n'));
+    expect(confirmacao.corpo.html).toContain('<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0A1B3D;max-width:560px"><p style="margin:0 0 16px">Olá, Ana.</p>');
+    expect(aviso.corpo.html).toContain('<table cellpadding="6" style="font-family:Arial,sans-serif;font-size:15px;border-collapse:collapse"><tr><td style="color:#44546B;vertical-align:top;white-space:nowrap">Negócio</td>');
+  });
+});

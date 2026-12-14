@@ -5,12 +5,17 @@
 // é gerada no build por scripts/traduzir.mjs, com o mesmo dicionário do resto do site.
 import { CONTACTOS, EQUIPA } from '../config';
 import type { Pergunta } from './perguntas';
+import { PACOTES, PLANOS } from './websites';
+import { PACOTES_AUTOMACOES } from './automacoes';
 
 const ID_ORGANIZACAO = '#organization';
 const ID_SITE = '#website';
 
-/** `site` é o domínio (Astro.site); `perguntas` só nas páginas que mostram as perguntas frequentes. */
-export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []) {
+/**
+ * `site` é o domínio (Astro.site); `perguntas` só nas páginas que mostram perguntas frequentes;
+ * `extra` são nós próprios de uma página (ex.: `servicoWebsites`, na página de websites).
+ */
+export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = [], extra: Record<string, unknown>[] = []) {
   const url = (caminho: string) => new URL(caminho, site).href;
   const organizacao = { '@id': url('/' + ID_ORGANIZACAO) };
 
@@ -67,7 +72,7 @@ export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []
           '@type': 'Offer',
           name: 'Acompanhamento mensal (alojamento e manutenção)',
           itemOffered: { '@type': 'Service', name: 'Acompanhamento mensal (alojamento e manutenção)' },
-          priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: 60, priceCurrency: 'EUR', unitText: 'mês' },
+          priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: 80, priceCurrency: 'EUR', unitText: 'mês' },
         },
         {
           '@type': 'Offer',
@@ -90,6 +95,8 @@ export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []
     },
   ];
 
+  grafo.push(...extra);
+
   if (perguntas.length > 0) {
     grafo.push({
       '@type': 'FAQPage',
@@ -102,4 +109,86 @@ export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []
   }
 
   return { '@context': 'https://schema.org', '@graph': grafo };
+}
+
+/**
+ * O serviço da página /websites/: um Service com um catálogo (OfferCatalog) e uma Offer por pacote
+ * (investimento mínimo em EUR; o pacote à medida não tem valor) e por plano mensal (valor por mês e por ano).
+ * Os nomes e os valores vêm de data/websites.ts, os mesmos que estão à vista na página.
+ */
+export function servicoWebsites(site: URL | string): Record<string, unknown>[] {
+  const url = (caminho: string) => new URL(caminho, site).href;
+  const pacotes = PACOTES.map((p) => ({
+    '@type': 'Offer',
+    name: p.nome,
+    description: p.quem,
+    ...(p.valor && { priceSpecification: { '@type': 'PriceSpecification', minPrice: p.valor, priceCurrency: 'EUR' } }),
+  }));
+  const planos = PLANOS.map((p) => ({
+    '@type': 'Offer',
+    name: `Plano ${p.nome}`,
+    priceSpecification: [
+      { '@type': 'UnitPriceSpecification', price: p.mes, priceCurrency: 'EUR', unitCode: 'MON', unitText: 'mês' },
+      { '@type': 'UnitPriceSpecification', price: p.ano, priceCurrency: 'EUR', unitCode: 'ANN', unitText: 'ano' },
+    ],
+  }));
+  return [
+    {
+      '@type': 'Service',
+      '@id': url('/websites/#service'),
+      name: 'Criação de websites',
+      serviceType: 'Criação de websites',
+      description:
+        'Criação de websites para pequenas e médias empresas, em quatro pacotes com o investimento definido à partida, e dois planos mensais de alojamento, manutenção, SEO e GEO.',
+      url: url('/websites/'),
+      provider: { '@id': url('/' + ID_ORGANIZACAO) },
+      areaServed: [
+        { '@type': 'Country', name: 'Portugal' },
+        { '@type': 'Place', name: 'União Europeia' },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Pacotes de websites e planos mensais',
+        itemListElement: [...pacotes, ...planos],
+      },
+    },
+  ];
+}
+
+/**
+ * O serviço da página /automacoes/: um Service com um catálogo (OfferCatalog) e uma Offer por pacote,
+ * com o investimento mínimo da montagem e a mensalidade mínima, em EUR.
+ * Os nomes e os valores vêm de data/automacoes.ts, os mesmos que estão à vista na página.
+ */
+export function servicoAutomacoes(site: URL | string): Record<string, unknown>[] {
+  const url = (caminho: string) => new URL(caminho, site).href;
+  return [
+    {
+      '@type': 'Service',
+      '@id': url('/automacoes/#service'),
+      name: 'Automações com IA',
+      serviceType: 'Automações com IA',
+      description:
+        'Automações com inteligência artificial para pequenas e médias empresas, feitas à medida, em três pacotes com o investimento definido à partida. Cada cliente escolhe o que a IA faz sozinha e o que espera pela sua aprovação.',
+      url: url('/automacoes/'),
+      provider: { '@id': url('/' + ID_ORGANIZACAO) },
+      areaServed: [
+        { '@type': 'Country', name: 'Portugal' },
+        { '@type': 'Place', name: 'União Europeia' },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Pacotes de automações',
+        itemListElement: PACOTES_AUTOMACOES.map((p) => ({
+          '@type': 'Offer',
+          name: p.nome,
+          description: p.quem,
+          priceSpecification: [
+            { '@type': 'PriceSpecification', name: 'Montagem', minPrice: p.montagem, priceCurrency: 'EUR' },
+            { '@type': 'UnitPriceSpecification', name: 'Mensalidade', minPrice: p.mes, priceCurrency: 'EUR', unitCode: 'MON', unitText: 'mês' },
+          ],
+        })),
+      },
+    },
+  ];
 }

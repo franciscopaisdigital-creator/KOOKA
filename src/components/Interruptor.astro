@@ -1,0 +1,25 @@
+---
+// O interruptor do site: duas ou três opções lado a lado, a escolhida a azul. É sempre este, em todo o lado
+// (as três janelas da página inicial, os planos por mês ou por ano, o pacote do «O que entra em cada pacote»).
+// Estilos em styles/site.css («Interruptor»). Cada opção chama uma ação de scripts/site.ts (data-on-click);
+// quem trata da ação troca a classe .on e o aria-pressed dos botões.
+interface Opcao {
+  texto: string;
+  /** O nome da ação em scripts/site.ts (ACOES). */
+  acao: string;
+}
+interface Props {
+  /** O que o interruptor faz, para quem usa leitor de ecrã. */
+  rotulo: string;
+  opcoes: Opcao[];
+  /** A opção escolhida quando a página abre (0 = a primeira). */
+  ativa?: number;
+  class?: string;
+}
+const { rotulo, opcoes, ativa = 0, class: classe } = Astro.props;
+---
+<div class:list={['k-segs', classe]} role="group" aria-label={rotulo}>
+{opcoes.map((o, i) => (
+<button type="button" class:list={['k-seg', { on: i === ativa }]} aria-pressed={i === ativa ? 'true' : 'false'} data-on-click={o.acao}>{o.texto}</button>
+))}
+</div>

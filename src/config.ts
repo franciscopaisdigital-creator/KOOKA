@@ -2,13 +2,20 @@
 
 export const SITE = {
   nome: 'KOOKA',
-  titulo: 'KOOKA — Websites completos para negócios ambiciosos',
+  titulo: 'Criação de websites para empresas em Lisboa · KOOKA Digital',
   descricao:
-    'Websites completos para negócios ambiciosos. Estratégia, design, código, Google e IA, tudo com a mesma equipa. Pede o teu diagnóstico gratuito.',
+    'Criação de websites para empresas, em Lisboa e em todo o Portugal. Estratégia, design, código, Google e IA, tudo com a mesma equipa. Pede o teu diagnóstico gratuito.',
   idioma: 'pt-PT',
   locale: 'pt_PT',
   corTema: '#FFFFFF',
 };
+
+// As páginas de serviços. Na navegação, «Serviços» abre um menu com uma ligação por página
+// (ver components/Nav.astro); no telemóvel e no rodapé, as ligações estão todas à vista.
+export const SERVICOS = [
+  { id: 'websites', nome: 'Websites', href: '/websites/' },
+  { id: 'automacoes', nome: 'Automações', href: '/automacoes/' },
+] as const;
 
 // Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {

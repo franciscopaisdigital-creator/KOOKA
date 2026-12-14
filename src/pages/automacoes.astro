@@ -1,0 +1,37 @@
+---
+// Página de automações (/automacoes/): a secção de IA da página inicial, desenvolvida. O nível de controlo,
+// os mesmos quatro exemplos com mais detalhe, três pacotes com o investimento à vista e como começamos.
+// O texto e os valores estão em src/data/automacoes.ts (as secções e os dados estruturados saem de lá).
+// A versão inglesa (/en/automacoes/) é gerada no build por scripts/traduzir.mjs.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import AutomacoesTopo from '../components/AutomacoesTopo.astro';
+import AutomacoesControlo from '../components/AutomacoesControlo.astro';
+import AutomacoesExemplos from '../components/AutomacoesExemplos.astro';
+import AutomacoesPacotes from '../components/AutomacoesPacotes.astro';
+import AutomacoesComoComecamos from '../components/AutomacoesComoComecamos.astro';
+import Perguntas from '../components/Perguntas.astro';
+import CTAFinal from '../components/CTAFinal.astro';
+import Rodape from '../components/Rodape.astro';
+import { PERGUNTAS_AUTOMACOES } from '../data/automacoes';
+import { servicoAutomacoes } from '../data/schema';
+---
+<Base
+  titulo="Automações com IA para empresas · KOOKA Digital"
+  descricao="Automações com IA para empresas: pedidos respondidos na hora, dados passados para o Excel, avaliações no Google. Montagem a partir de 200 €, e tu decides o que a IA faz sozinha."
+  perguntas={PERGUNTAS_AUTOMACOES}
+  dadosExtra={servicoAutomacoes(Astro.site!)}
+>
+<Nav pagina="automacoes" />
+<main>
+<AutomacoesTopo />
+<AutomacoesControlo />
+<AutomacoesExemplos />
+<AutomacoesPacotes />
+<AutomacoesComoComecamos />
+<Perguntas perguntas={PERGUNTAS_AUTOMACOES} fundo="cinza" />
+<CTAFinal titulo={['Não sabes por onde começar?', 'O diagnóstico mostra onde a IA faz sentido.']}>
+<Rodape pagina="outra" />
+</CTAFinal>
+</main>
+</Base>

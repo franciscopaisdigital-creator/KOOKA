@@ -1,0 +1,45 @@
+---
+// Os três pacotes de automações, no formato dos pacotes de /websites/ (os mesmos cartões, .ws-pc):
+// «Montagem a partir de», o investimento em grande, para quem é, a mensalidade e o «O que inclui» a abrir e fechar.
+// O texto e os valores vêm de data/automacoes.ts.
+// Cada cartão acaba no botão «Pedir proposta» (→ /proposta/?pacote=<id>), como nos pacotes de websites.
+import { PACOTES_AUTOMACOES } from '../data/automacoes';
+import { hrefProposta } from '../data/pacotes';
+import { euros } from '../data/websites';
+import Botao from './Botao.astro';
+---
+<section id="pacotes" data-sec="a4-pacotes" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Da tarefa simples ao sistema à medida.</h2>
+
+<ul class="ws-pcs au-pcs">
+{PACOTES_AUTOMACOES.map((p) => (
+<li class:list={['ws-pc', { 'ws-pc-on': p.destaque }]} id={`pacote-${p.id}`}>
+{p.destaque && <span class="ws-pc-fr" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span>}
+<h3 class="ws-pc-nome" id={`pacote-${p.id}-nome`}>{p.nome}</h3>
+{p.destaque && p.etiqueta && <p class="k-eye ws-mono ws-pc-tag">{p.etiqueta}</p>}
+<p class="ws-pc-val"><span class="ws-pc-de">Montagem a partir de</span> <span class="ws-pc-num">{euros(p.montagem)}</span></p>
+<div class="ws-pc-quem"><p>{p.quem}</p><p class="au-pc-ex">{p.exemplos}</p></div>
+<dl class="ws-fx">
+<div><dt class="ws-mono">Mensalidade</dt><dd>{`a partir de ${euros(p.mes)}/mês`}</dd></div>
+<div><dt class="ws-mono">Começa por</dt><dd>{p.comeca}</dd></div>
+</dl>
+<details class="ws-inc">
+<summary><span>O que inclui</span><span class="k-pm" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
+<ul class="ws-ck">
+{p.inclui.map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+</details>
+<Botao variante={p.destaque ? 'principal' : 'secundario'} largo class="ws-pc-cta" id={`pacote-${p.id}-pedir`} aria-labelledby={`pacote-${p.id}-pedir pacote-${p.id}-nome`} href={hrefProposta(p.id)}>Pedir proposta</Botao>
+</li>
+))}
+</ul>
+
+<p class="ws-nota">O investimento sobe se a automação tiver mais passos, mais ferramentas ligadas ou mais pedidos por mês. As contas das ferramentas que já usas ficam em teu nome e por tua conta. Fica tudo escrito na proposta.</p>
+<p class="ws-nota au-nota2">Vais fazer um site novo? O pacote <a class="k-cd" href="/websites/#pacotes">Website completo</a> já inclui a resposta rápida a pedidos.</p>
+
+</div>
+</section>

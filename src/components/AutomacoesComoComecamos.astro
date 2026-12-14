@@ -1,0 +1,19 @@
+---
+// Como começamos: seis passos, no estilo do «Como funciona» da página de websites (o quadrado com o número,
+// o passo e uma frase por baixo). O primeiro, a azul, é o do leitor. Os passos vêm de data/automacoes.ts.
+import { PASSOS_AUTOMACOES } from '../data/automacoes';
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="como-comecamos" data-sec="a5-como-comecamos" class="ws-sec">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Do diagnóstico à automação a funcionar.</h2>
+
+<ol class="ws-ps au-ps">
+{PASSOS_AUTOMACOES.map((p, i) => (
+<li class:list={{ on: i === 0 }}><span class="pr-n kk-mono" aria-hidden="true">{numero(i + 1)}</span><h3 class="ws-ps-t">{p.passo}</h3><p class="ws-ps-n">{p.texto}</p></li>
+))}
+</ol>
+
+</div>
+</section>

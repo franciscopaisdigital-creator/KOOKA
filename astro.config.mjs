@@ -13,13 +13,13 @@ export default defineConfig({
   // "Desenvolvimento") em que os espaços e as quebras de linha fazem parte do desenho.
   // A Cloudflare comprime a resposta (gzip/brotli), por isso o custo é mínimo.
   compressHTML: false,
-  // A página de agradecimento não entra no sitemap.
+  // As páginas de agradecimento (/diagnostico/obrigado/ e /proposta/obrigado/) não entram no sitemap.
   integrations: [
     sitemap({
       filter: (pagina) => !pagina.includes('/obrigado/'),
       // As páginas inglesas são geradas depois do build (scripts/traduzir.mjs),
       // por isso entram aqui à mão.
-      customPages: ['/en/', '/en/diagnostico/', '/en/privacidade/'].map((p) => SITE_URL + p),
+      customPages: ['/en/', '/en/websites/', '/en/automacoes/', '/en/diagnostico/', '/en/proposta/', '/en/privacidade/'].map((p) => SITE_URL + p),
     }),
   ],
 });

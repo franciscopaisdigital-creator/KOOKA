@@ -1,0 +1,15 @@
+---
+// O desenho de uma das oito peças (0 = Estratégia … 7 = Automações com IA), pela ordem de data/pecas.ts.
+// Cada desenho traz a sua caixa (.kk-as, com data-k-c = n): fica à vista quando recebe a classe .on.
+import D0 from './pecas/Desenho0.astro';
+import D1 from './pecas/Desenho1.astro';
+import D2 from './pecas/Desenho2.astro';
+import D3 from './pecas/Desenho3.astro';
+import D4 from './pecas/Desenho4.astro';
+import D5 from './pecas/Desenho5.astro';
+import D6 from './pecas/Desenho6.astro';
+import D7 from './pecas/Desenho7.astro';
+interface Props { n: number }
+const Desenho = [D0, D1, D2, D3, D4, D5, D6, D7][Astro.props.n];
+---
+<Desenho />
