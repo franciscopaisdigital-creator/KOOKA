@@ -1,0 +1,45 @@
+# Experiência do Teste dos 3 segundos: passa uns poucos sites públicos pelo teste, com a IA a
+# sério, e deixa o relatório no resumo da execução. Não publica nada. Cerca de 5 cêntimos por execução.
+#
+# Corre só nos ramos automacao/**, quando mudam as instruções ou o código do teste.
+# Usa o segredo ANTHROPIC_API_KEY do repositório (o mesmo da experiência da resposta a pedidos).
+
+name: Experiência do Teste dos 3 segundos
+
+on:
+  push:
+    branches: ['automacao/**']
+    paths:
+      - 'worker/teste-hero.ts'
+      - 'experiencia/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiencia-teste-hero-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  experiencia:
+    name: Sites a sério pelo teste
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      IA_MODELO: ${{ vars.IA_MODELO }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Avisar que falta a chave
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "::warning::Falta o segredo ANTHROPIC_API_KEY. A experiência não correu."
+      - name: Sites pelo teste, com a IA a sério
+        if: env.ANTHROPIC_API_KEY != ''
+        run: npx vitest run --config experiencia/vitest.config.ts
