@@ -24,9 +24,8 @@ src/
   scripts/site.ts        todas as interações, sem bibliotecas
 public/img/              fotografias e capturas dos projetos
 worker/
-  index.ts               serve o site e encaminha /api/diagnostico e /api/teste-hero
+  index.ts               serve o site e encaminha /api/diagnostico
   diagnostico.ts         recebe o formulário: guarda no Notion e avisa por email (Resend)
-  teste-hero.ts          Teste dos 3 segundos (/teste-hero/): lê o topo de um site e pede notas à IA
 ```
 
 Notas para quem mexe no código:
@@ -94,7 +93,7 @@ O domínio está declarado em `wrangler.jsonc` (`kookadigital.com` e `www.kookad
 7. **Email.** No Resend, verifica `kookadigital.com` (os registos DNS vão para a Cloudflare) e preenche `EMAIL_FROM`, ex.: `KOOKA <ola@kookadigital.com>`.
 8. **Anti-robôs.** O formulário tem um campo-armadilha, ignora envios feitos em menos de 3 segundos e usa o Cloudflare Turnstile (widget "KOOKA — formulário de diagnóstico"; a chave do site está em `src/config.ts`, a secreta vai para `TURNSTILE_SECRET`). Na Cloudflare há ainda uma regra de rate limiting em `/api/diagnostico` (2 pedidos em 10 s por IP).
 
-9. **Teste dos 3 segundos.** Precisa de `ANTHROPIC_API_KEY` (secret) nas mesmas variáveis; sem ela, a página mostra "em pausa". Usa o mesmo `TURNSTILE_SECRET`; o limite por pessoa (4 testes por minuto) está em `wrangler.jsonc`. O teto de gasto é o limite mensal na consola da Anthropic (Settings → Limits). Cada teste deixa uma linha `"evento":"teste-hero"` nos registos do Worker, para se contar quantos se fizeram.
+9. **Teste dos 3 segundos** (página `src/pages/teste-hero/`, worker `worker/teste-hero.ts`, rota `/api/teste-hero`: lê o topo de um site e pede notas à IA). Precisa de `ANTHROPIC_API_KEY` (secret) nas mesmas variáveis; sem ela, a página mostra "em pausa". Usa o mesmo `TURNSTILE_SECRET`; o limite por pessoa (4 testes por minuto) está em `wrangler.jsonc`. O teto de gasto é o limite mensal na consola da Anthropic (Settings → Limits). Cada teste deixa uma linha `"evento":"teste-hero"` nos registos do Worker, para se contar quantos se fizeram.
 
 Não ligues o repositório também em Workers & Pages → Builds: o site seria publicado duas vezes, e a segunda sem passar pelos testes.
 
