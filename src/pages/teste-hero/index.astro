@@ -1,0 +1,333 @@
+---
+// Teste dos 3 segundos: a pessoa escreve o endereço do site e recebe uma nota a três perguntas
+// (o que fazes, para quem, porquê tu) e uma proposta de título. O worker faz o trabalho
+// (worker/teste-hero.ts); esta página só envia o endereço e mostra o resultado.
+// Os textos do resultado estão no script, nas duas línguas (o build não traduz o JavaScript).
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Rodape from '../../components/Rodape.astro';
+import { SITE, TURNSTILE } from '../../config';
+
+// A moldura de seleção da marca: um traço fino azul com quatro pegas nos cantos.
+const pegas = ['left: -5px; top: -5px', 'right: -5px; top: -5px', 'left: -5px; bottom: -5px', 'right: -5px; bottom: -5px'];
+---
+<Base
+  titulo={`Teste dos 3 segundos: o teu site passa? — ${SITE.nome}`}
+  descricao="Escreve o endereço do teu site e vê, em segundos, se um visitante percebe o que fazes, para quem e porque te há de escolher. Gratuito e sem registo."
+>
+<Nav pagina="outra" />
+<main>
+
+<section class="th" style="position: relative; padding: clamp(56px, 7vw, 104px) 0 clamp(72px, 8vw, 120px); background: #FFFFFF">
+<div class="kk-wrap" style="max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div style="max-width: 760px">
+
+<p class="k-eye" style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: #006ADC">Gratuito e sem registo</p>
+<h1 style="margin: 24px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.04em; color: #0A1B3D; text-wrap: balance">O teu site passa no teste dos 3 segundos?</h1>
+<p style="margin: 24px 0 0; max-width: 620px; font-size: 19px; line-height: 1.55; color: #44546B; text-wrap: pretty">Quem chega ao teu site decide em poucos segundos se fica. Nesse tempo tem de perceber o que fazes, para quem e porque te há de escolher. Escreve o endereço e vê o que um visitante percebe.</p>
+
+<form class="th-form" method="post" action="/api/teste-hero" novalidate style="margin-top: 44px">
+<label for="th-url" class="fd-lab"><span>Endereço do teu site</span></label>
+<div class="th-linha">
+<input id="th-url" class="fd-in th-in" type="text" name="url" required inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="oteunegocio.pt" />
+<button type="submit" class="k-btn th-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 30px; border: 0; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font: inherit; font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; white-space: nowrap; cursor: pointer"><span class="th-btn-t">Fazer o teste</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button>
+</div>
+<p class="fd-hint">Lemos só o topo da página, o mesmo que qualquer visitante vê. Demora cerca de 20 segundos.</p>
+{TURNSTILE.siteKey && <div class="cf-turnstile fd-ts" data-sitekey={TURNSTILE.siteKey} data-appearance="interaction-only" data-size="flexible" data-language="pt"></div>}
+<p class="fd-err th-err" role="alert"></p>
+</form>
+
+<div class="th-espera" aria-hidden="true"><span class="th-barra"></span><p class="th-passo"></p></div>
+
+<div class="th-res" aria-live="polite" tabindex="-1">
+<p class="th-site"></p>
+<h2 class="th-ver"></h2>
+<p class="th-ver-t"></p>
+
+<div class="th-pensa">
+<p class="th-rot">Em 3 segundos, um visitante pensa</p>
+<p class="th-pensa-t"></p>
+</div>
+
+<div class="th-notas">
+<div class="th-nota" data-p="oque"><p class="th-n-lab">O que fazes</p><p class="th-n-val"><span class="th-n-num"></span>/10</p><span class="th-n-barra" aria-hidden="true"></span><p class="th-n-txt"></p></div>
+<div class="th-nota" data-p="paraQuem"><p class="th-n-lab">Para quem</p><p class="th-n-val"><span class="th-n-num"></span>/10</p><span class="th-n-barra" aria-hidden="true"></span><p class="th-n-txt"></p></div>
+<div class="th-nota" data-p="porque"><p class="th-n-lab">Porquê tu</p><p class="th-n-val"><span class="th-n-num"></span>/10</p><span class="th-n-barra" aria-hidden="true"></span><p class="th-n-txt"></p></div>
+</div>
+
+<div class="th-prop">
+<p class="th-rot">Uma proposta para o topo do teu site</p>
+<div class="th-moldura">
+{pegas.map((p) => <span aria-hidden="true" class="th-pega" style={p}></span>)}
+<p class="th-p-tit"></p>
+<p class="th-p-sub"></p>
+</div>
+<p class="fd-hint th-p-nota">Feita só com o que está no teu site. O que aparecer entre parênteses retos é para preencheres tu.</p>
+<button type="button" class="fd-quiet th-copiar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"></path></svg><span class="th-copiar-t">Copiar a proposta</span></button>
+</div>
+
+<div class="th-cta">
+<p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty"><span style="font-weight: 600; color: #0A1B3D">Isto é só o topo da página.</span> No diagnóstico gratuito vemos o site todo, como apareces no Google e nas respostas da IA, e onde a IA te pode poupar tempo.</p>
+<div class="th-cta-acts">
+<a class="k-btn" href="/diagnostico/" data-cta="teste-hero" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 30px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap">Pedir diagnóstico gratuito</a>
+<button type="button" class="fd-quiet th-outro">Testar outro site</button>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section style="padding: clamp(72px, 8vw, 112px) 0; background: #EEF1F5">
+<div class="kk-wrap" style="max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<p class="k-eye" style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: #006ADC">O que um visitante procura</p>
+<h2 style="margin: 20px 0 0; max-width: 640px; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.06; letter-spacing: -0.035em; color: #0A1B3D; text-wrap: balance">Três perguntas, três segundos.</h2>
+<ol class="th-tres">
+<li><p class="th-t-num">01</p><h3>O que fazes</h3><p>Contabilidade, cafés, fisioterapia? Se o visitante tem de adivinhar, vai-se embora.</p></li>
+<li><p class="th-t-num">02</p><h3>Para quem</h3><p>Famílias, empresas, quem vive em Braga. Quando se reconhece no título, o visitante fica.</p></li>
+<li><p class="th-t-num">03</p><h3>Porquê tu</h3><p>O que te distingue dos outros sites que ele também abriu. Uma frase chega.</p></li>
+</ol>
+</div>
+</section>
+
+</main>
+<Rodape pagina="outra" />
+</Base>
+{TURNSTILE.siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<style>
+.th-linha { display: flex; gap: 12px; align-items: stretch }
+.th-in { flex: 1 1 auto; height: 56px; font-size: 17px }
+.th-btn[disabled] { opacity: 0.7; cursor: progress; transform: none }
+.th-err { display: none }
+.th.erro .th-err { display: block }
+
+/* à espera: uma linha fina que enche devagar e uma frase que muda */
+.th-espera { display: none; margin-top: 40px }
+.th.espera .th-espera { display: block }
+.th-barra { position: relative; display: block; height: 2px; overflow: hidden; background: #E3E8F0 }
+.th-barra::after { content: ""; position: absolute; inset: 0; background: #006ADC; transform-origin: left; transform: scaleX(0.04) }
+.th.espera .th-barra::after { animation: th-enche 22s cubic-bezier(.15, .6, .3, 1) forwards }
+@keyframes th-enche { to { transform: scaleX(0.94) } }
+.th-passo { margin: 14px 0 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.06em; color: #64738C }
+
+/* o resultado */
+.th-res { display: none; margin-top: 72px; padding-top: 56px; border-top: 1px solid #E3E8F0; outline: none }
+.th.feito .th-res { display: block; animation: fd-in .4s cubic-bezier(.2, .7, .2, 1) both }
+.th-site { margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.06em; color: #64738C; overflow-wrap: anywhere }
+.th-ver { margin: 14px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: clamp(34px, 3.8vw, 48px); line-height: 1.06; letter-spacing: -0.035em; color: #0A1B3D }
+.th-ver-t { margin: 12px 0 0; max-width: 560px; font-size: 17px; line-height: 1.55; color: #44546B }
+.th-rot { margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #64738C }
+.th-pensa { margin-top: 48px }
+.th-pensa-t { margin: 14px 0 0; max-width: 640px; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 24px; line-height: 1.35; letter-spacing: -0.015em; color: #0A1B3D; text-wrap: pretty }
+
+.th-notas { margin-top: 48px; border-top: 1px solid #E3E8F0 }
+.th-nota { display: grid; grid-template-columns: 140px 64px 1fr; grid-template-areas: "lab val barra" ". . txt"; align-items: center; column-gap: 20px; row-gap: 10px; padding: 24px 0; border-bottom: 1px solid #E3E8F0 }
+.th-n-lab { grid-area: lab; margin: 0; font-size: 15px; font-weight: 600; color: #0A1B3D }
+.th-n-val { grid-area: val; margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #64738C; font-variant-numeric: tabular-nums }
+.th-n-num { font-size: 18px; font-weight: 500; color: #0A1B3D }
+.th-n-barra { grid-area: barra; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 320px }
+.th-n-barra :global(i) { display: block; height: 8px; background: #E3E8F0 }
+.th-n-barra :global(i.on) { background: #006ADC }
+.th-n-txt { grid-area: txt; margin: 0; max-width: 520px; font-size: 15px; line-height: 1.55; color: #44546B; text-wrap: pretty }
+
+.th-prop { margin-top: 64px }
+.th-moldura { position: relative; margin-top: 24px; padding: clamp(24px, 3vw, 36px); border: 1px solid #006ADC }
+.th-pega { position: absolute; width: 9px; height: 9px; box-sizing: border-box; background: #FFFFFF; border: 1.5px solid #006ADC }
+.th-p-tit { margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: clamp(26px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.03em; color: #0A1B3D; text-wrap: balance }
+.th-p-sub { margin: 14px 0 0; max-width: 560px; font-size: 17px; line-height: 1.55; color: #44546B; text-wrap: pretty }
+.th-p-sub:empty { display: none }
+.th-p-nota { margin-top: 16px }
+.th-copiar { margin-top: 8px; font-size: 14px }
+
+.th-cta { margin-top: 72px; padding-top: 40px; border-top: 1px solid #E3E8F0 }
+.th-cta-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 28px }
+
+/* as três perguntas */
+.th-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 56px 0 0; padding: 0; list-style: none }
+.th-tres li { padding-top: 24px; border-top: 1px solid #C9D3E2 }
+.th-t-num { margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #006ADC }
+.th-tres h3 { margin: 16px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; color: #0A1B3D }
+.th-tres li > p:last-child { margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #44546B; text-wrap: pretty }
+
+@media (max-width: 699px) {
+  .th-linha { flex-direction: column }
+  .th-btn { width: 100% }
+  .th-res { margin-top: 56px; padding-top: 40px }
+  .th-pensa-t { font-size: 21px }
+  .th-nota { grid-template-columns: 1fr auto; grid-template-areas: "lab val" "barra barra" "txt txt" }
+  .th-n-barra { max-width: none }
+  .th-cta-acts .k-btn { width: 100% }
+  .th-tres { grid-template-columns: minmax(0, 1fr); gap: 32px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th.espera .th-barra::after { animation: none; transform: scaleX(0.5) }
+  .th.feito .th-res { animation: none }
+}
+</style>
+
+<script>
+const en = document.documentElement.lang.startsWith('en');
+const T = en
+  ? {
+      fazer: 'Run the test',
+      aLer: 'Reading your site…',
+      passos: ['Opening the page…', 'Reading the top of the page…', 'Looking at it like a first-time visitor…', 'Writing the proposal…'],
+      ver: { passa: 'It passes the test.', quase: 'Almost there.', 'nao-passa': 'It doesn’t pass yet.' },
+      verT: {
+        passa: 'A visitor gets the essentials in 3 seconds.',
+        quase: 'Part of it comes across. A little more and it will be clear.',
+        'nao-passa': 'In 3 seconds, a visitor leaves without getting the essentials.',
+      },
+      copiado: 'Copied',
+      copiar: 'Copy the proposal',
+      erros: {
+        endereco: 'That doesn’t look like a website address. Try it like this: yourbusiness.com',
+        'nao-abre': 'We couldn’t open that site. Check the address and try again.',
+        'nao-e-pagina': 'That address doesn’t open a web page.',
+        'sem-texto': 'We couldn’t read the text at the top of that site. Some sites only show their text after they open in the browser; the test doesn’t work on those.',
+        limite: 'You ran several tests in a row. Wait a minute and try again.',
+        robo: 'We couldn’t confirm you’re not a robot. Reload the page and try again.',
+        desligado: 'The test is paused for a few minutes. Please try again later.',
+        geral: 'Something went wrong on our side. Please try again in a moment.',
+      } as Record<string, string>,
+    }
+  : {
+      fazer: 'Fazer o teste',
+      aLer: 'A ler o teu site…',
+      passos: ['A abrir a página…', 'A ler o topo da página…', 'A olhar para ela como um visitante novo…', 'A escrever a proposta…'],
+      ver: { passa: 'Passa no teste.', quase: 'Quase lá.', 'nao-passa': 'Ainda não passa.' },
+      verT: {
+        passa: 'Um visitante percebe o essencial em 3 segundos.',
+        quase: 'Percebe-se uma parte. Falta pouco para ficar claro.',
+        'nao-passa': 'Em 3 segundos, um visitante sai sem perceber o essencial.',
+      },
+      copiado: 'Copiado',
+      copiar: 'Copiar a proposta',
+      erros: {
+        endereco: 'Isso não parece o endereço de um site. Experimenta assim: oteunegocio.pt',
+        'nao-abre': 'Não conseguimos abrir esse site. Confirma o endereço e tenta outra vez.',
+        'nao-e-pagina': 'Esse endereço não abre uma página de um site.',
+        'sem-texto': 'Não conseguimos ler o texto do topo desse site. Alguns sites só mostram o texto depois de abrir no browser; nesses, o teste não funciona.',
+        limite: 'Fizeste vários testes seguidos. Espera um minuto e tenta outra vez.',
+        robo: 'Não conseguimos confirmar que não és um robô. Recarrega a página e tenta outra vez.',
+        desligado: 'O teste está em pausa por uns minutos. Tenta mais logo.',
+        geral: 'Algo correu mal do nosso lado. Tenta outra vez daqui a pouco.',
+      } as Record<string, string>,
+    };
+
+type Pergunta = { nota: number; porque: string };
+type Resposta =
+  | { ok: true; site: string; veredicto: 'passa' | 'quase' | 'nao-passa'; resultado: { percebe: string; oque: Pergunta; paraQuem: Pergunta; porque: Pergunta; titulo: string; subtitulo: string } }
+  | { ok: false; erro: string };
+
+const sec = document.querySelector<HTMLElement>('.th')!;
+const form = sec.querySelector<HTMLFormElement>('.th-form')!;
+const campo = form.querySelector<HTMLInputElement>('#th-url')!;
+const botao = form.querySelector<HTMLButtonElement>('.th-btn')!;
+const botaoT = botao.querySelector<HTMLElement>('.th-btn-t')!;
+const erro = form.querySelector<HTMLElement>('.th-err')!;
+const passo = sec.querySelector<HTMLElement>('.th-passo')!;
+const res = sec.querySelector<HTMLElement>('.th-res')!;
+const $ = <E extends HTMLElement>(s: string, raiz: ParentNode = res) => raiz.querySelector<E>(s)!;
+let relogio = 0;
+
+const turnstile = () => (window as unknown as { turnstile?: { reset(): void } }).turnstile;
+const token = () => (form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value ?? '');
+
+// O Turnstile resolve sozinho em segundo plano; se ainda não acabou, espera até 6 segundos.
+async function esperarToken(): Promise<string> {
+  if (!form.querySelector('.cf-turnstile')) return '';
+  for (let i = 0; i < 30 && !token(); i++) await new Promise((r) => setTimeout(r, 200));
+  return token();
+}
+
+function mostrarErro(codigo: string) {
+  erro.textContent = T.erros[codigo] ?? T.erros.geral;
+  sec.classList.add('erro');
+}
+
+function aEsperar(sim: boolean) {
+  sec.classList.toggle('espera', sim);
+  botao.disabled = sim;
+  botaoT.textContent = sim ? T.aLer : T.fazer;
+  clearInterval(relogio);
+  if (sim) {
+    let i = 0;
+    passo.textContent = T.passos[0];
+    relogio = window.setInterval(() => {
+      i = Math.min(i + 1, T.passos.length - 1);
+      passo.textContent = T.passos[i];
+    }, 5000);
+  }
+}
+
+function preencher(r: Extract<Resposta, { ok: true }>) {
+  $('.th-site').textContent = r.site;
+  $('.th-ver').textContent = T.ver[r.veredicto];
+  $('.th-ver-t').textContent = T.verT[r.veredicto];
+  $('.th-pensa-t').textContent = `«${r.resultado.percebe.replace(/^[«"“]|[»"”]$/g, '')}»`;
+  for (const chave of ['oque', 'paraQuem', 'porque'] as const) {
+    const linha = $(`[data-p="${chave}"]`);
+    const { nota, porque } = r.resultado[chave];
+    $('.th-n-num', linha).textContent = String(nota);
+    $('.th-n-txt', linha).textContent = porque;
+    $('.th-n-barra', linha).innerHTML = Array.from({ length: 10 }, (_, i) => `<i${i < nota ? ' class="on"' : ''}></i>`).join('');
+  }
+  $('.th-p-tit').textContent = r.resultado.titulo;
+  $('.th-p-sub').textContent = r.resultado.subtitulo;
+  sec.classList.add('feito');
+  res.focus({ preventScroll: true });
+  res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = campo.value.trim();
+  sec.classList.remove('erro', 'feito');
+  if (!url) {
+    mostrarErro('endereco');
+    campo.focus();
+    return;
+  }
+  aEsperar(true);
+  let resposta: Resposta;
+  try {
+    const r = await fetch('/api/teste-hero', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, lang: en ? 'en' : 'pt', 'cf-turnstile-response': await esperarToken() }),
+    });
+    resposta = (await r.json().catch(() => ({ ok: false, erro: 'geral' }))) as Resposta;
+  } catch {
+    resposta = { ok: false, erro: 'geral' };
+  }
+  aEsperar(false);
+  turnstile()?.reset();
+  if (resposta.ok) preencher(resposta);
+  else mostrarErro(resposta.erro);
+});
+
+$('.th-copiar').addEventListener('click', async () => {
+  const texto = [$('.th-p-tit').textContent, $('.th-p-sub').textContent].filter(Boolean).join('\n');
+  try {
+    await navigator.clipboard.writeText(texto);
+    $('.th-copiar-t').textContent = T.copiado;
+    setTimeout(() => ($('.th-copiar-t').textContent = T.copiar), 2000);
+  } catch {
+    /* sem acesso à área de transferência: o texto continua à vista para copiar à mão */
+  }
+});
+
+$('.th-outro').addEventListener('click', () => {
+  sec.classList.remove('feito');
+  campo.value = '';
+  campo.focus();
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
+// ?site=oteunegocio.pt preenche o campo (útil nos links que enviamos por mensagem)
+const doLink = new URLSearchParams(location.search).get('site');
+if (doLink) campo.value = doLink;
+</script>

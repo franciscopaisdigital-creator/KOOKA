@@ -23,3 +23,7 @@ EMAIL_FROM=
 # Chave secreta do widget Cloudflare Turnstile "KOOKA — formulário de diagnóstico". SEGREDO.
 # Vazio: o Turnstile não é exigido. A chave do site (pública) está em src/config.ts.
 TURNSTILE_SECRET=
+
+# Chave da API da Anthropic, para o Teste dos 3 segundos (/teste-hero/). SEGREDO.
+# Vazio: o teste responde "em pausa".
+ANTHROPIC_API_KEY=

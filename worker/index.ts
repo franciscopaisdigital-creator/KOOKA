@@ -2,12 +2,14 @@
 //
 // Os ficheiros do site (a pasta dist/, gerada pelo Astro) são servidos diretamente pela
 // Cloudflare. Este código só corre quando o endereço pedido não corresponde a nenhum
-// ficheiro: é o caso de /api/diagnostico, para onde o formulário envia os dados.
+// ficheiro: é o caso de /api/diagnostico, para onde o formulário envia os dados, e de
+// /api/teste-hero, o Teste dos 3 segundos (worker/teste-hero.ts).
 // Tudo o resto é devolvido aos ficheiros estáticos, que respondem com a página 404
 // (a inglesa, se o endereço começar por /en/).
 import { tratarDiagnostico, type Env as EnvDiagnostico } from './diagnostico';
+import { tratarTesteHero, type EnvTesteHero } from './teste-hero';
 
-interface Env extends EnvDiagnostico {
+interface Env extends EnvDiagnostico, EnvTesteHero {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
@@ -31,6 +33,13 @@ export default {
         return new Response('Método não permitido.', { status: 405, headers: { Allow: 'POST' } });
       }
       return tratarDiagnostico({ request, env, waitUntil: (promessa) => ctx.waitUntil(promessa) });
+    }
+
+    if (pathname === '/api/teste-hero') {
+      if (request.method !== 'POST') {
+        return new Response('Método não permitido.', { status: 405, headers: { Allow: 'POST' } });
+      }
+      return tratarTesteHero({ request, env, waitUntil: (promessa) => ctx.waitUntil(promessa) });
     }
 
     const resposta = await env.ASSETS.fetch(request);

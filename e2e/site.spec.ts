@@ -174,3 +174,56 @@ test('a página 404 em inglês responde nos endereços /en/', async ({ page }) =
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('a', { hasText: 'Back' }).first()).toHaveAttribute('href', '/en/');
 });
+
+// ---------------------------------------------------------------- Teste dos 3 segundos
+// A resposta do worker é simulada: nem o site testado nem a IA são chamados.
+const RESULTADO_TESTE = {
+  ok: true,
+  site: 'padariasoletrigo.pt',
+  veredicto: 'quase',
+  resultado: {
+    negocio: 'Sol & Trigo',
+    percebe: 'Percebo que é uma padaria, mas não sei se vendem a cafés ou só ao balcão.',
+    oque: { nota: 8, porque: 'O título e a fotografia dizem logo que é uma padaria.' },
+    paraQuem: { nota: 3, porque: 'Não diz se é para famílias, cafés ou restaurantes.' },
+    porque: { nota: 5, porque: 'Fala de tradição, mas não diz o que torna o pão diferente.' },
+    titulo: 'Pão de fermentação lenta para cafés e restaurantes de Braga',
+    subtitulo: 'Feito todos os dias e entregue [de manhã cedo]. Peça uma amostra para o seu café.',
+  },
+};
+
+test('teste dos 3 segundos: mostra as notas e a proposta, e leva ao diagnóstico', async ({ page }) => {
+  const erros = vigiarErros(page);
+  let enviado: Record<string, unknown> = {};
+  await page.route('**/api/teste-hero', async (route) => {
+    enviado = route.request().postDataJSON();
+    await route.fulfill({ json: RESULTADO_TESTE });
+  });
+  await page.goto('/teste-hero/?site=padariasoletrigo.pt');
+  await expect(page.locator('#th-url')).toHaveValue('padariasoletrigo.pt');
+  await page.locator('.th-btn').click();
+  await expect(page.locator('.th-ver')).toHaveText('Quase lá.');
+  expect(enviado).toMatchObject({ url: 'padariasoletrigo.pt', lang: 'pt', 'cf-turnstile-response': 'token-de-teste' });
+  await expect(page.locator('[data-p="paraQuem"] .th-n-num')).toHaveText('3');
+  await expect(page.locator('[data-p="paraQuem"] .th-n-barra i.on')).toHaveCount(3);
+  await expect(page.locator('.th-p-tit')).toHaveText(RESULTADO_TESTE.resultado.titulo);
+  await expect(page.locator('.th-cta a[href="/diagnostico/"]')).toBeVisible();
+  await page.locator('.th-outro').click();
+  await expect(page.locator('.th-res')).toBeHidden();
+  await expect(page.locator('#th-url')).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
+test('teste dos 3 segundos: erros explicados em português e em inglês', async ({ page }) => {
+  await page.route('**/api/teste-hero', (route) => route.fulfill({ status: 422, json: { ok: false, erro: 'nao-abre' } }));
+  await page.goto('/teste-hero/');
+  await page.locator('.th-btn').click();
+  await expect(page.locator('.th-err')).toContainText('Isso não parece o endereço de um site');
+  await page.fill('#th-url', 'nao-existe.pt');
+  await page.locator('.th-btn').click();
+  await expect(page.locator('.th-err')).toContainText('Não conseguimos abrir esse site');
+  await page.goto('/en/teste-hero/');
+  await page.fill('#th-url', 'nao-existe.pt');
+  await page.locator('.th-btn').click();
+  await expect(page.locator('.th-err')).toContainText('We couldn’t open that site');
+});
