@@ -6,6 +6,7 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Rodape from '../../components/Rodape.astro';
+import Botao from '../../components/Botao.astro';
 import { SITE, TURNSTILE } from '../../config';
 
 // A moldura de seleção da marca: um traço fino azul com quatro pegas nos cantos.
@@ -30,7 +31,7 @@ const pegas = ['left: -5px; top: -5px', 'right: -5px; top: -5px', 'left: -5px; b
 <label for="th-url" class="fd-lab"><span>Endereço do teu site</span></label>
 <div class="th-linha">
 <input id="th-url" class="fd-in th-in" type="text" name="url" required inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="oteunegocio.pt" />
-<button type="submit" class="k-btn th-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 30px; border: 0; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font: inherit; font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; white-space: nowrap; cursor: pointer"><span class="th-btn-t">Fazer o teste</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button>
+<Botao type="submit" seta class="th-btn"><span class="th-btn-t">Fazer o teste</span></Botao>
 </div>
 <p class="fd-hint">Lemos só o topo da página, o mesmo que qualquer visitante vê. Demora cerca de 10 segundos.</p>
 {TURNSTILE.siteKey && <div class="cf-turnstile fd-ts" data-sitekey={TURNSTILE.siteKey} data-appearance="interaction-only" data-size="flexible" data-language="pt"></div>}
@@ -69,7 +70,7 @@ const pegas = ['left: -5px; top: -5px', 'right: -5px; top: -5px', 'left: -5px; b
 <div class="th-cta">
 <p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: #44546B; text-wrap: pretty"><span style="font-weight: 600; color: #0A1B3D">Isto é só o topo da página.</span> No diagnóstico gratuito vemos o site todo, como apareces no Google e nas respostas da IA, e onde a IA te pode poupar tempo.</p>
 <div class="th-cta-acts">
-<a class="k-btn" href="/diagnostico/" data-cta="teste-hero" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 30px; border-radius: 16px; background: #006ADC; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 32px -14px rgba(0,82,180,0.6), 0 4px 8px rgba(0,82,180,0.18); font-size: 17px; font-weight: 500; line-height: 1; color: #FFFFFF; text-decoration: none; white-space: nowrap">Pedir diagnóstico gratuito</a>
+<Botao data-cta="teste-hero" href="/diagnostico/">Pedir diagnóstico gratuito</Botao>
 <button type="button" class="fd-quiet th-outro">Testar outro site</button>
 </div>
 </div>
