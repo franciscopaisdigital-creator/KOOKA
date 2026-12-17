@@ -129,13 +129,13 @@ export const PLANO_SOFTWARE_MELHORIAS: Record<string, string> = {
 export interface PassoSoftware { passo: string; texto: string }
 export const PASSOS_SOFTWARE_ANTES: PassoSoftware[] = [
   { passo: 'Pedes o diagnóstico gratuito', texto: 'Um formulário curto. A resposta chega ao teu email em 2 dias úteis, no máximo.' },
-  { passo: 'Conhecemos o teu processo', texto: 'Falamos com quem faz o trabalho todos os dias e vemos onde se perde tempo.' },
+  { passo: 'Conhecemos o\u00A0teu\u00A0processo', texto: 'Falamos com quem faz o trabalho todos os dias e vemos onde se perde tempo.' },
   { passo: 'Proposta com valor fechado', texto: 'O que o software faz, o valor, o prazo e o plano mensal ficam escritos.' },
 ];
 export const PASSOS_SOFTWARE_DEPOIS: PassoSoftware[] = [
   { passo: 'Desenhamos os ecrãs', texto: 'Vês e aprovas como vai funcionar antes de escrevermos uma linha de código.' },
   { passo: 'Construímos por fases', texto: 'Mostramos-te o que já funciona ao longo do caminho, e dizes o que mudar.' },
-  { passo: 'A tua equipa experimenta', texto: 'Testamos com casos verdadeiros e ensinamos toda a gente a usar.' },
+  { passo: 'A\u00A0tua\u00A0equipa experimenta', texto: 'Testamos com casos verdadeiros e ensinamos toda a gente a usar.' },
   { passo: 'Entra em uso', texto: 'O software passa a ser a forma de trabalhar, com os dados que já tinhas.' },
   { passo: 'Plano mensal', texto: 'Mantemos tudo seguro e a funcionar, com pequenas melhorias todos os meses.' },
 ];

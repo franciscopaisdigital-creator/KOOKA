@@ -772,6 +772,98 @@ test('os títulos do topo cabem no ecrã em todas as páginas de serviços, em p
   }
 });
 
+// Tudo o que abre e fecha anima até à altura exata em que fica parado. Se a animação acabar a 1 px do sítio
+// (alturas arredondadas, ou sem contar a borda do próprio <details>), o que está por baixo dá um salto no fim.
+test('acordeões: a animação de abrir e de fechar acaba na altura em que o elemento fica, sem salto no fim', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const casos: [string, string][] = [
+    ['/', '.k-faq details'], ['/servicos/', '.k-faq details'], ['/websites/', 'details.ws-inc'],
+    ['/automacoes/', 'details.ws-inc'], ['/software-a-medida/', 'details.ws-inc'], ['/software-a-medida/', '.k-faq details'],
+  ];
+  for (const [caminho, seletor] of casos) {
+    await page.goto(caminho);
+    await page.evaluate(() => document.fonts.ready);
+    const d = page.locator(seletor).nth(1);
+    await d.scrollIntoViewIfNeeded();
+    // duas vezes: abre e fecha (ou fecha e abre, se já estiver aberto)
+    for (let vez = 0; vez < 2; vez++) {
+      const r = await d.evaluate(async (el) => {
+        const estavaAberto = (el as HTMLDetailsElement).open;
+        el.querySelector('summary')!.click();
+        const anim = el.getAnimations()[0];
+        if (!anim) return { animou: false, estavaAberto, alvo: 0, parado: 0 };
+        const quadros = (anim.effect as KeyframeEffect).getKeyframes();
+        const alvo = parseFloat(String(quadros[quadros.length - 1].height));
+        await anim.finished;
+        await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        return { animou: true, estavaAberto, alvo, parado: el.getBoundingClientRect().height };
+      });
+      const nome = `${caminho} ${seletor} (${r.estavaAberto ? 'fechar' : 'abrir'})`;
+      expect(r.animou, nome).toBe(true);
+      expect(Math.abs(r.parado - r.alvo), nome).toBeLessThan(0.1);
+    }
+  }
+});
+
+// O rodapé tem quatro colunas de ligações. Em nenhuma largura uma delas pode cair sozinha para outra linha,
+// nem o texto de uma pode entrar pela coluna do lado.
+test('rodapé: as quatro colunas de ligações ficam alinhadas, e nenhuma fica sozinha numa linha', async ({ page }) => {
+  test.skip(telemovel(page), 'as larguras são postas pelo teste: basta correr uma vez');
+  await page.goto('/servicos/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const largura of [320, 360, 390, 560, 699, 700, 768, 900, 999, 1000, 1024, 1159, 1160, 1440]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    const r = await page.evaluate(() => {
+      const colunas = [...document.querySelectorAll<HTMLElement>('.k-ftl > *')];
+      const caixas = colunas.map((c) => c.getBoundingClientRect());
+      // o fim do texto mais largo de cada coluna
+      const fimDoTexto = colunas.map((c) => Math.max(...[...c.children].map((k) => {
+        const linha = document.createRange(); linha.selectNodeContents(k); return linha.getBoundingClientRect().right;
+      })));
+      const linhas = [...new Set(caixas.map((x) => Math.round(x.top)))].map((y) => caixas.filter((x) => Math.round(x.top) === y));
+      return {
+        porLinha: linhas.map((l) => l.length),
+        // em cada linha, o texto de uma coluna não chega ao início da coluna seguinte
+        sobrepostas: caixas.filter((x, i) => caixas.some((o, j) => j !== i && Math.round(o.top) === Math.round(x.top) && o.left > x.left && fimDoTexto[i] > o.left - 4)).length,
+        // colunas da mesma posição começam no mesmo sítio, de linha para linha
+        desalinhadas: linhas.length > 1 ? linhas.slice(1).filter((l) => l.some((x, i) => Math.abs(x.left - linhas[0][i].left) > 0.5)).length : 0,
+        fora: fimDoTexto.filter((x) => x > window.innerWidth).length,
+      };
+    });
+    const nome = `${largura} px`;
+    expect(r.porLinha.length, nome).toBeGreaterThan(0);
+    // todas na mesma linha, duas a duas, ou uma por linha (só nos ecrãs mais estreitos): nunca 3 + 1
+    expect(new Set(r.porLinha).size, nome + ': ' + r.porLinha.join(' + ')).toBe(1);
+    if (largura >= 340) expect(r.porLinha[0], nome).toBeGreaterThan(1);
+    expect(r.sobrepostas, nome).toBe(0);
+    expect(r.desalinhadas, nome).toBe(0);
+    expect(r.fora, nome).toBe(0);
+  }
+});
+
+// O painel do menu «Serviços» tem o mesmo tamanho em todas as páginas: a ligação da página atual
+// (com o ponto azul) não pode partir-se em duas linhas nem alargar o painel.
+test('menu «Serviços»: o painel tem o mesmo tamanho em todas as páginas e nenhuma ligação se parte em duas linhas', async ({ page }) => {
+  test.skip(telemovel(page), 'no telemóvel as ligações estão no menu ☰');
+  for (const lingua of ['', '/en']) {
+    const tamanhos: string[] = [];
+    for (const caminho of ['/', '/servicos/', '/websites/', '/automacoes/', '/software-a-medida/']) {
+      await page.goto(lingua + caminho);
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('.k-srvb').click();
+      await expect(page.locator('.k-srvm')).toBeVisible();
+      const r = await page.evaluate(() => {
+        const painel = document.querySelector('.k-srvc')!.getBoundingClientRect();
+        const alturas = [...document.querySelectorAll('.k-srvc a')].map((a) => Math.round(a.getBoundingClientRect().height));
+        return { painel: `${painel.width.toFixed(1)} x ${painel.height.toFixed(1)}`, alturas };
+      });
+      expect(new Set(r.alturas).size, lingua + caminho + ': ' + r.alturas.join(', ')).toBe(1);
+      tamanhos.push(r.painel);
+    }
+    expect(new Set(tamanhos).size, (lingua || '/pt') + ': ' + tamanhos.join(' | ')).toBe(1);
+  }
+});
+
 test('o seletor de língua troca entre português e inglês', async ({ page }) => {
   await page.goto('/');
   await page.locator('.k-lang .k-langb').click();

@@ -1081,10 +1081,40 @@ textarea.fd-in-alta{height:132px}
 .k-srvc{min-width:184px;padding:6px;box-sizing:border-box;background:#FFFFFF;border:1px solid rgba(10,27,61,.12);border-radius:14px;box-shadow:var(--k-sombra-m)}
 .k-srvt{position:relative;margin-top:13px;color:#44546B}
 .k-srvt::before{content:'';position:absolute;left:12px;right:12px;top:-7px;height:1px;background:#E3E8F0}
-.k-srvt:hover,.k-srvt.on{color:#0A1B3D}
+.k-srvt:hover{color:#0A1B3D}
+.k-srvt.on{color:#006ADC}
+/* as ligações não partem em duas linhas, e o lugar do ponto da página atual está sempre reservado:
+   o painel tem a mesma largura e a mesma altura em todas as páginas */
+.k-srvc .k-langl{white-space:nowrap}
+.k-srvc .k-langl::after{content:'';flex:none;width:6px;height:6px;border-radius:50%}
 .k-mp a[aria-current=page]{color:#006ADC!important}
 .k-mp a.k-mp-t{font-size:17px;letter-spacing:-.01em;color:#44546B!important}
 @media (prefers-reduced-motion:reduce){.k-srvm,.k-srvb svg{transition:none!important}}
+
+/* rodapé: as quatro colunas de ligações (Navegação, Serviços, Contactos, Redes) vivem num grupo, .k-ftl.
+   A partir de 1160 px contam como itens da linha da marca, como sempre. Abaixo disso o grupo é uma grelha,
+   para nenhuma coluna cair sozinha para a linha de baixo: quatro colunas ao lado da marca (1000 a 1159 px),
+   quatro colunas por baixo da marca (700 a 999 px) e duas colunas iguais no telemóvel (uma, abaixo de 340 px). */
+.k-ftl{display:contents}
+/* o quadradinho da linha da medição vai dentro do texto: quando a frase passa a duas linhas, fica na primeira,
+   em vez de sozinho numa linha por cima */
+.k-ftq{display:inline-block;box-sizing:border-box;width:7px;height:7px;margin-right:16px;vertical-align:middle;position:relative;top:-0.5px;background:#071330;border:1.5px solid #5A9DEE}
+@media (max-width:1159px){
+.k-ft{flex-wrap:nowrap!important}
+.k-ftb{flex:1 1 0;min-width:0}
+.k-ftl{display:grid;flex:none;grid-template-columns:repeat(4,auto);gap:36px clamp(28px,3.2vw,40px)}
+.k-ftl>*{min-width:0!important}
+}
+@media (max-width:999px){
+.k-ft{flex-direction:column}
+.k-ftb{flex:none}
+.k-ftl{justify-content:space-between}
+}
+@media (max-width:699px){
+.k-ftl{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
+}
+/* ecrãs muito estreitos: o email já não cabe em meia largura */
+@media (max-width:339px){.k-ftl{grid-template-columns:minmax(0,1fr)}}
 
 @media (max-width:1099px){
 /* níveis de controlo, uns por baixo dos outros: a linha fica de pé, à esquerda, e a explicação abre logo por
@@ -1151,3 +1181,6 @@ textarea.fd-in-alta{height:132px}
    com três cartões, os nomes cabem numa linha */
 @media (min-width:700px){.au-ex .k-ex>[data-nosnippet]{align-self:center!important}}
 .au-pcs .ws-pc-nome{min-height:0}
+/* nas automações e no software nenhum cartão tem a linha por baixo do investimento: não se guarda o espaço dela
+   (ficava um buraco de duas linhas entre o valor e o texto, em todos os cartões) */
+@media (min-width:1100px){.au-pcs .ws-pc-val+.ws-pc-quem{margin-top:30px}}

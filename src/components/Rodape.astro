@@ -2,6 +2,8 @@
 // Rodapé: um único componente, usado em todas as páginas, com a faixa escura incluída
 // (na página inicial funde-se com o CTA final, que tem o mesmo fundo).
 // As páginas de serviços têm a sua coluna (SERVICOS e TODOS_OS_SERVICOS, em src/config.ts).
+// As quatro colunas de ligações vivem num grupo (.k-ftl): em ecrãs largos ficam na linha da marca; abaixo de
+// 1160 px o grupo passa a grelha, para nenhuma coluna cair sozinha para a linha de baixo (regras no site.css).
 // Os contactos, as redes e as páginas legais vêm de src/config.ts:
 // enquanto um campo estiver vazio, a ligação não aparece (em vez de mostrar um marcador).
 import { CONTACTOS, LEGAL, RODAPE, SERVICOS, TODOS_OS_SERVICOS, WHATSAPP_URL } from '../config';
@@ -13,13 +15,14 @@ const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTA
 ---
 <footer class="k-dark" data-sec="11-rodape" style="position: relative; padding: clamp(96px, 10vw, 144px) 0 0; background: #071330; color: #FFFFFF">
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 48px">
-<div style="max-width: 340px">
+<div class="k-ft" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 48px">
+<div class="k-ftb" style="max-width: 340px">
 <p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 0.05em; color: #FFFFFF">KOOKA</p>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 14px">Modernizamos empresas para a era da IA: websites, automações com IA e software à medida, tudo com a mesma equipa.</p>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 10px">Estamos em Lisboa e trabalhamos com empresas de todo o país. Na União Europeia, à distância.</p>
 <a class="k-tl k-fw k-fl" data-cta="rodape" href="/diagnostico/" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; text-decoration: none; margin-top: 8px; font-size: 15px; color: #94C0F5">Pedir diagnóstico<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
 </div>
+<div class="k-ftl">
 <nav aria-label="Rodapé" style="display: flex; flex-direction: column; min-width: 130px">
 <p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; margin-bottom: 8px; color: #A3AEC0">Navegação</p>
 <a class="k-fl" href={base + "#projetos"} style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">Projetos</a>
@@ -42,10 +45,10 @@ const temRedes = Boolean(CONTACTOS.instagram || CONTACTOS.linkedinDiogo || CONTA
 {CONTACTOS.github && <a class="k-fl" href={CONTACTOS.github} target="_blank" rel="noopener" style="display: flex; align-items: center; min-height: 36px; font-size: 15px; color: #C9D5EC; text-decoration: none">GitHub</a>}
 </div>)}
 </div>
+</div>
 
 {RODAPE.medicao && (<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 64px; padding: 18px 0; border-top: 1px solid rgba(148,192,245,0.16)">
-<span aria-hidden="true" style="flex: none; width: 7px; height: 7px; background: #071330; border: 1.5px solid #5A9DEE"></span>
-<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: normal; color: #A3AEC0">Esta página passa no nosso próprio diagnóstico: {RODAPE.medicao} · sem cookies de terceiros</p>
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; white-space: normal; color: #A3AEC0"><span aria-hidden="true" class="k-ftq"></span>Esta página passa no nosso próprio diagnóstico: {RODAPE.medicao} · sem cookies de terceiros</p>
 <a class="k-tl k-fl" href="https://pagespeed.web.dev/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #94C0F5; text-decoration: none">Mede tu<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 11l6-6M6 5h5v5"></path></svg></a>
 </div>)}
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 14px 0 20px; border-top: 1px solid rgba(148,192,245,0.16); font-size: 13px; color: #C9D5EC">

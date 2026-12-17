@@ -142,10 +142,12 @@
    Faixa cinzenta, duas colunas: o texto à esquerda e o ecrã de exemplo, parado, à direita. */
 .sw-in{position:relative;padding:clamp(88px,9vw,128px) 0;background:#EEF2F8;overflow:clip}
 .sw-in-g{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(48px,7vw,104px);align-items:center;row-gap:64px}
-/* o título parte-se pelo sentido, sem deixar o «da» pendurado no fim da linha: «Software à medida / da forma
-   como trabalhas.» onde a segunda linha cabe, e em três linhas onde não cabe. O «da forma» não se separa
-   (espaço fixo no HTML) e a largura máxima não deixa a primeira linha levar mais do que «Software à medida». */
-.sw-in .ws-h2{max-width:12.4em;text-wrap:wrap}
+/* o título parte-se sempre nos mesmos sítios: «Software à medida» na primeira linha; o resto numa linha se couber
+   (tablet), ou em duas, «da tua forma» / «de trabalhar.» (computador e telemóvel). Nunca uma palavra sozinha. */
+.sw-in .ws-h2{text-wrap:wrap}
+.sw-in .ws-h2 span{white-space:nowrap}
+.sw-in .ws-h2 span:first-child{display:block}
+@media (max-width:339px){.sw-in .ws-h2{font-size:10vw}} /* ecrãs muito estreitos: a letra encolhe um pouco para «Software à medida» caber numa linha */
 .sw-in-p{max-width:520px;margin-top:24px}
 .sw-in-l{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:520px;margin:36px 0 0;padding:28px 0 0;border-top:1px solid #D5DEEA;list-style:none}
 .sw-in-l li{display:flex;align-items:flex-start;gap:10px;font-size:15px;font-weight:500;line-height:1.45;color:#0A1B3D}

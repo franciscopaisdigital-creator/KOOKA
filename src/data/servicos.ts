@@ -136,7 +136,7 @@ export const COMBINAR_COM: Record<Servico, string> = {
 export const PASSOS_SERVICOS: { passo: string; texto: string }[] = [
   { passo: 'Pedes o diagnóstico gratuito', texto: 'Um formulário curto. A resposta chega ao teu email em 2 dias úteis, no máximo.' },
   { passo: 'Percebemos o teu negócio', texto: 'Vemos o teu website, como apareces no Google e onde se perde tempo no dia a dia.' },
-  { passo: 'Dizemos-te o que faz sentido', texto: 'Um serviço, vários, ou nenhum por agora. A decisão é sempre tua.' },
+  { passo: 'Dizemos-te o\u00A0que\u00A0faz\u00A0sentido', texto: 'Um serviço, vários, ou nenhum por agora. A decisão é sempre tua.' },
   { passo: 'Proposta com valor fechado', texto: 'O investimento, o prazo e o que está incluído ficam escritos.' },
 ];
 

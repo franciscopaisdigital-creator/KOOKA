@@ -707,17 +707,27 @@ function initPerguntas() {
     resumo.addEventListener('click', (e) => {
       if (semAnimacao.matches) return;
       e.preventDefault();
-      const inicio = d.offsetHeight;
+      // As alturas medem-se com frações de píxel, e a de chegada é exatamente aquela em que o elemento vai
+      // ficar parado. Com números redondos (offsetHeight, scrollHeight) ou sem contar a borda do próprio
+      // <details>, a animação acabava a 1 px do sítio e tudo o que está por baixo dava um salto no fim.
+      const altura = () => d.getBoundingClientRect().height;
+      const inicio = altura();
       const abrir = !d.open || d.dataset.aFechar === '1';
       anim?.cancel();
-      d.style.overflow = 'hidden';
+      d.style.overflow = '';
+      let fim: number;
       if (abrir) {
         delete d.dataset.aFechar;
         d.open = true;
+        fim = altura(); // aberto e sem animação: a altura final verdadeira
       } else {
         d.dataset.aFechar = '1';
+        // fechado, fica do topo do <details> até ao fim do resumo, mais o espaço e a borda de baixo
+        const cs = getComputedStyle(d);
+        fim = resumo.getBoundingClientRect().bottom - d.getBoundingClientRect().top
+          + parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
       }
-      const fim = abrir ? d.scrollHeight : resumo.offsetHeight;
+      d.style.overflow = 'hidden';
       anim = d.animate({ height: [`${inicio}px`, `${fim}px`] }, { duration: DURACAO, easing: CURVA });
       anim.onfinish = () => {
         if (!abrir) d.open = false;
