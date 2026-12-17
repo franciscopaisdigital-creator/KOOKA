@@ -1,0 +1,21 @@
+---
+// Como decidimos o que construir: quatro passos, no estilo dos passos das páginas de websites e de automações
+// (o quadrado com o número, o passo e uma frase por baixo). O primeiro, a azul, é o do leitor.
+// Os passos vêm de data/servicos.ts.
+import '../styles/servicos.css';
+import { PASSOS_SERVICOS } from '../data/servicos';
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="como-decidimos" data-sec="v4-como-decidimos" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Primeiro o diagnóstico, depois a tecnologia.</h2>
+
+<ol class="ws-ps au-ps sv-ps4">
+{PASSOS_SERVICOS.map((p, i) => (
+<li class:list={{ on: i === 0 }}><span class="pr-n kk-mono" aria-hidden="true">{numero(i + 1)}</span><h3 class="ws-ps-t">{p.passo}</h3><p class="ws-ps-n">{p.texto}</p></li>
+))}
+</ol>
+
+</div>
+</section>

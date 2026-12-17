@@ -1,5 +1,7 @@
 ---
-// Página inicial. A ordem das secções é a do design final (Claude Design, "KOOKA — v2").
+// Página inicial. A ordem das secções é a do design final (Claude Design, "KOOKA — v2"), com as duas secções
+// do reposicionamento de 17/12/2026: os três serviços (TresServicos) e o software à medida (SoftwareInicio).
+// A ordem dos serviços é sempre a mesma: websites (Peça a peça), automações com IA (IA), software à medida.
 // O rodapé fica dentro do CTA final porque partilham a mesma faixa escura.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
@@ -7,8 +9,10 @@ import Hero from '../components/Hero.astro';
 import Diagnostico from '../components/Diagnostico.astro';
 import Projetos from '../components/Projetos.astro';
 import EmSintonia from '../components/EmSintonia.astro';
+import TresServicos from '../components/TresServicos.astro';
 import PecaAPeca from '../components/PecaAPeca.astro';
 import IA from '../components/IA.astro';
+import SoftwareInicio from '../components/SoftwareInicio.astro';
 import Processo from '../components/Processo.astro';
 import QuemSomos from '../components/QuemSomos.astro';
 import Perguntas from '../components/Perguntas.astro';
@@ -23,8 +27,10 @@ import { PERGUNTAS } from '../data/perguntas';
 <Diagnostico />
 <Projetos />
 <EmSintonia />
+<TresServicos />
 <PecaAPeca />
 <IA />
+<SoftwareInicio />
 <Processo />
 <QuemSomos />
 <Perguntas />

@@ -1,0 +1,51 @@
+---
+// Os três serviços numa só página, com os valores à vista: por serviço, o nome e para que serve, tudo o que
+// trata e os pacotes com o investimento (e o que se paga por mês). É uma tabela de valores, como uma carta bem
+// composta: linhas finas e algarismos alinhados, sem cartões.
+// O texto e os valores vêm de data/servicos.ts (que os vai buscar aos pacotes de cada serviço): nunca se escrevem aqui.
+import '../styles/servicos.css';
+import Botao from './Botao.astro';
+import { RESUMO_DOS_SERVICOS } from '../data/servicos';
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="os-tres" data-sec="v2-os-tres" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<div class="sv-lista-topo">
+<h2 class="ws-h2 sv-lista-h">O que cada serviço resolve e a partir de que valor.</h2>
+<p class="sv-leg">O pacote por onde sugerimos começar.</p>
+</div>
+
+<div class="sv-lista">
+{RESUMO_DOS_SERVICOS.map((s, i) => {
+  // os serviços em que nenhum pacote tem parte mensal (websites) mostram a linha dos planos mensais por baixo da lista
+  const semMes = s.pacotes.every((p) => !p.mes);
+  return (
+<div class="sv-sv" id={`servico-${s.id}`}>
+<div class="sv-sv-a">
+<span class="sv-n kk-mono" aria-hidden="true">{numero(i + 1)}</span>
+<h3 class="sv-sv-t">{s.nome}</h3>
+<p class="sv-sv-f">{s.frase}</p>
+</div>
+<div class="sv-sv-b">
+<ul class="sv-tr">
+{s.trata.map((t) => <li>{t}</li>)}
+</ul>
+{s.nota && <p class="sv-sv-nota">{s.nota}</p>}
+</div>
+<div class="sv-sv-c">
+<dl class="sv-pk">
+{s.pacotes.map((p) => (
+<div class:list={{ on: p.destaque }}><dt>{p.nome}</dt><dd><span>{p.investimento}</span>{p.mes && <span class="sv-pk-m">{p.mes}</span>}</dd></div>
+))}
+</dl>
+{semMes && <p class="sv-pk-mensal">{s.mensal}</p>}
+<Botao variante="secundario" largo seta class="sv-sv-btn" href={s.href}>{s.ligacao}</Botao>
+</div>
+</div>
+  );
+})}
+</div>
+
+</div>
+</section>

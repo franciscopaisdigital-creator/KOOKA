@@ -13,7 +13,8 @@
 //   tempo (ms desde que a página abriu), cf-turnstile-response (token do Cloudflare Turnstile).
 // No pedido de proposta (tipo=proposta) vêm também:
 //   pacote (o id de um pacote de src/data/pacotes.ts, obrigatório),
-//   tarefa (a tarefa a automatizar: obrigatória nos pacotes de automações) e notas (opcional).
+//   tarefa (a tarefa a automatizar, ou o que o software deve fazer: obrigatória nos pacotes de automações
+//   e de software) e notas (opcional).
 //   Não traz objetivos[].
 // O pedido conta como recebido se ficar guardado no Notion OU se o aviso por email seguir;
 // se nenhum dos dois funcionar, quem preencheu vê um erro e não fica a pensar que enviou.
@@ -53,6 +54,7 @@ const OBJETIVOS = [
   'Aparecer nas respostas da IA',
   'Um design mais atual',
   'Poupar tempo com IA',
+  'Organizar o trabalho interno',
   'Ainda não sei',
 ] as const;
 // Envios mais rápidos do que isto (desde que a página abriu) são quase de certeza robôs.
@@ -73,6 +75,9 @@ export const PACOTES_EN: Record<string, string> = {
   'automacao-simples': 'Simple automation',
   'automacao-varios-passos': 'Multi-step automation',
   'automacao-a-medida': 'Custom system',
+  'software-ferramenta-interna': 'Internal tool',
+  'software-plataforma-gestao': 'Management platform',
+  'software-projeto-a-medida': 'Software: custom project',
 };
 
 // Mensagens para quem preenche o formulário, na língua da página de onde veio.
@@ -86,6 +91,7 @@ const MSG = {
     telemovel: 'Falta o teu número. Se preferires só o email, desliga a opção da chamada.',
     pacote: 'Escolhe um pacote.',
     tarefa: 'Diz-nos que tarefa queres automatizar.',
+    tarefaSoftware: 'Diz-nos o que queres que o software faça.',
     recusado: 'Pedido recusado.',
     lerFormulario: 'Não conseguimos ler o formulário.',
     porCorrigir: 'Há campos por corrigir.',
@@ -103,6 +109,7 @@ const MSG = {
     telemovel: "Your number is missing. If you'd rather stick to email, turn off the call option.",
     pacote: 'Choose a package.',
     tarefa: 'Tell us which task you want to automate.',
+    tarefaSoftware: 'Tell us what you want the software to do.',
     recusado: 'Request refused.',
     lerFormulario: "We couldn't read the form.",
     porCorrigir: 'Some fields need fixing.',
@@ -170,7 +177,7 @@ function validar(campos: Record<string, unknown>, lang: Lang, tipo: Tipo): { ped
   const erros: Erros = {};
   const m = MSG[lang];
 
-  // Pedido de proposta: o pacote tem de ser um dos que existem; nas automações, a tarefa é obrigatória.
+  // Pedido de proposta: o pacote tem de ser um dos que existem; nas automações e no software, a tarefa é obrigatória.
   // No diagnóstico não há pacote: se vier algum, ignora-se.
   let pacote: PacoteProposta | null = null;
   const tarefa = texto(campos.tarefa, 4000);
@@ -178,6 +185,7 @@ function validar(campos: Record<string, unknown>, lang: Lang, tipo: Tipo): { ped
     pacote = PACOTES_PROPOSTA.find((p) => p.id === campos.pacote) ?? null;
     if (!pacote) erros.pacote = m.pacote;
     else if (pacote.servico === 'automacoes' && tarefa.length < 2) erros.tarefa = m.tarefa;
+    else if (pacote.servico === 'software' && tarefa.length < 2) erros.tarefa = m.tarefaSoftware;
   }
 
   const negocio = texto(campos.negocio, 160);
@@ -360,6 +368,7 @@ function avisoDeProposta(pedido: Pedido, pacote: PacoteProposta) {
     ['Website atual', pedido.semSite ? 'Ainda não tem website' : pedido.website],
     ...(pedido.semSite ? [['O que faz e onde', pedido.atividade] as [string, string]] : []),
     ...(pacote.servico === 'automacoes' ? [['Tarefa a automatizar', pedido.tarefa] as [string, string]] : []),
+    ...(pacote.servico === 'software' ? [['O que o software deve fazer', pedido.tarefa] as [string, string]] : []),
     ['Notas', pedido.notas || '—'],
     ...(pedido.lang === 'en' ? [['Língua', 'inglês (respondam em inglês)'] as [string, string]] : []),
     ['Nome', pedido.nome],
@@ -441,7 +450,7 @@ function confirmacao(pedido: Pedido) {
   ] : [
     `Olá, ${primeiroNome}.`,
     `Recebemos o pedido de diagnóstico para ${pedido.negocio}.`,
-    'O diagnóstico chega a este email em até 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
+    'O diagnóstico chega a este email no máximo em 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
     'Depois, se fizer sentido, falamos 20 minutos.' + (pedido.ligar ? ' Ligamos para o número que nos deixou.' : ''),
     'Se quiser acrescentar alguma coisa, basta responder a este email.',
     'Francisco e Diogo\nKOOKA',

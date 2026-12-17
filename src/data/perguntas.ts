@@ -16,10 +16,22 @@ export interface Pergunta {
 
 export const PERGUNTAS: Pergunta[] = [
   {
+    pergunta: 'Fazem só websites?',
+    resposta:
+      'Não. Fazemos websites, automações com IA e software à medida, e cada um funciona sozinho. Primeiro percebemos o teu negócio, depois dizemos-te o que faz sentido construir. Não tens de levar tudo.',
+  },
+  {
     pergunta: 'Quanto custa um website?',
     resposta:
       'Trabalhamos com pacotes: a landing page a partir de 500 € e o website a partir de 1.000 €. Na página dos websites vês o que cada pacote inclui. O diagnóstico diz-te qual recomendamos para o teu caso, e o valor fechado vem na proposta, depois de uma conversa curta.',
     ligacao: { texto: 'página dos websites', href: '/websites/' },
+  },
+  {
+    // Os valores têm de bater com data/automacoes.ts e data/software.ts (há um teste que o confirma).
+    pergunta: 'Quanto custam as automações e o software à medida?',
+    resposta:
+      'As automações têm uma montagem a partir de 200 € e uma mensalidade a partir de 29 €. O software à medida começa nos 3.000 €, com um plano mensal a partir de 120 €. Na página dos serviços vês os pacotes de cada um, e o valor fechado vem na proposta.',
+    ligacao: { texto: 'página dos serviços', href: '/servicos/' },
   },
   {
     pergunta: 'Quanto custa manter um site?',

@@ -135,7 +135,7 @@ export const EXEMPLOS: Exemplo[] = [
 ];
 
 export interface PacoteAutomacao {
-  /** Único entre os dois serviços: é o que vai no endereço do pedido de proposta (/proposta/?pacote=<id>). */
+  /** Único entre os três serviços: é o que vai no endereço do pedido de proposta (/proposta/?pacote=<id>). */
   id: string;
   nome: string;
   /** Montagem: investimento mínimo, em euros, pago uma vez. */
@@ -197,7 +197,7 @@ export const PACOTES_AUTOMACOES: PacoteAutomacao[] = [
     nome: 'Sistema à medida',
     montagem: 800,
     mes: 99,
-    quem: 'Várias automações juntas, um assistente que conhece o teu negócio e faz marcações, ou software interno.',
+    quem: 'Várias automações juntas, ou um assistente que conhece o teu negócio e faz marcações.',
     exemplos: 'Por exemplo: um assistente que responde aos teus clientes e marca na tua agenda.',
     comeca: 'Levantamento',
     inclui: [

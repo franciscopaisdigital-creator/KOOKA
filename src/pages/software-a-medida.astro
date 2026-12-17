@@ -1,0 +1,43 @@
+---
+// Página de software à medida (/software-a-medida/): como trabalhamos (primeiro percebemos o processo), o que
+// podemos construir, três pacotes com o investimento à vista, o plano mensal e como funciona.
+// O texto e os valores estão em src/data/software.ts (as secções saem de lá).
+// A versão inglesa (/en/software-a-medida/) é gerada no build por scripts/traduzir.mjs.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import SoftwareTopo from '../components/SoftwareTopo.astro';
+import SoftwareHojeDepois from '../components/SoftwareHojeDepois.astro';
+import SoftwareTipos from '../components/SoftwareTipos.astro';
+import SoftwarePacotes from '../components/SoftwarePacotes.astro';
+import SoftwarePlano from '../components/SoftwarePlano.astro';
+import SoftwareComoFunciona from '../components/SoftwareComoFunciona.astro';
+import Perguntas from '../components/Perguntas.astro';
+import CTAFinal from '../components/CTAFinal.astro';
+import Rodape from '../components/Rodape.astro';
+import { PACOTES_SOFTWARE, PERGUNTAS_SOFTWARE } from '../data/software';
+import { euros } from '../data/websites';
+import { servicoSoftware } from '../data/schema';
+
+// O investimento mínimo sai dos pacotes, para a descrição nunca ficar diferente dos valores da página.
+const minimo = Math.min(...PACOTES_SOFTWARE.flatMap((p) => (p.valor ? [p.valor] : [])));
+---
+<Base
+  titulo="Software à medida para empresas · KOOKA Digital"
+  descricao={`Software à medida para empresas: gestão interna, encomendas e stock, áreas de cliente e painéis, feitos à volta da forma como trabalhas. Investimento a partir de ${euros(minimo)}.`}
+  perguntas={PERGUNTAS_SOFTWARE}
+  dadosExtra={servicoSoftware(Astro.site!)}
+>
+<Nav pagina="software" />
+<main>
+<SoftwareTopo />
+<SoftwareHojeDepois />
+<SoftwareTipos />
+<SoftwarePacotes />
+<SoftwarePlano />
+<SoftwareComoFunciona />
+<Perguntas perguntas={PERGUNTAS_SOFTWARE} />
+<CTAFinal titulo={['A tua equipa trabalha muito.', 'O software devia ajudar.']}>
+<Rodape pagina="outra" />
+</CTAFinal>
+</main>
+</Base>

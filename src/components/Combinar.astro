@@ -1,0 +1,16 @@
+---
+// A linha das combinações, por baixo dos pacotes de cada serviço: os outros dois serviços, com ligação
+// para as suas páginas, e a frase do valor (igual em todo o lado: data/servicos.ts).
+// Não se publica uma percentagem: o valor do conjunto fica acertado na proposta.
+import { SERVICOS } from '../config';
+import { COMBINAR_COM, COMBINAR_VALOR } from '../data/servicos';
+import type { Servico } from '../data/pacotes';
+
+interface Props {
+  /** O serviço da página onde a linha está: liga aos outros dois. */
+  servico: Servico;
+}
+const { servico } = Astro.props;
+const [a, b] = SERVICOS.filter((s) => s.id !== servico);
+---
+<p class="ws-nota au-nota2 ws-comb">Podes juntar <a class="k-cd" href={a.href}>{COMBINAR_COM[a.id]}</a> e <a class="k-cd" href={b.href}>{COMBINAR_COM[b.id]}</a>. {COMBINAR_VALOR}</p>

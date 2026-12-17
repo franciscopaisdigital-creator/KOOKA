@@ -35,7 +35,7 @@ beforeAll(() => {
 
 describe('páginas', () => {
   it('existem as páginas principais, em português e em inglês', () => {
-    for (const p of ['/index.html', '/websites/index.html', '/automacoes/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/proposta/index.html', '/proposta/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
+    for (const p of ['/index.html', '/servicos/index.html', '/websites/index.html', '/automacoes/index.html', '/software-a-medida/index.html', '/diagnostico/index.html', '/diagnostico/obrigado/index.html', '/proposta/index.html', '/proposta/obrigado/index.html', '/privacidade/index.html', '/404.html']) {
       expect(HTML[p], p).toBeTruthy();
       expect(HTML['/en' + p], '/en' + p).toBeTruthy();
     }
@@ -45,7 +45,7 @@ describe('páginas', () => {
     for (const [p, html] of Object.entries(HTML)) {
       if (!p.startsWith('/en/')) continue;
       const texto = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-      for (const frase of ['Pedir diagnóstico', 'Perguntas frequentes', 'Quem somos', 'negócios ambiciosos', 'Enviar pedido', 'Gratuito e sem compromisso']) {
+      for (const frase of ['Pedir diagnóstico', 'Perguntas frequentes', 'Quem somos', 'era da IA', 'Software à medida', 'Automações com IA', 'Todos os serviços', 'a partir de', 'Enviar pedido', 'Gratuito e sem compromisso']) {
         expect(texto.includes(frase), `${p} ainda tem «${frase}»`).toBe(false);
       }
     }
@@ -86,12 +86,19 @@ describe('páginas', () => {
   });
 
   // Regra de texto (12/12/2026): nunca «preço» (nem «price»); usa-se «investimento» ou «valor».
-  // Vale para as páginas de serviços, para as perguntas frequentes e para o llms.txt. O resto da página inicial fica para outra tarefa.
+  // Vale para as páginas de serviços (as três e /servicos/), para as perguntas frequentes, para o processo da página
+  // inicial e para o llms.txt. Na página inicial ficam só os preços do próprio cliente (secção de IA e desenho do
+  // Google Business: «responde com os teus preços»), que não são o que se paga à KOOKA.
   it('as páginas de serviços, as perguntas e o llms.txt não usam a palavra «preço» (nem «price»)', () => {
     const proibido = /pre[çc]os?\b|\bpric(e|es|ing)\b/i;
     const aVista = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
     const perguntas = (html: string) => html.match(/<section id="perguntas"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const processo = (html: string) => html.match(/<section id="processo"[\s\S]*?<\/section>/)?.[0] ?? '';
     const textos: Record<string, string> = {
+      '/servicos/': aVista(HTML['/servicos/index.html']),
+      '/en/servicos/': aVista(HTML['/en/servicos/index.html']),
+      '/software-a-medida/': aVista(HTML['/software-a-medida/index.html']),
+      '/en/software-a-medida/': aVista(HTML['/en/software-a-medida/index.html']),
       '/websites/': aVista(HTML['/websites/index.html']),
       '/en/websites/': aVista(HTML['/en/websites/index.html']),
       '/automacoes/': aVista(HTML['/automacoes/index.html']),
@@ -102,6 +109,8 @@ describe('páginas', () => {
       '/en/proposta/obrigado/': aVista(HTML['/en/proposta/obrigado/index.html']),
       'perguntas da página inicial': perguntas(HTML['/index.html']),
       'perguntas da página inicial (EN)': perguntas(HTML['/en/index.html']),
+      'processo da página inicial': aVista(processo(HTML['/index.html'])),
+      'processo da página inicial (EN)': aVista(processo(HTML['/en/index.html'])),
       'llms.txt': ler(join(DIST, 'llms.txt')),
     };
     for (const [nome, texto] of Object.entries(textos)) {
@@ -183,6 +192,7 @@ describe('ligações e ficheiros', () => {
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/websites/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/automacoes/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/automacoes/</loc>`);
+    for (const p of ['/servicos/', '/en/servicos/', '/software-a-medida/', '/en/software-a-medida/']) expect(sitemap, p).toContain(`<loc>${DOMINIO}${p}</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/proposta/</loc>`);
     expect(sitemap).toContain(`<loc>${DOMINIO}/en/proposta/</loc>`);
     expect(sitemap).not.toContain('obrigado');
@@ -201,14 +211,16 @@ describe('formulário', () => {
     }
     const worker = ler(join(import.meta.dirname, '..', 'worker', 'diagnostico.ts'));
     const objetivos = [...html.matchAll(/class="fd-chip"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
-    expect(objetivos).toHaveLength(6);
+    expect(objetivos).toHaveLength(7);
+    expect(objetivos).toContain('Organizar o trabalho interno');
+    expect(objetivos.at(-1)).toBe('Ainda não sei');
     for (const o of objetivos) expect(worker, `o worker não conhece "${o}"`).toContain(`'${o}'`);
   });
 });
 
 // O pedido de proposta: o mesmo formulário em modo «proposta», os botões nos pacotes e os atalhos da página inicial.
 describe('pedido de proposta', () => {
-  const IDS = ['landing-page', 'website', 'website-completo', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida'];
+  const IDS = ['landing-page', 'website', 'website-completo', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida', 'software-ferramenta-interna', 'software-plataforma-gestao', 'software-projeto-a-medida'];
   const formulario = (p: string) => HTML[p].match(/<section id="pedido"[\s\S]*?<\/section>/)?.[0] ?? '';
   const semEtiquetas = (s: string) => s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -221,7 +233,7 @@ describe('pedido de proposta', () => {
     for (const n of ['tipo', 'pacote', 'negocio', 'website', 'sem_site', 'atividade', 'tarefa', 'notas', 'nome', 'email', 'ligar', 'telemovel', 'empresa_site', 'tempo', 'lang']) {
       expect(nomes.has(n), n).toBe(true);
     }
-    // os pacotes à escolha são os sete, pela ordem dos dois serviços, e o worker conhece-os todos
+    // os pacotes à escolha são os dez, pela ordem dos três serviços, e o worker conhece-os todos
     expect([...html.matchAll(/type="radio" name="pacote" value="([^"]+)"/g)].map((m) => m[1])).toEqual(IDS);
     // a mesma proteção contra robôs do diagnóstico: a armadilha e o Turnstile
     expect(html).toContain('class="cf-turnstile');
@@ -256,7 +268,7 @@ describe('pedido de proposta', () => {
   });
 
   it('/proposta/ não está no menu nem no rodapé, e a página é indexável', () => {
-    for (const p of ['/index.html', '/websites/index.html', '/automacoes/index.html', '/diagnostico/index.html']) {
+    for (const p of ['/index.html', '/servicos/index.html', '/websites/index.html', '/automacoes/index.html', '/software-a-medida/index.html', '/diagnostico/index.html']) {
       const menus = [...HTML[p].matchAll(/<(header|nav|footer)[\s\S]*?<\/\1>/g)].map((m) => m[0]).join('');
       expect(menus.length, p).toBeGreaterThan(0);
       expect(menus, p).not.toContain('/proposta/');
@@ -265,8 +277,8 @@ describe('pedido de proposta', () => {
     expect(HTML['/proposta/obrigado/index.html']).toMatch(/<meta name="robots" content="[^"]*noindex/);
   });
 
-  it('cada pacote de /websites/ e de /automacoes/ tem o botão «Pedir proposta» para o seu pacote', () => {
-    for (const [pagina, ids] of [['/websites/index.html', IDS.slice(0, 4)], ['/automacoes/index.html', IDS.slice(4)]] as const) {
+  it('cada pacote de /websites/, de /automacoes/ e de /software-a-medida/ tem o botão «Pedir proposta» para o seu pacote', () => {
+    for (const [pagina, ids] of [['/websites/index.html', IDS.slice(0, 4)], ['/automacoes/index.html', IDS.slice(4, 7)], ['/software-a-medida/index.html', IDS.slice(7)]] as const) {
       for (const [p, prefixo, texto] of [[pagina, '', 'Pedir proposta'], ['/en' + pagina, '/en', 'Request a proposal']] as const) {
         const cartoes = HTML[p].match(/<ul class="ws-pcs[\s\S]*?<p class="ws-nota"/)![0].split('<li class="ws-pc').slice(1);
         expect(cartoes, p).toHaveLength(ids.length);
@@ -318,20 +330,23 @@ describe('pedido de proposta', () => {
     }
   });
 
-  it('página inicial: um só botão no topo, a ligação para os pacotes por baixo, e os botões dos pacotes fora da secção presa', () => {
+  it('página inicial: um só botão no topo, a ligação para os serviços por baixo, e o botão dos pacotes fora da secção presa', () => {
     for (const [p, prefixo] of [['/index.html', ''], ['/en/index.html', '/en']] as const) {
       const topo = HTML[p].match(/<section id="topo"[\s\S]*?<\/section>/)![0];
       expect(topo.match(/class="k-btn"/g), p).toHaveLength(1);
       expect(topo, p).toContain(`href="${prefixo}/diagnostico/"`);
-      expect(topo, p).toContain(`href="${prefixo}/websites/#pacotes"`);
-      // o Peça a peça acaba antes dos botões: ficam fora da secção que prende a página no telemóvel
+      expect(topo, p).toContain(`href="${prefixo}/servicos/"`);
+      // o Peça a peça acaba antes do botão: fica fora da secção que prende a página no telemóvel
       const pecas = HTML[p].match(/<section id="servicos" class="pp"[\s\S]*?<\/section>/)![0];
       expect(pecas, p).not.toContain('pp-fim');
-      expect(pecas, p).toContain('pp-xl'); // a ligação «Ver o que automatizamos» continua lá
+      // a oitava peça (a automação do Website completo) leva à página das automações, sem palavras de bónus
+      expect(pecas, p).toMatch(new RegExp(`<a class="pp-it pp-xl" href="${prefixo}/automacoes/#exemplo-pedidos"`));
+      expect(pecas.replace(/<[^>]+>/g, ' '), p).not.toMatch(/\bExtra\b|À parte|Add-on|b[óo]nus/i);
       const depois = HTML[p].slice(HTML[p].indexOf(pecas) + pecas.length);
       expect(depois.trimStart().startsWith('<div class="pp-fim"'), p).toBe(true);
       const fim = depois.slice(0, depois.indexOf('<section'));
-      expect([...fim.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), p).toEqual([`${prefixo}/websites/#pacotes`, `${prefixo}/automacoes/#pacotes`, `${prefixo}/diagnostico/`]);
+      // um só botão: os pacotes de websites (as automações e o software têm o seu nas secções a seguir)
+      expect([...fim.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), p).toEqual([`${prefixo}/websites/#pacotes`]);
     }
   });
 
@@ -413,9 +428,29 @@ describe('pedido de proposta', () => {
     }
   });
 
-  it('/websites/ diz que as automações se juntam a qualquer pacote, com ligação à página delas', () => {
-    expect(HTML['/websites/index.html']).toContain('Também queres <a class="k-cd" href="/automacoes/">automatizar</a>? As automações juntam-se a qualquer pacote; o diagnóstico diz-te quais fazem sentido.');
-    expect(HTML['/en/websites/index.html']).toContain('Also want to <a class="k-cd" href="/en/automacoes/">automate</a>? Automations can be added to any package; the audit tells you which ones make sense.');
+  it('cada página de serviço diz, numa linha, que os serviços se combinam por um valor mais baixo do que a soma, com ligação aos outros dois', () => {
+    const texto = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const esperado: Record<string, [string, string[]]> = {
+      '/websites/index.html': ['Podes juntar automações e software à medida. Em conjunto, os serviços ficam por um valor mais baixo do que a soma, acertado na proposta.', ['/automacoes/', '/software-a-medida/']],
+      '/automacoes/index.html': ['Podes juntar um website e software à medida. Em conjunto, os serviços ficam por um valor mais baixo do que a soma, acertado na proposta.', ['/websites/', '/software-a-medida/']],
+      '/software-a-medida/index.html': ['Podes juntar um website e automações. Em conjunto, os serviços ficam por um valor mais baixo do que a soma, acertado na proposta.', ['/websites/', '/automacoes/']],
+    };
+    for (const [p, [frase, destinos]] of Object.entries(esperado)) {
+      const linhas = [...HTML[p].matchAll(/<p class="[^"]*\bws-comb\b[^"]*">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+      expect(linhas, p).toHaveLength(1);
+      expect(texto(linhas[0]), p).toBe(frase);
+      expect([...linhas[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]), p).toEqual(destinos);
+      // em inglês: a mesma linha, com as ligações para as páginas inglesas
+      const en = [...HTML['/en' + p].matchAll(/<p class="[^"]*\bws-comb\b[^"]*">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+      expect(en, '/en' + p).toHaveLength(1);
+      expect(texto(en[0]), '/en' + p).toMatch(/^You can add .+ and .+\. Together, the services come to less than the sum, agreed in the proposal\.$/);
+      expect([...en[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]), '/en' + p).toEqual(destinos.map((d) => '/en' + d));
+    }
+    // sem percentagem fixa no site: o valor do conjunto acerta-se na proposta
+    for (const p of ['/servicos/index.html', '/websites/index.html', '/automacoes/index.html', '/software-a-medida/index.html', '/index.html']) {
+      expect(texto(HTML[p].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')), p).not.toMatch(/\d+\s?% de desconto|desconto de \d+/i);
+    }
+    expect(texto(HTML['/servicos/index.html'])).toContain('por um valor mais baixo do que a soma, acertado na proposta.');
   });
 });
 
@@ -448,7 +483,13 @@ describe('dados estruturados (schema.org)', () => {
       expect(org.address, p).toEqual({ '@type': 'PostalAddress', addressLocality: 'Lisboa', addressCountry: 'PT' });
       expect(org.contactPoint.telephone, p).toMatch(/^\+351\d{9}$/);
       expect(org.founder.map((f: any) => f.name), p).toEqual(['Francisco Pais', 'Diogo Barbosa dos Santos']);
-      expect(org.makesOffer, p).toHaveLength(3);
+      expect(org.makesOffer.map((o: any) => o.itemOffered.name), p).toEqual(
+        en
+          ? ['Websites', 'Monthly plan (hosting and maintenance)', 'AI automations', 'Custom software', 'Free audit']
+          : ['Websites', 'Acompanhamento mensal (alojamento e manutenção)', 'Automações com IA', 'Software à medida', 'Diagnóstico gratuito']
+      );
+      // o investimento mínimo de cada serviço, o mesmo dos pacotes
+      expect(org.makesOffer.map((o: any) => o.priceSpecification?.minPrice ?? o.price), p).toEqual([500, 80, 200, 3000, 0]);
       expect(org.sameAs, `${p}: a organização ainda não tem perfis próprios`).toBeUndefined();
       const site = no(p, 'WebSite')!;
       expect(site.url, p).toBe(en ? `${DOMINIO}/en/` : `${DOMINIO}/`);
@@ -463,7 +504,8 @@ describe('dados estruturados (schema.org)', () => {
     const en = no('/en/index.html', 'Organization')!;
     for (const campo of ['description', 'disambiguatingDescription']) expect(en[campo], campo).not.toBe(pt[campo]);
     expect(en.founder[0].jobTitle).toBe('Designer and project manager');
-    expect(en.makesOffer[0].name).toBe('Complete website');
+    expect(en.makesOffer[0].name).toBe('Websites');
+    expect(en.description).toContain('websites, AI automations and custom software');
     expect(en.makesOffer[1].priceSpecification.unitText).toBe('month');
   });
 
@@ -538,6 +580,42 @@ describe('dados estruturados (schema.org)', () => {
     }
   });
 
+  it('a página de software à medida tem um Service com uma oferta por pacote: investimento e plano mensal mínimos, em EUR', () => {
+    const pt = no('/software-a-medida/index.html', 'Service')!;
+    const en = no('/en/software-a-medida/index.html', 'Service')!;
+    expect(pt['@id']).toBe(`${DOMINIO}/software-a-medida/#service`);
+    expect(pt.url).toBe(`${DOMINIO}/software-a-medida/`);
+    expect(en.url).toBe(`${DOMINIO}/en/software-a-medida/`);
+    expect(pt.provider).toEqual({ '@id': `${DOMINIO}/#organization` });
+    const ofertas = (s: any) => s.hasOfferCatalog.itemListElement as any[];
+    expect(ofertas(pt).map((o) => o.name)).toEqual(['Ferramenta interna', 'Plataforma de gestão', 'Projeto à medida']);
+    expect(ofertas(en).map((o) => o.name)).toEqual(['Internal tool', 'Management platform', 'Custom project']);
+    // investimento (uma vez) e plano mensal (por mês): os valores mínimos de cada pacote; o projeto à medida não tem valor
+    for (const s of [pt, en]) {
+      expect(ofertas(s).map((o) => o.priceSpecification?.map((v: any) => v.minPrice))).toEqual([[3000, 120], [7500, 250], undefined]);
+      for (const o of ofertas(s)) for (const v of o.priceSpecification ?? []) expect(v.priceCurrency, o.name).toBe('EUR');
+    }
+    expect(ofertas(pt)[0].priceSpecification.map((v: any) => v.name)).toEqual(['Investimento', 'Plano mensal']);
+    expect(ofertas(en)[0].priceSpecification.map((v: any) => v.name)).toEqual(['Investment', 'Monthly plan']);
+    expect(ofertas(en)[0].priceSpecification[1].unitText).toBe('month');
+    expect(en.name).toBe('Custom software');
+    expect(en.description).not.toBe(pt.description);
+    // os valores dos dados são os dos pacotes (data/software.ts) e os que estão à vista nos cartões
+    for (const [p, valores] of [['/software-a-medida/index.html', ['3.000 €', '7.500 €', 'a partir de 120 €/mês', 'a partir de 250 €/mês', '120 €', '250 €']], ['/en/software-a-medida/index.html', ['€3,000', '€7,500', 'from €120/month', 'from €250/month', '€120', '€250']]] as const) {
+      for (const v of valores) expect(HTML[p], `${p}: ${v}`).toContain(`>${v}<`);
+    }
+  });
+
+  it('a página dos serviços leva os três Service, iguais aos das páginas de cada serviço', () => {
+    for (const en of ['', '/en']) {
+      const servicos = grafo(`${en}/servicos/index.html`).filter((n) => n['@type'] === 'Service');
+      expect(servicos.map((s) => s['@id'])).toEqual([`${DOMINIO}/websites/#service`, `${DOMINIO}/automacoes/#service`, `${DOMINIO}/software-a-medida/#service`]);
+      expect(servicos[0]).toEqual(no(`${en}/websites/index.html`, 'Service'));
+      expect(servicos[1]).toEqual(no(`${en}/automacoes/index.html`, 'Service'));
+      expect(servicos[2]).toEqual(no(`${en}/software-a-medida/index.html`, 'Service'));
+    }
+  });
+
   it('a página de automações não promete o que não deve: sem clientes a usar, sem certificações, sem jargão', () => {
     for (const p of ['/automacoes/index.html', '/en/automacoes/index.html']) {
       const texto = HTML[p].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
@@ -568,6 +646,158 @@ describe('dados estruturados (schema.org)', () => {
       expect(html, p).toContain(`<link rel="alternate" hreflang="pt-PT" href="${DOMINIO}${pt}">`);
       expect(html, p).toContain(`<link rel="alternate" hreflang="en" href="${DOMINIO}/en${pt}">`);
       expect(html, p).toContain(`<link rel="alternate" hreflang="x-default" href="${DOMINIO}${pt}">`);
+    }
+  });
+});
+
+// O reposicionamento: a KOOKA deixa de ser só uma agência de websites e passa a ter três serviços.
+describe('três serviços: posicionamento, valores e o que não se promete', () => {
+  const texto = (s: string) =>
+    s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const seccao = (html: string, id: string) => html.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
+
+  it('página inicial: o título é «Modernizamos empresas para a era da IA.»; o <title> e a descrição ficam como estavam', () => {
+    const h1 = (p: string) => texto(HTML[p].match(/<h1[\s\S]*?<\/h1>/)![0]);
+    expect(h1('/index.html')).toBe('Modernizamos empresas para a era da IA.');
+    expect(h1('/en/index.html')).toBe('We modernise businesses for the AI era.');
+    // decisão: o <title> e a meta descrição da página inicial não mudam com o reposicionamento
+    expect(HTML['/index.html']).toContain('<title>Criação de websites para empresas em Lisboa · KOOKA Digital</title>');
+    expect(HTML['/index.html']).toContain('<meta name="description" content="Criação de websites para empresas, em Lisboa e em todo o Portugal. Estratégia, design, código, Google e IA, tudo com a mesma equipa. Pede o teu diagnóstico gratuito.">');
+  });
+
+  it('o título antigo já não aparece em lado nenhum: a imagem de partilha e o desenho do site da KOOKA dizem o novo', () => {
+    // a imagem de partilha (public/og.png, gerada de design/og/og.html) repete o título; o texto alternativo diz o que lá está
+    expect(HTML['/index.html']).toContain('<meta property="og:image:alt" content="KOOKA: Modernizamos empresas para a era da IA.">');
+    expect(HTML['/en/index.html']).toContain('<meta property="og:image:alt" content="KOOKA: We modernise businesses for the AI era.">');
+    expect(readFileSync(new URL('../design/og/og.html', import.meta.url), 'utf8')).toMatch(/Modernizamos <span class="w">empresas[\s\S]*para a era da IA\./);
+    // o desenho da peça «Desenvolvimento» mostra o topo do site da KOOKA: tem de ser o de agora
+    for (const p of ['/index.html', '/websites/index.html']) {
+      expect(HTML[p], p).toContain('Modernizamos empresas<');
+      for (const antigo of ['Websites completos', 'negócios ambiciosos', 'Além de estéticos']) expect(HTML[p].includes(antigo), `${p} ainda tem «${antigo}»`).toBe(false);
+    }
+    for (const p of ['/en/index.html', '/en/websites/index.html']) {
+      expect(HTML[p], p).toContain('We modernise businesses<');
+      for (const antigo of ['Complete websites for ambitious', 'done right', 'Beautiful, and built']) expect(HTML[p].includes(antigo), `${p} ainda tem «${antigo}»`).toBe(false);
+    }
+  });
+
+  it('página inicial: os três serviços aparecem pela ordem, cada um com o seu valor mínimo (o dos pacotes) e a ligação para a sua página', async () => {
+    const { RESUMO_DOS_SERVICOS } = await import('../src/data/servicos');
+    const tres = seccao(HTML['/index.html'], 'tres-servicos');
+    expect([...tres.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => texto(m[1]))).toEqual(['Websites', 'Automações com IA', 'Software à medida']);
+    expect(RESUMO_DOS_SERVICOS.map((s) => [s.investimento, s.mensal])).toEqual([
+      ['Investimento a partir de 500 €', 'Planos mensais a partir de 80 €'],
+      ['Montagem a partir de 200 €', 'Mensalidade a partir de 29 €'],
+      ['Investimento a partir de 3.000 €', 'Plano mensal a partir de 120 €'],
+    ]);
+    for (const s of RESUMO_DOS_SERVICOS) for (const linha of [s.investimento, s.mensal]) expect(texto(tres), linha).toContain(linha);
+    expect([...tres.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/websites/', '/automacoes/', '/software-a-medida/', '/servicos/']);
+    // a secção do software existe e leva à página dele
+    expect(seccao(HTML['/index.html'], 'software')).toContain('href="/software-a-medida/');
+    // e as secções vêm pela ordem combinada
+    const ordem = [...HTML['/index.html'].matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
+    const pos = (id: string) => ordem.indexOf(id);
+    for (const [antes, depois] of [['em-sintonia', 'tres-servicos'], ['tres-servicos', 'servicos'], ['servicos', 'ia'], ['ia', 'software'], ['software', 'processo']]) {
+      expect(pos(antes), antes).toBeGreaterThanOrEqual(0);
+      expect(pos(antes), `${antes} antes de ${depois}`).toBeLessThan(pos(depois));
+    }
+  });
+
+  it('a página dos serviços mostra os dez pacotes com os valores dos dados de cada serviço', async () => {
+    const { PACOTES, PLANOS, euros } = await import('../src/data/websites');
+    const { PACOTES_AUTOMACOES } = await import('../src/data/automacoes');
+    const { PACOTES_SOFTWARE } = await import('../src/data/software');
+    const lista = seccao(HTML['/servicos/index.html'], 'os-tres');
+    const linhas = [...lista.matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => [texto(m[1]), texto(m[2])]);
+    expect(linhas).toEqual([
+      ...PACOTES.map((p) => [p.nomeCompleto ?? p.nome, p.valor ? `a partir de ${euros(p.valor)}` : 'orçamentado']),
+      ...PACOTES_AUTOMACOES.map((p) => [p.nome, `a partir de ${euros(p.montagem)} + ${euros(p.mes)}/mês`]),
+      ...PACOTES_SOFTWARE.map((p) => [p.nome, p.valor ? `a partir de ${euros(p.valor)} + ${euros(p.mes!)}/mês` : 'orçamentado']),
+    ]);
+    expect(linhas).toHaveLength(10);
+    expect(texto(lista)).toContain(`Planos mensais a partir de ${euros(Math.min(...PLANOS.map((p) => p.mes)))}`);
+    // cada serviço leva à sua página
+    expect([...lista.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/websites/', '/automacoes/', '/software-a-medida/']);
+  });
+
+  it('a pergunta dos valores, na página inicial, diz os mesmos números dos pacotes', async () => {
+    const { PERGUNTAS } = await import('../src/data/perguntas');
+    const { euros } = await import('../src/data/websites');
+    const { PACOTES_AUTOMACOES } = await import('../src/data/automacoes');
+    const { PACOTES_SOFTWARE } = await import('../src/data/software');
+    const minimo = (v: number[]) => euros(Math.min(...v));
+    const resposta = PERGUNTAS.find((p) => p.pergunta === 'Quanto custam as automações e o software à medida?')!.resposta;
+    expect(resposta).toContain(`uma montagem a partir de ${minimo(PACOTES_AUTOMACOES.map((p) => p.montagem))}`);
+    expect(resposta).toContain(`uma mensalidade a partir de ${minimo(PACOTES_AUTOMACOES.map((p) => p.mes))}`);
+    expect(resposta).toContain(`começa nos ${minimo(PACOTES_SOFTWARE.flatMap((p) => (p.valor ? [p.valor] : [])))}`);
+    expect(resposta).toContain(`um plano mensal a partir de ${minimo(PACOTES_SOFTWARE.flatMap((p) => (p.mes ? [p.mes] : [])))}`);
+    // e está à vista na página, com a ligação para a página dos serviços
+    expect(texto(seccao(HTML['/index.html'], 'perguntas'))).toContain(resposta);
+    expect(seccao(HTML['/index.html'], 'perguntas')).toContain('href="/servicos/"');
+  });
+
+  it('o llms.txt diz os mesmos valores de software dos pacotes', async () => {
+    const { PACOTES_SOFTWARE } = await import('../src/data/software');
+    const { euros } = await import('../src/data/websites');
+    const llms = ler(join(DIST, 'llms.txt'));
+    for (const p of PACOTES_SOFTWARE) {
+      expect(llms, p.nome).toContain(p.nome);
+      if (p.valor) expect(llms, `${p.nome}: ${euros(p.valor)}`).toContain(euros(p.valor));
+      if (p.mes) expect(llms, `${p.nome}: ${euros(p.mes)}/mês`).toContain(`${euros(p.mes)}/mês`);
+    }
+    for (const pagina of ['/servicos/', '/software-a-medida/', '/en/servicos/', '/en/software-a-medida/']) expect(llms, pagina).toContain(`${DOMINIO}${pagina}`);
+  });
+
+  it('nada apresenta software como trabalho já entregue a clientes (a KOOKA ainda não entregou software à medida)', () => {
+    const proibido = [
+      /já (fizemos|construímos|entregámos|desenvolvemos|criámos)/i,
+      /(os|dos|para) nossos clientes (já )?(usam|utilizam|trabalham)/i,
+      /clientes satisfeitos/i, /casos? de (sucesso|estudo)/i, /testemunh/i, /portef[óo]lio/i,
+      /\d+\s*(clientes|projetos|plataformas|sistemas) (entregues|conclu[íi]d|em produ[çc][ãa]o)/i,
+      /we('ve| have) (already )?(built|delivered|shipped)/i, /our clients (use|love|rely)/i, /case stud/i, /testimonial/i, /portfolio/i,
+    ];
+    const paginas: Record<string, string> = {};
+    for (const en of ['', '/en']) {
+      paginas[`${en}/software-a-medida/`] = texto(HTML[`${en}/software-a-medida/index.html`]);
+      paginas[`${en}/servicos/`] = texto(HTML[`${en}/servicos/index.html`]);
+      paginas[`${en}/ (secção do software)`] = texto(seccao(HTML[`${en}/index.html`], 'software'));
+    }
+    for (const [p, t] of Object.entries(paginas)) {
+      expect(t.length, p).toBeGreaterThan(200);
+      for (const r of proibido) expect(t.match(r)?.[0], `${p}: ${r}`).toBeUndefined();
+    }
+  });
+
+  it('em inglês, os valores dos pacotes estão no formato inglês («€3,000»), nunca no português («3.000 €»)', () => {
+    const partes: Record<string, string> = {
+      '/en/servicos/ #os-tres': texto(seccao(HTML['/en/servicos/index.html'], 'os-tres')),
+      '/en/software-a-medida/ #pacotes': texto(seccao(HTML['/en/software-a-medida/index.html'], 'pacotes')),
+      '/en/software-a-medida/ #plano': texto(seccao(HTML['/en/software-a-medida/index.html'], 'plano')),
+      '/en/software-a-medida/ #como-funciona': texto(seccao(HTML['/en/software-a-medida/index.html'], 'como-funciona')),
+      '/en/websites/ #pacotes': texto(seccao(HTML['/en/websites/index.html'], 'pacotes')),
+      '/en/automacoes/ #pacotes': texto(seccao(HTML['/en/automacoes/index.html'], 'pacotes')),
+      '/en/ #tres-servicos': texto(seccao(HTML['/en/index.html'], 'tres-servicos')),
+      '/en/ #perguntas': texto(seccao(HTML['/en/index.html'], 'perguntas')),
+      '/en/proposta/': texto(HTML['/en/proposta/index.html'].match(/<main[\s\S]*<\/main>/)![0]),
+    };
+    for (const [p, t] of Object.entries(partes)) {
+      expect(t.length, p).toBeGreaterThan(100);
+      expect(t.match(/\d[\d.,]*\s€/)?.[0], `${p}: valor no formato português`).toBeUndefined();
+      expect(t, p).toMatch(/€\d/);
+    }
+  });
+
+  it('as páginas novas e as secções novas da página inicial não têm travessões nem percentagens de desconto', () => {
+    const partes: Record<string, string> = {};
+    for (const en of ['', '/en']) {
+      partes[`${en}/servicos/`] = texto(HTML[`${en}/servicos/index.html`]);
+      partes[`${en}/software-a-medida/`] = texto(HTML[`${en}/software-a-medida/index.html`]);
+      for (const id of ['topo', 'tres-servicos', 'software', 'processo', 'perguntas', 'diagnostico']) partes[`${en}/ #${id}`] = texto(seccao(HTML[`${en}/index.html`], id));
+    }
+    for (const [p, t] of Object.entries(partes)) {
+      expect(t.length, p).toBeGreaterThan(40);
+      expect(t.includes('—'), `${p} tem um travessão`).toBe(false);
+      expect(t.match(/\d+\s?% (de desconto|off|discount)|desconto de \d+|\d+\s?% (mais barato|cheaper)/i)?.[0], p).toBeUndefined();
     }
   });
 });

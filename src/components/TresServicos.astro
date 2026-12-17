@@ -1,0 +1,38 @@
+---
+// Página inicial: os três serviços, lado a lado (resumo de data/servicos.ts), entre o «Em sintonia» e o «Peça a peça».
+// É o índice do que vem a seguir (Peça a peça = websites, IA = automações, e a secção do software), por isso é
+// rápido de ler: três colunas de texto separadas por linhas finas, sem cartões, e nenhum botão principal.
+// Os valores vêm dos pacotes de cada serviço (data/servicos.ts): nunca se escrevem aqui.
+import '../styles/servicos.css';
+import { RESUMO_DOS_SERVICOS, COMBINAR } from '../data/servicos';
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="tres-servicos" data-sec="04b-tres-servicos" class="sv-tres">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<p class="k-eye ws-mono au-eye">Juntos ou em separado</p>
+<h2 class="ws-h2 sv-tres-h"><span>A tecnologia</span> <span>adapta-se ao teu negócio.</span></h2>
+<p class="ws-lead">Nem todas as empresas precisam do mesmo. Cada serviço funciona sozinho, e construímos só o que te faz falta.</p>
+
+<ul class="sv-cols">
+{RESUMO_DOS_SERVICOS.map((s, i) => (
+<li class="sv-col">
+<span class="sv-n kk-mono" aria-hidden="true">{numero(i + 1)}</span>
+<h3 class="sv-col-t">{s.nome}</h3>
+<p class="sv-col-f">{s.frase}</p>
+<ul class="sv-tr">
+{s.trata.slice(0, 4).map((t) => <li>{t}</li>)}
+</ul>
+<p class="sv-col-v"><span>{s.investimento}</span><span class="sv-col-m">{s.mensal}</span></p>
+<p class="sv-col-l"><a class="k-cd k-tl k-fw sv-lig" href={s.href}>{s.ligacao}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></p>
+</li>
+))}
+</ul>
+
+<div class="sv-tres-fim">
+<p>{COMBINAR}</p>
+<a class="k-cd k-tl k-fw sv-lig" href="/servicos/">Ver os três serviços lado a lado<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+
+</div>
+</section>

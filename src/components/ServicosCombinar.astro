@@ -1,0 +1,32 @@
+---
+// Os serviços combinam-se: a frase das combinações (data/servicos.ts, igual em todo o lado) e três exemplos
+// de como se ligam. Só letra: os nomes dos pacotes ligados por um «+» azul e uma frase por baixo.
+// Não se publica uma percentagem nem um valor do conjunto: fica acertado na proposta.
+import '../styles/servicos.css';
+import { COMBINAR } from '../data/servicos';
+
+// O primeiro é um só pacote (o Website completo já traz a resposta a pedidos): não leva «+».
+const EXEMPLOS: { nomes: string[]; texto: string }[] = [
+  { nomes: ['Website completo'], texto: 'O website e a resposta a cada pedido já vêm juntos, num só pacote.' },
+  { nomes: ['Website', 'Ferramenta interna'], texto: 'Os teus clientes fazem o pedido no site e acompanham-no na sua área.' },
+  { nomes: ['Automação', 'Plataforma de gestão'], texto: 'As faturas em PDF entram sozinhas no sistema onde a equipa já trabalha.' },
+];
+---
+<section id="combinar" data-sec="v3-combinar" class="ws-sec sv-comb">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Só juntamos serviços quando faz sentido.</h2>
+<p class="ws-lead">{COMBINAR}</p>
+
+<p class="sv-comb-l">Três exemplos de como se ligam:</p>
+<ul class="sv-exs">
+{EXEMPLOS.map((ex) => (
+<li class="sv-ex">
+<h3 class="sv-ex-t">{ex.nomes.map((nome, i) => <>{i > 0 && ' '}<span>{i > 0 && <><span class="sv-mais">+</span>{' '}</>}{nome}</span></>)}</h3>
+<p>{ex.texto}</p>
+</li>
+))}
+</ul>
+
+</div>
+</section>

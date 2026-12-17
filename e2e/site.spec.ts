@@ -28,8 +28,8 @@ const telemovel = (page: Page) => (page.viewportSize()?.width ?? 1440) < 700;
 test('a página inicial abre sem erros e mostra as secções', async ({ page }) => {
   const erros = vigiarErros(page);
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('Websites');
-  for (const id of ['projetos', 'em-sintonia', 'servicos', 'ia', 'processo', 'quem-somos', 'perguntas', 'diagnostico']) {
+  await expect(page.locator('h1')).toHaveText(/Modernizamos\s*empresas\s*para a era da IA\./);
+  for (const id of ['projetos', 'em-sintonia', 'tres-servicos', 'servicos', 'ia', 'software', 'processo', 'quem-somos', 'perguntas', 'diagnostico']) {
     await expect(page.locator('#' + id)).toBeAttached();
   }
   // percorre a página toda (dispara as animações) e confirma que nada sai fora do ecrã na horizontal
@@ -50,8 +50,9 @@ test('menu: no telemóvel abre o ☰, no computador os links estão à vista', a
     await expect(page.locator('.k-mb')).toHaveAttribute('aria-expanded', 'false');
   } else {
     await expect(page.locator('.k-mb')).toBeHidden();
-    // Projetos, Quem somos e as duas páginas do menu «Serviços» (a secção de IA já não tem link no menu)
-    await expect(page.locator('.k-links a')).toHaveCount(4);
+    // Projetos, Quem somos e as quatro ligações do menu «Serviços»: os três serviços e a página que os junta
+    // (a secção de IA já não tem link no menu)
+    await expect(page.locator('.k-links a')).toHaveCount(6);
     await page.locator('.k-links a', { hasText: 'Quem somos' }).click();
   }
   await expect(page).toHaveURL(/#quem-somos$/);
@@ -82,6 +83,26 @@ test('interações da página inicial', async ({ page }) => {
   const pergunta = page.locator('#perguntas details').nth(1);
   await pergunta.locator('summary').click();
   await expect(pergunta).toHaveAttribute('open', '');
+});
+
+// Em tablet (700 a 1049 px) as cinco colunas dos passos ficam estreitas: «Lançamento e acompanhamento»
+// saía do ecrã, cortado. Mede-se cada título contra a sua coluna e contra o ecrã, nas duas línguas.
+test('cinco passos em tablet: nenhum título sai da sua coluna nem do ecrã', async ({ page }) => {
+  test.skip(telemovel(page), 'no telemóvel os passos mostram só os números');
+  for (const caminho of ['/', '/en/']) {
+    await page.goto(caminho);
+    for (const largura of [700, 768, 820, 900, 1024]) {
+      await page.setViewportSize({ width: largura, height: 1000 });
+      const fora = await page.evaluate(() => [...document.querySelectorAll('#processo .pr-st')].flatMap((b) => {
+        const t = b.querySelector('.pr-t')!;
+        const linha = document.createRange();
+        linha.selectNodeContents(t);
+        const r = linha.getBoundingClientRect();
+        return r.width > b.getBoundingClientRect().width + 0.5 || r.right > document.documentElement.clientWidth + 0.5 ? [(t.textContent ?? '').trim()] : [];
+      }));
+      expect(fora, `${caminho} a ${largura} px`).toEqual([]);
+    }
+  }
 });
 
 test('formulário: valida cada passo e envia', async ({ page }) => {
@@ -228,9 +249,12 @@ test('pedido de proposta sem pacote: primeiro escolhe-se o pacote; nas automaç�
   await expect(fd).toHaveClass(/\bfsp\b/);
   await expect(page.locator('.fd-sp h2')).toHaveText('Que pacote queres?');
   await expect(page.locator('.fd-pk')).toBeHidden();
-  // os sete pacotes, em dois grupos, com o investimento à vista
-  await expect(page.locator('.fd-pkg legend')).toHaveText(['Websites', 'Automações']);
-  await expect(page.locator('.fd-pko')).toHaveCount(7);
+  // os dez pacotes, em três grupos (um por serviço), com o investimento à vista
+  await expect(page.locator('.fd-pkg legend')).toHaveText(['Websites', 'Automações com IA', 'Software à medida']);
+  await expect(page.locator('.fd-pko')).toHaveCount(10);
+  await expect(page.locator('.fd-pko').nth(7)).toContainText('Ferramenta interna');
+  await expect(page.locator('.fd-pko').nth(7)).toContainText('a partir de 3.000 € + 120 €/mês');
+  await expect(page.locator('.fd-pko').nth(9)).toContainText('orçamentado');
   await expect(page.locator('.fd-pko').nth(1)).toContainText('Website');
   await expect(page.locator('.fd-pko').nth(1)).toContainText('a partir de 1.000 €');
   await expect(page.locator('.fd-pko').nth(4)).toContainText('montagem a partir de 200 € + 29 €/mês');
@@ -344,20 +368,24 @@ test('pedido de proposta: os botões dos pacotes levam ao formulário com o paco
   await expect(page.locator('.fd-pk a')).toHaveAttribute('href', '/en/automacoes/#pacotes');
 });
 
-test('página inicial: os botões dos pacotes ficam por baixo do Peça a peça e levam às páginas certas', async ({ page }) => {
+test('página inicial: o botão dos pacotes de websites fica por baixo do Peça a peça, e cada serviço leva à sua página', async ({ page }) => {
   await page.goto('/');
-  // no topo, um só botão (o do diagnóstico) e a ligação discreta para os pacotes
+  // no topo, um só botão (o do diagnóstico) e a ligação discreta para a página dos serviços
   await expect(page.locator('#topo .k-btn')).toHaveCount(1);
-  await expect(page.locator('#topo .k-ja a')).toHaveAttribute('href', '/websites/#pacotes');
-  // os botões estão fora da secção presa, logo a seguir a ela
+  await expect(page.locator('#topo .k-ja a')).toHaveAttribute('href', '/servicos/');
+  // os três serviços, lado a lado, cada um com a ligação para a sua página, e a ligação para a página que os junta
+  const tres = page.locator('#tres-servicos');
+  await expect(tres.locator('h3')).toHaveText(['Websites', 'Automações com IA', 'Software à medida']);
+  expect(await tres.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/websites/', '/automacoes/', '/software-a-medida/', '/servicos/']);
+  // o botão está fora da secção presa, logo a seguir a ela: um só, o dos pacotes de websites
   const fim = page.locator('.pp-fim');
   expect(await fim.evaluate((el) => el.previousElementSibling?.id)).toBe('servicos');
   expect(await page.locator('#servicos .pp-fim').count()).toBe(0);
   await fim.scrollIntoViewIfNeeded();
-  await expect(fim.locator('.k-btn2')).toHaveText(['Ver pacotes de websites', 'Ver pacotes de automações']);
-  await expect(fim.locator('.pp-fim-n a')).toHaveAttribute('href', '/diagnostico/');
-  await fim.locator('.k-btn2').nth(1).click();
-  await expect(page).toHaveURL(/\/automacoes\/#pacotes$/);
+  await expect(fim.locator('.k-btn2')).toHaveText(['Ver pacotes de websites']);
+  await expect(fim.locator('a')).toHaveCount(1);
+  await fim.locator('.k-btn2').click();
+  await expect(page).toHaveURL(/\/websites\/#pacotes$/);
 });
 
 test('página de websites: abre sem erros, mostra os pacotes e troca os planos entre mês e ano', async ({ page }) => {
@@ -405,18 +433,22 @@ test('página de websites: o «O que inclui» e os botões funcionam só com o t
   await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
 });
 
-test('«Serviços» na navegação: um menu com as duas páginas (no telemóvel, as duas à vista no ☰)', async ({ page }) => {
-  const links = telemovel(page) ? '.k-mp a' : '.k-srvm a';
-  // abre o menu: no telemóvel o ☰, no computador o botão «Serviços»
-  const abrir = async () => {
-    if (telemovel(page)) return page.locator('.k-mb').click();
-    await page.locator('.k-srvb').click();
-    await expect(page.locator('.k-srvb')).toHaveAttribute('aria-expanded', 'true');
-  };
+// O menu «Serviços»: no telemóvel as ligações estão no ☰, no computador no menu que o botão «Serviços» abre.
+const ligacoesDeServicos = (page: Page) => (telemovel(page) ? '.k-mp a' : '.k-srvm a');
+async function abrirServicos(page: Page) {
+  if (telemovel(page)) return page.locator('.k-mb').click();
+  await page.locator('.k-srvb').click();
+  await expect(page.locator('.k-srvb')).toHaveAttribute('aria-expanded', 'true');
+}
+
+test('«Serviços» na navegação: um menu com os três serviços e a página que os junta (no telemóvel, todas à vista no ☰)', async ({ page }) => {
+  const links = ligacoesDeServicos(page);
+  const abrir = () => abrirServicos(page);
   await page.goto('/');
   await abrir();
-  await expect(page.locator(links, { hasText: 'Websites' })).toBeVisible();
-  await expect(page.locator(links, { hasText: 'Automações' })).toBeVisible();
+  for (const nome of ['Websites', 'Automações com IA', 'Software à medida', 'Todos os serviços']) {
+    await expect(page.locator(links, { hasText: nome })).toBeVisible();
+  }
   await page.locator(links, { hasText: 'Websites' }).click();
   await expect(page).toHaveURL(/\/websites\/$/);
   await expect(page.locator(links + '[aria-current="page"]')).toHaveText(/Websites/);
@@ -424,16 +456,39 @@ test('«Serviços» na navegação: um menu com as duas páginas (no telemóvel,
   await page.locator(links, { hasText: 'Automações' }).click();
   await expect(page).toHaveURL(/\/automacoes\/$/);
   await expect(page.locator(links + '[aria-current="page"]')).toHaveText(/Automações/);
-  // em inglês, as mesmas ligações levam às páginas inglesas
+  await abrir();
+  await page.locator(links, { hasText: 'Software à medida' }).click();
+  await expect(page).toHaveURL(/\/software-a-medida\/$/);
+  await expect(page.locator(links + '[aria-current="page"]')).toHaveText(/Software à medida/);
+  await expect(page.locator('h1')).toContainText('Software à medida');
+  await abrir();
+  await page.locator(links, { hasText: 'Todos os serviços' }).click();
+  await expect(page).toHaveURL(/\/servicos\/$/);
+  await expect(page.locator(links + '[aria-current="page"]')).toHaveText(/Todos os serviços/);
+  await expect(page.locator('h1')).toContainText('modernizar');
+});
+
+test('«Serviços» na navegação, em inglês: as mesmas ligações levam às páginas inglesas', async ({ page }) => {
+  const links = ligacoesDeServicos(page);
+  const abrir = () => abrirServicos(page);
   await page.goto('/en/');
   await abrir();
-  await page.locator(links, { hasText: 'Automations' }).click();
+  await expect(page.locator(links).filter({ hasText: /^(Websites|AI automations|Custom software|All services)$/ })).toHaveCount(4);
+  await page.locator(links, { hasText: 'AI automations' }).click();
   await expect(page).toHaveURL(/\/en\/automacoes\/$/);
   await expect(page.locator('h1')).toContainText('with AI');
   await abrir();
   await page.locator(links, { hasText: 'Websites' }).click();
   await expect(page).toHaveURL(/\/en\/websites\/$/);
   await expect(page.locator('h1')).toContainText('clear investment');
+  await abrir();
+  await page.locator(links, { hasText: 'Custom software' }).click();
+  await expect(page).toHaveURL(/\/en\/software-a-medida\/$/);
+  await expect(page.locator('h1')).toContainText('Custom software');
+  await abrir();
+  await page.locator(links, { hasText: 'All services' }).click();
+  await expect(page).toHaveURL(/\/en\/servicos\/$/);
+  await expect(page.locator('h1')).toContainText('modernise');
 });
 
 test('menu «Serviços» só com o teclado: Enter abre, Tab chega às ligações, Esc fecha', async ({ page }) => {
@@ -450,10 +505,13 @@ test('menu «Serviços» só com o teclado: Enter abre, Tab chega às ligações
   await page.keyboard.press('Escape');
   await expect(botao).toHaveAttribute('aria-expanded', 'false');
   await expect(botao).toBeFocused();
-  // com o foco fora do menu, fecha sozinho
+  // com o foco fora do menu, fecha sozinho: são quatro ligações, o quinto Tab já sai dele
   await page.keyboard.press('Enter');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.k-srvm a').nth(i)).toBeFocused();
+    await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.keyboard.press('Tab');
   await expect(botao).toHaveAttribute('aria-expanded', 'false');
   // e a ligação segue com Enter
@@ -463,6 +521,161 @@ test('menu «Serviços» só com o teclado: Enter abre, Tab chega às ligações
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/automacoes\/$/);
+});
+
+test('página dos serviços: abre sem erros, mostra os três serviços com os dez pacotes e leva à página de cada um', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/servicos/');
+  await expect(page.locator('h1')).toHaveText(/Três formas de modernizar\s*a tua empresa/);
+  for (const id of ['topo', 'os-tres', 'combinar', 'como-decidimos', 'perguntas', 'diagnostico']) {
+    await expect(page.locator('#' + id)).toBeAttached();
+  }
+  await expect(page.locator('#os-tres h3')).toHaveText(['Websites', 'Automações com IA', 'Software à medida']);
+  await expect(page.locator('#os-tres .sv-pk > div')).toHaveCount(10);
+  // um pacote em destaque por serviço, com a legenda por cima da tabela
+  await expect(page.locator('#os-tres .sv-pk > .on dt')).toHaveText(['Website completo', 'Automação com vários passos', 'Ferramenta interna']);
+  await expect(page.locator('#os-tres .sv-leg')).toBeVisible();
+  await expect(page.locator('#como-decidimos ol > li')).toHaveCount(4);
+  // percorre a página toda e confirma que nada sai fora do ecrã na horizontal
+  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < altura; y += 600) await page.evaluate((y) => window.scrollTo(0, y), y);
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largura, 'a página tem scroll horizontal').toBeLessThanOrEqual(0);
+  // nenhum elemento com texto fica cortado para lá da margem direita (a página esconde o que transborda)
+  const fora = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main a, main dt, main dd')]
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1); })
+    .map((el) => (el.textContent ?? '').trim().slice(0, 40)));
+  expect(fora).toEqual([]);
+  // só com o teclado: o botão de um serviço recebe o foco e o Enter leva à página dele
+  const botao = page.locator('#servico-software a.k-btn2');
+  await botao.focus();
+  await expect(botao).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/software-a-medida\/$/);
+  await page.goBack();
+  await page.locator('#servico-automacoes a.k-btn2').click();
+  await expect(page).toHaveURL(/\/automacoes\/$/);
+  await page.goBack();
+  // a primeira pergunta vem aberta e as outras abrem com o teclado
+  await expect(page.locator('#perguntas details').first()).toHaveAttribute('open', '');
+  const segunda = page.locator('#perguntas details').nth(1);
+  await segunda.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(segunda).toHaveAttribute('open', '');
+  // o Tab chega ao botão final
+  await page.locator('#diagnostico .k-mega').focus();
+  await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
+  expect(erros).toEqual([]);
+  // em inglês: a mesma página, traduzida
+  await page.goto('/en/servicos/');
+  await expect(page.locator('#os-tres h3')).toHaveText(['Websites', 'AI automations', 'Custom software']);
+  await expect(page.locator('#os-tres .sv-pk > div')).toHaveCount(10);
+  await expect(page.locator('#servico-software a.k-btn2')).toHaveAttribute('href', '/en/software-a-medida/');
+});
+
+test('página de software à medida: abre sem erros, troca entre hoje e depois, mostra os pacotes e funciona só com o teclado', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/software-a-medida/');
+  await expect(page.locator('h1')).toHaveText(/Software à medida\s*de quem o usa/);
+  for (const id of ['topo', 'hoje-e-depois', 'o-que-construimos', 'pacotes', 'plano', 'como-funciona', 'perguntas', 'diagnostico']) {
+    await expect(page.locator('#' + id)).toBeAttached();
+  }
+  await expect(page.locator('#pacotes .ws-pc')).toHaveCount(3);
+  await expect(page.locator('#pacotes .ws-pc-nome')).toHaveText(['Ferramenta interna', 'Plataforma de gestão', 'Projeto à medida']);
+  // hoje / com software à medida: o interruptor arruma o desenho, com o rato e com o teclado
+  const desenho = page.locator('#hoje-e-depois .k-mess');
+  const opcoes = page.locator('#hoje-e-depois .k-seg');
+  await expect(opcoes).toHaveText(['Hoje', 'Com software à medida']);
+  await expect(desenho).not.toHaveClass(/\btidy\b/);
+  await opcoes.nth(1).click();
+  await expect(desenho).toHaveClass(/\btidy\b/);
+  await expect(opcoes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(opcoes.nth(0)).toHaveAttribute('aria-pressed', 'false');
+  await opcoes.nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(desenho).not.toHaveClass(/\btidy\b/);
+  await expect(opcoes.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  // a lista «hoje → depois» risca-se também a quem salta por cima da secção (uma âncora, o Page Down):
+  // antes ficava por riscar para sempre, com as frases novas escondidas
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector('#o-que-construimos')!.scrollIntoView());
+  await expect(page.locator('#hoje-e-depois .k-dp')).toHaveClass(/\bon\b/);
+  // percorre a página toda e confirma que nada sai fora do ecrã na horizontal
+  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < altura; y += 600) await page.evaluate((y) => window.scrollTo(0, y), y);
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largura, 'a página tem scroll horizontal').toBeLessThanOrEqual(0);
+  // nenhum texto fica cortado para lá das margens (a página esconde o que transborda)
+  const fora = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main a, main summary')]
+    .filter((el) => !el.closest('[aria-hidden="true"]'))
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1); })
+    .map((el) => (el.textContent ?? '').trim().slice(0, 40)));
+  expect(fora).toEqual([]);
+  // «O que inclui» do pacote em destaque: Enter abre, Enter fecha, e os cartões ao lado não mexem
+  const inclui = page.locator('#pacote-software-ferramenta-interna details');
+  const vizinho = page.locator('#pacote-software-plataforma-gestao');
+  const antes = await vizinho.boundingBox();
+  await inclui.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(inclui).toHaveAttribute('open', '');
+  await expect(inclui.locator('li').first()).toBeVisible();
+  if (!telemovel(page)) expect((await vizinho.boundingBox())!.height).toBeCloseTo(antes!.height, 0);
+  await page.keyboard.press('Enter');
+  await expect(inclui).not.toHaveAttribute('open', '');
+  // o Tab chega ao botão final
+  await page.locator('#diagnostico .k-mega').focus();
+  await expect(page.locator('#diagnostico .k-mega')).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
+test('software à medida: o botão do pacote leva ao pedido de proposta, onde dizer o que o software deve fazer é obrigatório', async ({ page }) => {
+  const erros = vigiarErros(page);
+  let enviado: any = null;
+  await page.route('**/api/diagnostico', async (route) => {
+    enviado = route.request().postDataJSON();
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/software-a-medida/');
+  await page.locator('#pacote-software-ferramenta-interna .ws-pc-cta').click();
+  await expect(page).toHaveURL(/\/proposta\/\?pacote=software-ferramenta-interna$/);
+  const fd = page.locator('.fd');
+  await expect(fd).toHaveClass(/\bfs0\b/);
+  await expect(page.locator('.fd-pk')).toHaveText(/Pacote:\s*Ferramenta interna\s*a partir de 3\.000 € \+ 120 €\/mês\s*trocar/);
+  await expect(page.locator('.fd-pk a')).toHaveAttribute('href', '/software-a-medida/#pacotes');
+
+  await page.fill('[name=negocio]', 'Papelaria Sol');
+  await page.fill('[name=website]', 'papelariasol.pt');
+  await page.locator('.fd-s0 .k-btn').click();
+  await expect(fd).toHaveClass(/\bfs1\b/);
+
+  // passo 2 (software): o que o software deve fazer é obrigatório; as notas são opcionais
+  await expect(page.locator('.fd-s1 h2:visible')).toHaveText('O que queres que o software faça?');
+  await expect(page.locator('[name=tarefa]')).toBeVisible();
+  await page.locator('.fd-s1 .k-btn').click();
+  await expect(fd).toHaveClass(/\bfs1\b/);
+  await page.fill('[name=tarefa]', 'Registar as encomendas e acertar o stock');
+  await page.locator('.fd-s1 .k-btn').click();
+  await expect(fd).toHaveClass(/\bfs2\b/);
+
+  await page.fill('[name=nome]', 'Ana Sol');
+  await page.fill('[name=email]', 'ana@papelariasol.pt');
+  await page.locator('.fd-call').click(); // sem chamada
+  await page.locator('button[type=submit]').click();
+  await expect(fd).toHaveClass(/\bsent\b/);
+  expect(enviado).toMatchObject({
+    tipo: 'proposta', pacote: 'software-ferramenta-interna', negocio: 'Papelaria Sol', website: 'papelariasol.pt',
+    tarefa: 'Registar as encomendas e acertar o stock', notas: '', objetivos: [], nome: 'Ana Sol', email: 'ana@papelariasol.pt', ligar: 'nao',
+  });
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largura, 'a página tem scroll horizontal').toBeLessThanOrEqual(0);
+  expect(erros).toEqual([]);
+
+  // em inglês: o mesmo pacote, com o nome e os valores traduzidos
+  await page.goto('/en/software-a-medida/');
+  await page.locator('#pacote-software-plataforma-gestao .ws-pc-cta').click();
+  await expect(page).toHaveURL(/\/en\/proposta\/\?pacote=software-plataforma-gestao$/);
+  await expect(page.locator('.fd-pk')).toHaveText(/Package:\s*Management platform\s*from €7,500 \+ €250\/month\s*change/);
+  await expect(page.locator('.fd-pk a')).toHaveAttribute('href', '/en/software-a-medida/#pacotes');
 });
 
 test('página de automações: abre sem erros, mostra os exemplos e os pacotes, e funciona só com o teclado', async ({ page }) => {
@@ -543,19 +756,35 @@ test('níveis de controlo (automações): escolher um nível mostra a sua explic
   expect(erros).toEqual([]);
 });
 
+// O título do topo não se parte dentro da moldura azul (white-space: nowrap): uma tradução mais comprida
+// do que o português saía do ecrã no telemóvel sem a página ganhar scroll, por isso mede-se cada linha.
+test('os títulos do topo cabem no ecrã em todas as páginas de serviços, em português e em inglês', async ({ page }) => {
+  for (const caminho of ['/', '/servicos/', '/websites/', '/automacoes/', '/software-a-medida/']) {
+    for (const lingua of ['', '/en']) {
+      await page.goto(lingua + caminho);
+      const fora = await page.evaluate(() => [...document.querySelectorAll('h1, h1 span')]
+        .filter((el) => !el.closest('[aria-hidden="true"]'))
+        .map((el) => ({ texto: (el.textContent ?? '').trim().slice(0, 40), r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && (r.right > window.innerWidth + 0.5 || r.left < -0.5))
+        .map(({ texto }) => texto));
+      expect(fora, lingua + caminho).toEqual([]);
+    }
+  }
+});
+
 test('o seletor de língua troca entre português e inglês', async ({ page }) => {
   await page.goto('/');
   await page.locator('.k-lang .k-langb').click();
   await expect(page.locator('.k-lang')).toHaveClass(/open/);
   await page.locator('.k-langl', { hasText: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page.locator('h1')).toContainText('done right');
+  await expect(page.locator('h1')).toHaveText(/We modernise\s*businesses\s*for the AI era\./);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   // e de volta ao português
   await page.locator('.k-lang .k-langb').click();
   await page.locator('.k-langl', { hasText: 'Português' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('h1')).toContainText('completos');
+  await expect(page.locator('h1')).toHaveText(/Modernizamos\s*empresas\s*para a era da IA\./);
 });
 
 test('a página 404 responde', async ({ page }) => {

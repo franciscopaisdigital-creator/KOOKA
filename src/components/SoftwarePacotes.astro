@@ -1,0 +1,46 @@
+---
+// Os três pacotes de software, no cartão de pacote do site (CartaoPacote.astro, o mesmo dos outros dois
+// serviços): dois com o investimento à vista e o projeto à medida, orçamentado (em tracejado, com o caminho
+// do levantamento no lugar dos factos). O texto e os valores vêm de data/software.ts.
+import { PACOTES_SOFTWARE } from '../data/software';
+import { euros } from '../data/websites';
+import '../styles/software.css';
+import CartaoPacote from './CartaoPacote.astro';
+import Combinar from './Combinar.astro';
+---
+<section id="pacotes" data-sec="s4-pacotes" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">De um processo à empresa toda.</h2>
+
+<ul class="ws-pcs au-pcs sw-pcs">
+{PACOTES_SOFTWARE.map((p) => (
+<CartaoPacote
+  id={p.id}
+  nome={p.nome}
+  destaque={p.destaque}
+  etiqueta={p.etiqueta}
+  rotuloValor={p.valor ? 'Investimento a partir de' : 'Investimento'}
+  valor={p.valor ? euros(p.valor) : 'Orçamentado'}
+  orcamentado={!p.valor}
+  quem={p.quem}
+  exemplos={p.exemplos}
+  factos={p.factos && [
+    { rotulo: 'Processos', valor: p.factos.processos },
+    { rotulo: 'Prazo', valor: p.factos.prazo },
+    ...(p.mes ? [{ rotulo: 'Plano mensal', valor: `a partir de ${euros(p.mes)}/mês` }] : []),
+  ]}
+  incluiAntes={p.incluiAntes}
+  inclui={p.inclui}
+  caminho={p.caminho}
+  nota={p.nota}
+/>
+))}
+</ul>
+
+<p class="ws-nota">O investimento sobe com o número de processos, de pessoas a usar e de ligações a outras ferramentas. Fica tudo escrito na proposta.</p>
+<p class="ws-nota au-nota2">Começa por um processo e acrescenta os outros quando fizer sentido: construímos a partir do que já está feito.</p>
+<Combinar servico="software" />
+
+</div>
+</section>

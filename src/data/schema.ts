@@ -7,9 +7,12 @@ import { CONTACTOS, EQUIPA } from '../config';
 import type { Pergunta } from './perguntas';
 import { PACOTES, PLANOS } from './websites';
 import { PACOTES_AUTOMACOES } from './automacoes';
+import { PACOTES_SOFTWARE } from './software';
 
 const ID_ORGANIZACAO = '#organization';
 const ID_SITE = '#website';
+/** O valor mais baixo de uma lista (os pacotes orçamentados caso a caso não têm valor e ficam de fora). */
+const minimo = (valores: (number | undefined)[]) => Math.min(...valores.filter((v): v is number => typeof v === 'number'));
 
 /**
  * `site` é o domínio (Astro.site); `perguntas` só nas páginas que mostram perguntas frequentes;
@@ -27,8 +30,9 @@ export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []
       alternateName: 'KOOKA',
       url: url('/'),
       description:
-        'Websites completos para pequenas e médias empresas: estratégia, design, código, Google e IA, tudo com a mesma equipa.',
-      disambiguatingDescription: 'Empresa portuguesa de websites e IA para PME, com base em Lisboa, Portugal.',
+        'Modernizamos pequenas e médias empresas para a era da IA: websites, automações com IA e software à medida, tudo com a mesma equipa.',
+      disambiguatingDescription:
+        'Empresa portuguesa de websites, automações com IA e software à medida para PME, com base em Lisboa, Portugal.',
       image: url('/og.png'),
       // O ícone da marca (o K), 180 × 180. Trocar pelo logótipo completo quando houver um ficheiro em public/.
       logo: url('/apple-touch-icon.png'),
@@ -61,18 +65,32 @@ export function dadosEstruturados(site: URL | string, perguntas: Pergunta[] = []
           sameAs: [EQUIPA.diogo.linkedin, EQUIPA.diogo.github],
         },
       ],
+      // Os três serviços (o investimento mínimo de cada um, tirado dos pacotes), o acompanhamento mensal dos
+      // websites e o diagnóstico. O pormenor de cada serviço está no Service da sua página.
       makesOffer: [
         {
           '@type': 'Offer',
-          name: 'Website completo',
-          itemOffered: { '@type': 'Service', name: 'Website completo' },
-          priceSpecification: { '@type': 'PriceSpecification', minPrice: 1000, priceCurrency: 'EUR' },
+          name: 'Websites',
+          itemOffered: { '@type': 'Service', name: 'Websites' },
+          priceSpecification: { '@type': 'PriceSpecification', minPrice: minimo(PACOTES.map((p) => p.valor)), priceCurrency: 'EUR' },
         },
         {
           '@type': 'Offer',
           name: 'Acompanhamento mensal (alojamento e manutenção)',
           itemOffered: { '@type': 'Service', name: 'Acompanhamento mensal (alojamento e manutenção)' },
-          priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: 80, priceCurrency: 'EUR', unitText: 'mês' },
+          priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: minimo(PLANOS.map((p) => p.mes)), priceCurrency: 'EUR', unitText: 'mês' },
+        },
+        {
+          '@type': 'Offer',
+          name: 'Automações com IA',
+          itemOffered: { '@type': 'Service', name: 'Automações com IA' },
+          priceSpecification: { '@type': 'PriceSpecification', minPrice: minimo(PACOTES_AUTOMACOES.map((p) => p.montagem)), priceCurrency: 'EUR' },
+        },
+        {
+          '@type': 'Offer',
+          name: 'Software à medida',
+          itemOffered: { '@type': 'Service', name: 'Software à medida' },
+          priceSpecification: { '@type': 'PriceSpecification', minPrice: minimo(PACOTES_SOFTWARE.map((p) => p.valor)), priceCurrency: 'EUR' },
         },
         {
           '@type': 'Offer',
@@ -191,4 +209,49 @@ export function servicoAutomacoes(site: URL | string): Record<string, unknown>[]
       },
     },
   ];
+}
+
+/**
+ * O serviço da página /software-a-medida/: um Service com um catálogo (OfferCatalog) e uma Offer por pacote,
+ * com o investimento mínimo e o plano mensal mínimo, em EUR (o projeto à medida não tem valor).
+ * Os nomes e os valores vêm de data/software.ts, os mesmos que estão à vista na página.
+ */
+export function servicoSoftware(site: URL | string): Record<string, unknown>[] {
+  const url = (caminho: string) => new URL(caminho, site).href;
+  return [
+    {
+      '@type': 'Service',
+      '@id': url('/software-a-medida/#service'),
+      name: 'Software à medida',
+      serviceType: 'Software à medida',
+      description:
+        'Software à medida para pequenas e médias empresas: ferramentas internas e plataformas de gestão feitas em volta da forma como cada empresa trabalha, em pacotes com o investimento definido à partida e um plano mensal.',
+      url: url('/software-a-medida/'),
+      provider: { '@id': url('/' + ID_ORGANIZACAO) },
+      areaServed: [
+        { '@type': 'Country', name: 'Portugal' },
+        { '@type': 'Place', name: 'União Europeia' },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Pacotes de software à medida',
+        itemListElement: PACOTES_SOFTWARE.map((p) => ({
+          '@type': 'Offer',
+          name: p.nome,
+          description: p.quem,
+          ...(p.valor && p.mes && {
+            priceSpecification: [
+              { '@type': 'PriceSpecification', name: 'Investimento', minPrice: p.valor, priceCurrency: 'EUR' },
+              { '@type': 'UnitPriceSpecification', name: 'Plano mensal', minPrice: p.mes, priceCurrency: 'EUR', unitCode: 'MON', unitText: 'mês' },
+            ],
+          }),
+        })),
+      },
+    },
+  ];
+}
+
+/** A página /servicos/ mostra os pacotes dos três serviços: leva os três Service, tal como nas páginas deles. */
+export function todosOsServicos(site: URL | string): Record<string, unknown>[] {
+  return [...servicoWebsites(site), ...servicoAutomacoes(site), ...servicoSoftware(site)];
 }

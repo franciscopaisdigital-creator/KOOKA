@@ -1,0 +1,39 @@
+---
+// Hoje e depois: a secção com o interruptor, irmã do «Em sintonia» da página inicial. À esquerda, o texto e a
+// lista «hoje → depois» (a .k-dp de lá: risca-se uma vez, quando fica à vista); à direita, o interruptor e o
+// desenho (SoftwareDesenho.astro): a mesma encomenda em três sítios, ou num só ecrã.
+// O interruptor usa as ações do «Em sintonia» (ACOES.pickAntes / pickKooka, em scripts/site.ts).
+// A lista vem de data/software.ts (HOJE_E_DEPOIS).
+import '../styles/software.css';
+import { HOJE_E_DEPOIS } from '../data/software';
+import Interruptor from './Interruptor.astro';
+import SoftwareDesenho from './SoftwareDesenho.astro';
+---
+<section id="hoje-e-depois" data-sec="s2-hoje-e-depois" class="ws-sec ws-cinza sw-hd">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div class="sw-hd-g">
+
+<div>
+<p class="k-eye ws-mono au-eye">Primeiro percebemos como trabalhas</p>
+<h2 class="ws-h2">O difícil não é o código.</h2>
+<p class="ws-lead sw-hd-p">É perceber as pessoas, o processo e o problema verdadeiro. Antes de desenharmos um ecrã, passamos tempo com quem faz o trabalho todos os dias. O software nasce daí.</p>
+<p class="sw-hd-f">Se um programa já feito resolver o teu caso, dizemos-te.</p>
+<ul class="k-dp sw-dp">
+{HOJE_E_DEPOIS.map((l) => (
+<li>
+<span class="sw-dp-h"><span class="k-old">{l.hoje}</span></span>
+<span class="k-new sw-dp-s" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+<span class="k-new sw-dp-d">{l.depois}</span>
+</li>
+))}
+</ul>
+</div>
+
+<div class="sw-hd-d">
+<Interruptor rotulo="Ver o mesmo trabalho hoje ou com software à medida" opcoes={[{ texto: 'Hoje', acao: 'pickAntes' }, { texto: 'Com software à medida', acao: 'pickKooka' }]} />
+<SoftwareDesenho />
+</div>
+
+</div>
+</div>
+</section>

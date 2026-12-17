@@ -24,11 +24,11 @@ import Moldura from './pecas/Moldura.astro';
 <div role="button" tabindex="0" class="kk-inc pp-it" data-k-c="6" data-on-click="go6" style="--d: 540ms; border-top: 0"><span class="kk-inc-n kk-mono">07</span><span><span class="kk-inc-t" style="display: block">{PECAS[6].nome}</span><span class="kk-inc-d"><span class="pp-pan"><span>{PECAS[6].texto}</span><PecaDesenho n={6} /></span></span></span></div>
 <div class="pp-it pp-xsep" style="--d: 610ms; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px 0 4px">
 <span style="flex: 1 1 auto; height: 0; border-top: 1px dashed #C9BCFF"></span>
-<span class="kk-mono" style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #4B2FC4">À parte</span>
+<span class="kk-mono" style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #4B2FC4">No Website completo</span>
 <span style="flex: 1 1 auto; height: 0; border-top: 1px dashed #C9BCFF"></span>
 </div>
-<div role="button" tabindex="0" class="kk-inc pp-it pp-x" data-k-c="7" data-on-click="go7" style="--d: 680ms; border-top: 0"><span class="kk-inc-n kk-mono pp-xn" aria-hidden="true">+</span><span><span class="kk-inc-t" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">{PECAS[7].nome}<span class="kk-mono" style="display: inline-flex; align-items: center; margin-top: 4px; font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; color: #4B2FC4">Extra</span></span><span class="kk-inc-d"><span class="pp-pan"><span>{PECAS[7].texto}</span><PecaDesenho n={7} /></span></span></span></div>
-<a class="pp-it pp-xl" href="#ia" style="--d: 740ms; display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0 44px; min-height: 32px; font-size: 14px; font-weight: 500; color: #4B2FC4; text-decoration: none">Ver o que automatizamos<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3v10M4 9l4 4 4-4"></path></svg></a>
+<div role="button" tabindex="0" class="kk-inc pp-it pp-x" data-k-c="7" data-on-click="go7" style="--d: 680ms; border-top: 0"><span class="kk-inc-n kk-mono pp-xn" aria-hidden="true">+</span><span><span class="kk-inc-t" style="display: block">{PECAS[7].nome}</span><span class="kk-inc-d"><span class="pp-pan"><span>{PECAS[7].texto}</span><PecaDesenho n={7} /></span></span></span></div>
+<a class="pp-it pp-xl" href="/automacoes/#exemplo-pedidos" style="--d: 740ms; display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0 44px; min-height: 32px; font-size: 14px; font-weight: 500; color: #4B2FC4; text-decoration: none">Ver como funciona<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
 </div>
 <div data-nosnippet aria-hidden="true" class="pp-stage" style="position: relative; flex: 1.5 1 520px; min-width: 0; height: 500px; opacity: 0; transform: translateY(16px); transition: opacity 0.7s 0.35s, transform 0.9s 0.35s cubic-bezier(0.2,0.7,0.2,1); overflow: visible">
 <Moldura />
@@ -55,6 +55,5 @@ import Moldura from './pecas/Moldura.astro';
      secção fica presa enquanto se passa pelos itens, e o site.ts (initPecas) mede a lista para o item aberto
      caber no ecrã. Aqui fora, os botões não mexem nessa altura nem na lógica do deslizar. */}
 <div class="pp-fim" data-sec="05b-pacotes">
-<div class="pp-fim-b"><Botao variante="secundario" seta href="/websites/#pacotes">Ver pacotes de websites</Botao><Botao variante="secundario" seta href="/automacoes/#pacotes">Ver pacotes de automações</Botao></div>
-<p class="pp-fim-n">Queres os dois? Juntamos tudo numa só proposta, a partir do <a class="k-cd" href="/diagnostico/">diagnóstico</a>.</p>
+<Botao variante="secundario" seta href="/websites/#pacotes">Ver pacotes de websites</Botao>
 </div>

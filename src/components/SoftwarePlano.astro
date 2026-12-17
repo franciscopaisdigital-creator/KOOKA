@@ -1,0 +1,35 @@
+---
+// O plano mensal do software, nos cartões dos planos da página de websites, sem o botão Por mês / Por ano:
+// um cartão por pacote com mensalidade. O que o plano inclui é igual nos dois, menos as horas de melhorias.
+// O texto e os valores vêm de data/software.ts.
+import '../styles/software.css';
+import { PACOTES_SOFTWARE, PLANO_SOFTWARE_INCLUI, PLANO_SOFTWARE_MELHORIAS } from '../data/software';
+import { euros } from '../data/websites';
+const planos = PACOTES_SOFTWARE.filter((p) => p.mes);
+---
+<section id="plano" data-sec="s5-plano" class="ws-sec sw-plano">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div class="ws-estreito">
+
+<div class="ws-planos-top">
+<h2 class="ws-h2">Depois de entrar&nbsp;em&nbsp;uso, um plano mensal.</h2>
+<p class="ws-lead">É o que mantém o software a funcionar, seguro e com cópias dos teus dados. Começa no dia em que a tua equipa passa a usá-lo.</p>
+</div>
+
+<ul class="ws-pls">
+{planos.map((p) => (
+<li class="ws-pl">
+<h3 class="ws-pl-nome">{p.nome}</h3>
+<p class="ws-pl-val"><span class="sw-pl-de">A partir de</span><span class="ws-par"><span class="ws-pl-num">{euros(p.mes!)}</span> <span class="ws-pl-un">por mês</span></span></p>
+<ul class="ws-ck">
+{[...PLANO_SOFTWARE_INCLUI, PLANO_SOFTWARE_MELHORIAS[p.id]].filter(Boolean).map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+</li>
+))}
+</ul>
+
+</div>
+</div>
+</section>

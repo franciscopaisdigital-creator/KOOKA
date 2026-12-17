@@ -1,11 +1,12 @@
 ---
 // CTA final. O rodapé entra pelo <slot /> porque partilha a mesma faixa escura.
-// `titulo`: as linhas do título, uma por elemento; por omissão, o da página inicial e da de websites.
+// `titulo`: as linhas do título, uma por elemento; por omissão, o da página inicial (a de websites e as outras
+// páginas de serviço passam o seu).
 import Botao from './Botao.astro';
 import ContactoDireto from './ContactoDireto.astro';
 
 interface Props { titulo?: string[] }
-const { titulo = ['Trabalhas muito.', 'O teu website também devia.'] } = Astro.props;
+const { titulo = ['Trabalhas muito.', 'As tuas ferramentas também deviam.'] } = Astro.props;
 ---
 <section id="diagnostico" class="k-dark" data-sec="10-cta-final" style="position: relative; background: #071330; color: #FFFFFF; overflow: hidden">
 
@@ -13,7 +14,7 @@ const { titulo = ['Trabalhas muito.', 'O teu website também devia.'] } = Astro.
 <div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; z-index: 2">
 <h2 style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(34px, 4.2vw, 58px); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; color: #FFFFFF; max-width: 900px; margin: 0 auto">{titulo.map((linha) => <span style="display: block">{linha}</span>)}</h2>
 <Botao tamanho="grande" data-cta="final" href="/diagnostico/" style="margin-top: 56px">Pedir diagnóstico gratuito</Botao>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 32px">Gratuito e sem compromisso. Chega ao teu email em até 2 dias úteis.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; color: #A3AEC0; margin-top: 32px">Gratuito e sem compromisso. Chega ao teu email no máximo em 2 dias úteis.</p>
 <ContactoDireto tema="escuro" style="margin-top: 20px" />
 </div>
 </div>

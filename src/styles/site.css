@@ -222,18 +222,14 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .pp-x .kk-inc-n.pp-xn{display:flex;align-items:flex-start;padding-top:6px;font-size:18px;line-height:1;color:#8C74FF}
 .pp-x.on .kk-inc-n.pp-xn{color:#7B5CFF}
 .pp-x.on .kk-inc-t,.pp-x:hover .kk-inc-t{color:#4B2FC4}
-/* por baixo do «Peça a peça» (fora da secção presa): os dois botões dos pacotes (secundários: não disputam
-   o botão azul do diagnóstico) e uma linha discreta. */
+/* por baixo do «Peça a peça» (fora da secção presa): o botão dos pacotes de websites (secundário: não disputa
+   o botão azul do diagnóstico). As automações e o software têm o seu botão nas secções a seguir. */
 .pp-fim{display:flex;flex-direction:column;align-items:center;gap:20px;padding:0 32px clamp(88px,9vw,128px);background:#FFFFFF;text-align:center}
-.pp-fim-b{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px}
-.pp-fim-n{margin:0;max-width:520px;font-size:14px;line-height:1.5;color:#5B6A82;text-wrap:balance}
-.pp-fim-n a{color:#44546B;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:699px){
 .pp-fim{padding:8px 24px 72px}
-.pp-fim-b{flex-direction:column;align-self:stretch}
 }
 .pp-xl{transition:color .25s}.pp-xl:hover{color:#7B5CFF!important}
-.pp-xl svg{transition:transform .4s cubic-bezier(.2,.7,.2,1)}.pp-xl:hover svg{transform:translateY(3px)}
+.pp-xl svg{transition:transform .4s cubic-bezier(.2,.7,.2,1)}.pp-xl:hover svg{transform:translateX(3px)}
 .pp-xas.on .pp-xplug{animation:pp-plug .6s .25s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes pp-plug{from{transform:scale(.4) rotate(-45deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.pp-xas.on .pp-xplug{animation:none}}
@@ -373,6 +369,14 @@ a{color:#006ADC}a:hover{color:#0055B8}
 .pr-more>span{overflow:hidden;min-height:0}
 .pr-col.on .pr-more{grid-template-rows:1fr}
 @media (prefers-reduced-motion:reduce){.pr-mark,.pr-more,.pr-grid{transition:none!important}}
+/* tablet (700 a 1049 px): as cinco colunas dos passos ficam estreitas e «acompanhamento» não cabia na sua
+   (saía do ecrã até cerca de 850 px). A última coluna fica mais larga do que as outras duas do grupo, o espaço
+   entre colunas encolhe e, nas larguras mais apertadas, o título desce de 20 para 17 px. */
+@media (min-width:700px) and (max-width:1049px){
+.pr-g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)!important}
+.pr-g2,.pr-g3{gap:0 16px!important}
+}
+@media (min-width:700px) and (max-width:849px){.pr-t{font-size:17px}}
 /* fluxo IA: chip no lugar da seta; corre uma vez ao entrar no ecrã, repete ao passar o rato */
 .k-flow{position:relative;display:flex;align-items:center;align-self:stretch;margin:0 -24px}
 .k-fln{position:relative;flex:1 1 auto;height:2px;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(90,157,238,.55) 0 5px,transparent 5px 10px)}
@@ -692,7 +696,8 @@ body{margin:0;background:#FFFFFF}
 .fd.esc .fd-bk0{display:inline-flex}
 .fd-bk0+.k-btn{margin-left:auto}
 /* o passo 2 muda com o serviço do pacote: nas automações pede a tarefa; nos websites, só o que mais devamos saber */
-.fd.sv-web .fd-so-auto,.fd.sv-auto .fd-so-web{display:none!important}
+.fd.sv-web .fd-so-auto,.fd.sv-web .fd-so-soft,.fd.sv-web .fd-so-tarefa,.fd.sv-auto .fd-so-web,.fd.sv-auto .fd-so-soft,.fd.sv-soft .fd-so-web,.fd.sv-soft .fd-so-auto{display:none!important}
+.fd-pkj{margin:20px 0 0}
 textarea.fd-in-alta{height:132px}
 .fd.sv-web textarea.fd-in-notas{height:132px}
 @media (max-width:699px){
@@ -1074,7 +1079,11 @@ textarea.fd-in-alta{height:132px}
 .k-srvm{position:absolute;top:100%;left:50%;padding-top:6px;opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s cubic-bezier(.2,.7,.2,1),visibility 0s .2s}
 .k-srv.open .k-srvm,.k-srv:hover .k-srvm{opacity:1;visibility:visible;transform:translateX(-50%);transition:opacity .2s,transform .2s cubic-bezier(.2,.7,.2,1)}
 .k-srvc{min-width:184px;padding:6px;box-sizing:border-box;background:#FFFFFF;border:1px solid rgba(10,27,61,.12);border-radius:14px;box-shadow:var(--k-sombra-m)}
+.k-srvt{position:relative;margin-top:13px;color:#44546B}
+.k-srvt::before{content:'';position:absolute;left:12px;right:12px;top:-7px;height:1px;background:#E3E8F0}
+.k-srvt:hover,.k-srvt.on{color:#0A1B3D}
 .k-mp a[aria-current=page]{color:#006ADC!important}
+.k-mp a.k-mp-t{font-size:17px;letter-spacing:-.01em;color:#44546B!important}
 @media (prefers-reduced-motion:reduce){.k-srvm,.k-srvb svg{transition:none!important}}
 
 @media (max-width:1099px){

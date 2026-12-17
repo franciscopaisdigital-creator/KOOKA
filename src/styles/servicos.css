@@ -1,0 +1,158 @@
+/* ===== Os três serviços: a secção da página inicial (components/TresServicos.astro) e a página /servicos/
+   (components/Servicos*.astro). Classes sv-…; as letras, as cores e os espaços são os do resto do site
+   (src/styles/site.css), e os pontos de quebra são os mesmos: 1099 px e 699 px. ===== */
+
+/* ---------- o que é comum às duas ---------- */
+/* o número de cada serviço: 01, 02, 03, na letra dos números do site */
+.sv-n{display:block;font-size:12px;line-height:1.4;color:#64738C}
+.ws-cinza .sv-n{color:#5B6A82}
+/* o que cada serviço trata: uma lista calma, com um quadradinho por linha (o dos sobretítulos, mais pequeno) */
+.sv-tr{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.sv-tr li{position:relative;padding-left:18px;font-size:15px;line-height:1.45;color:#0A1B3D;text-wrap:balance}
+.sv-tr li::before{content:"";position:absolute;left:0;top:.5em;width:5px;height:5px;box-sizing:border-box;border:1px solid #006ADC}
+/* a ligação discreta com seta (a do «Ver como funciona» dos pacotes): é uma ligação, não um botão */
+.sv-lig{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:500;line-height:1.4;color:#006ADC;text-decoration:none}
+.sv-lig svg{flex:none}
+
+/* ---------- página inicial: os três serviços, lado a lado (TresServicos.astro) ----------
+   O índice do que vem a seguir (Peça a peça, IA, software). Três colunas de texto separadas por linhas finas:
+   sem cartões, sem sombras, sem ícones. As duas linhas descem até à linha das combinações e pousam nela
+   (um quadradinho em cada encontro, como nos carris do topo): três serviços, uma só base. */
+.sv-tres{position:relative;padding:clamp(88px,9vw,128px) 0;background:#FFFFFF}
+.sv-tres .ws-lead{max-width:560px}
+.sv-cols{--sv-g:clamp(48px,5vw,80px);position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--sv-g);margin:72px 0 0;padding:0 0 44px;list-style:none}
+.sv-col{position:relative;display:flex;flex-direction:column}
+.sv-col+.sv-col::before{content:"";position:absolute;left:calc(var(--sv-g) / -2);top:0;bottom:-44px;width:1px;background:rgba(0,106,220,.14)}
+.sv-col+.sv-col::after{content:"";position:absolute;left:calc(var(--sv-g) / -2 - 3px);bottom:-48px;width:7px;height:7px;box-sizing:border-box;background:#FFFFFF;border:1px solid #94C0F5}
+.sv-col-t{margin:18px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;font-weight:500;line-height:1.15;letter-spacing:-.025em;color:#0A1B3D}
+.sv-col-f{margin:10px 0 0;font-size:16px;line-height:1.55;color:#44546B;text-wrap:pretty}
+.sv-col .sv-tr{flex:1 0 auto;margin-top:28px}
+.sv-col-v{margin:28px 0 0;padding-top:20px;border-top:1px solid #E3E8F0;font-size:15px;font-weight:500;line-height:1.45;color:#0A1B3D;font-variant-numeric:tabular-nums}
+.sv-col-v span{display:block}
+.sv-col-v .sv-col-m{margin-top:2px;font-size:13px;font-weight:400;line-height:1.5;color:#5B6A82}
+.sv-col-l{margin:8px 0 0}
+/* as colunas partilham as linhas da grelha: os nomes, as listas e os valores ficam alinhados de coluna para coluna */
+@supports (grid-template-rows:subgrid){
+.sv-cols{grid-template-rows:repeat(6,auto)}
+.sv-col{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+}
+/* por baixo: a linha das combinações e a ligação para a página dos serviços */
+.sv-tres-fim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 48px;padding-top:20px;border-top:1px solid rgba(0,106,220,.14)}
+.sv-tres-fim p{margin:0;max-width:640px;font-size:15px;line-height:1.55;color:#44546B;text-wrap:pretty}
+
+@media (max-width:1099px){
+/* um serviço por linha: o nome, a frase e o valor à esquerda; o que trata à direita */
+.sv-cols{display:block;margin-top:56px;padding-bottom:0;border-bottom:1px solid #E3E8F0}
+.sv-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:48px;padding:36px 0 28px;border-top:1px solid #E3E8F0}
+.sv-col+.sv-col::before,.sv-col+.sv-col::after{content:none}
+.sv-col>*{grid-column:1}
+.sv-col .sv-tr{grid-column:2;grid-row:1 / span 5;align-self:start;margin-top:4px}
+.sv-col-v{margin-top:24px}
+.sv-tres-fim{padding-top:28px;border-top:0}
+}
+@media (max-width:699px){
+/* o título em duas partes: no telemóvel a segunda começa numa linha nova, para «adapta-se» nunca se partir no hífen */
+.sv-tres-h>span{display:block}
+.sv-cols{margin-top:44px}
+.sv-col{display:block;padding:32px 0 20px}
+.sv-col .sv-tr{margin-top:24px}
+.sv-tres-fim{display:block;padding-top:24px}
+.sv-tres-fim .sv-lig{margin-top:8px}
+}
+
+/* ---------- /servicos/: topo (ServicosTopo.astro) ---------- */
+/* no telemóvel a primeira linha do título não cabe: parte-se em duas linhas equilibradas; a moldura fica sempre inteira */
+@media (max-width:699px){.sv-h1{text-wrap:balance}}
+
+/* ---------- /servicos/: os três serviços com os valores à vista (ServicosLista.astro) ----------
+   Uma tabela de valores, como uma carta bem composta: por serviço, o nome, o que trata e os pacotes,
+   com linhas finas e os algarismos alinhados. Sem cartões. */
+.sv-lista-h{max-width:860px}
+/* por cima da tabela: o título à esquerda e, por cima da coluna dos pacotes, a legenda do ponto azul */
+/* (as mesmas três colunas da tabela, para a legenda e o seu ponto ficarem alinhados com os nomes e os pontos dos pacotes;
+   a legenda assenta na linha de base da última linha do título) */
+.sv-lista-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr) minmax(0,1.14fr);column-gap:56px;align-items:end;align-items:last baseline}
+.sv-lista-topo .sv-lista-h{grid-column:1 / span 2}
+.sv-leg{position:relative;margin:0;font-size:14px;line-height:1.5;color:#44546B}
+.sv-leg::before{content:"";position:absolute;left:-15px;top:calc(.75em - 3px);width:6px;height:6px;border-radius:50%;background:#006ADC}
+.sv-lista{margin-top:72px}
+.sv-sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr) minmax(0,1.14fr);column-gap:56px;padding:40px 0 72px;border-top:1px solid #D5DEEA}
+.sv-sv:last-child{padding-bottom:0}
+.sv-sv-t{margin:16px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(28px,2.5vw,34px);font-weight:500;line-height:1.12;letter-spacing:-.03em;color:#0A1B3D}
+.sv-sv-f{margin:12px 0 0;max-width:300px;font-size:17px;line-height:1.55;color:#44546B;text-wrap:pretty}
+/* a regra da aprovação (só nas automações), por baixo da lista */
+.sv-sv-nota{margin:18px 0 0;padding-left:18px;font-size:14px;font-weight:500;line-height:1.5;color:#0A1B3D;text-wrap:pretty}
+/* os pacotes: o nome à esquerda; à direita o investimento e, por baixo, o que se paga por mês */
+.sv-pk{margin:0;border-bottom:1px solid #D5DEEA;font-variant-numeric:tabular-nums}
+.sv-pk>div{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #D5DEEA}
+.sv-pk>div:first-child{padding-top:0;border-top:0}
+.sv-pk dt{font-size:15px;line-height:1.45;color:#0A1B3D;text-wrap:balance}
+.sv-pk dd{flex:none;display:flex;flex-direction:column;align-items:flex-end;margin:0;font-size:15px;font-weight:500;line-height:1.45;color:#0A1B3D;text-align:right;white-space:nowrap}
+.sv-pk-m{font-size:14px;font-weight:400;color:#44546B}
+/* o pacote que recomendamos: um ponto azul antes do nome, na margem */
+.sv-pk>.on::before{content:"";position:absolute;left:-15px;top:calc(13px + .72em - 3px);width:6px;height:6px;border-radius:50%;background:#006ADC}
+.sv-pk>.on:first-child::before{top:calc(.72em - 3px)}
+.sv-pk>.on dt{font-weight:500}
+.sv-pk-mensal{margin:12px 0 0;font-size:14px;line-height:1.5;color:#44546B}
+/* o botão de cada serviço tem a largura da lista de pacotes: os três ficam iguais e alinhados com as linhas */
+.sv-sv .sv-sv-btn{margin-top:28px;padding:0 16px}
+
+@media (max-width:1099px){
+/* o nome por cima, a toda a largura; por baixo, o que trata à esquerda e os pacotes à direita */
+.sv-lista-topo{display:block}
+.sv-leg{margin:20px 0 0;padding-left:15px}
+.sv-leg::before{left:0}
+.sv-lista{margin-top:56px}
+.sv-sv{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:48px;row-gap:32px;padding:36px 0 64px}
+.sv-sv-a{grid-column:1 / -1}
+.sv-sv-f{max-width:440px}
+}
+/* na coluna mais estreita do tablet, o texto mais comprido do botão só cabe um pouco mais pequeno */
+@media (min-width:700px) and (max-width:819px){.sv-sv .sv-sv-btn{font-size:16px}}
+@media (max-width:699px){
+.sv-lista{margin-top:44px}
+.sv-sv{display:block;padding:32px 0 56px}
+.sv-sv-b{margin-top:28px}
+.sv-sv-c{margin-top:36px}
+/* o texto mais comprido do botão só cabe um pouco mais pequeno */
+.sv-sv .sv-sv-btn{padding:0 12px;font-size:16px}
+/* sem margem onde pousar o ponto: passa para depois do nome */
+.sv-pk>.on::before{content:none}
+.sv-pk>.on dt::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:#006ADC;vertical-align:.12em}
+}
+
+/* ---------- /servicos/: combinam-se (ServicosCombinar.astro) ----------
+   Estreito e ao centro. Os exemplos são só letra: dois nomes ligados por um «+» azul e uma frase por baixo. */
+.sv-comb{text-align:center}
+.sv-comb .ws-lead{max-width:560px;margin-left:auto;margin-right:auto;text-wrap:balance}
+.sv-comb-l{margin:72px 0 0;font-size:15px;font-weight:500;line-height:1.5;color:#0A1B3D}
+.sv-exs{max-width:720px;margin:24px auto 0;padding:0;list-style:none;border-bottom:1px solid #E3E8F0}
+.sv-ex{padding:36px 0;border-top:1px solid #E3E8F0}
+.sv-ex-t{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(24px,2.4vw,32px);font-weight:500;line-height:1.2;letter-spacing:-.025em;color:#0A1B3D}
+/* cada nome fica inteiro numa linha; quando os dois não cabem lado a lado, o «+» desce com o segundo */
+.sv-ex-t>span{display:inline-block;white-space:nowrap}
+.sv-mais{margin:0 .08em 0 .12em;color:#006ADC}
+.sv-ex p{margin:10px 0 0;font-size:16px;line-height:1.55;color:#44546B;text-wrap:balance}
+@media (max-width:699px){
+.sv-comb-l{margin-top:56px}
+.sv-ex{padding:28px 0}
+}
+
+/* ---------- /servicos/: como decidimos (ServicosComoDecidimos.astro) ----------
+   Os passos das outras páginas (.ws-ps.au-ps), aqui quatro: numa só linha no computador, dois a dois no tablet,
+   um por linha no telemóvel (como nas outras páginas). */
+@media (min-width:1100px){
+.au-ps.sv-ps4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.au-ps.sv-ps4>li:nth-child(3n)::after{display:block}
+.au-ps.sv-ps4 .ws-ps-n{max-width:230px}
+/* com os quatro lado a lado, os títulos ocupam todos duas linhas, para as frases começarem à mesma altura */
+.au-ps.sv-ps4 .ws-ps-t{max-width:210px;min-height:2.4em}
+}
+@media (min-width:700px) and (max-width:1099px){
+.au-ps.sv-ps4{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px}
+.au-ps.sv-ps4>li{display:block;padding:0 8px 0 0}
+.au-ps.sv-ps4>li::after{left:48px;right:-12px;top:18px;bottom:auto;width:auto;height:1px}
+.au-ps.sv-ps4>li:nth-child(2n)::after{display:none}
+.au-ps.sv-ps4 .ws-ps-t{margin-top:18px}
+.au-ps.sv-ps4 .ws-ps-n{max-width:300px}
+}

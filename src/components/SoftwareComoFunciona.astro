@@ -1,0 +1,58 @@
+---
+// Como funciona, no desenho do «Como funciona» da página de websites: o número num quadrado, o passo e, por
+// baixo, uma frase. Dois grupos (até à proposta; depois de a aprovares) e, ao lado do primeiro, o desenho
+// pequeno de uma proposta. No fim, o que é igual em todos os projetos.
+// Os passos, as condições e os valores da proposta vêm de data/software.ts.
+import '../styles/software.css';
+import { IGUAL_NO_SOFTWARE, PASSOS_SOFTWARE_ANTES, PASSOS_SOFTWARE_DEPOIS, PACOTES_SOFTWARE } from '../data/software';
+import { euros } from '../data/websites';
+const exemplo = PACOTES_SOFTWARE.find((p) => p.destaque)!;
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="como-funciona" data-sec="s6-como-funciona" class="ws-sec ws-cinza">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<h2 class="ws-h2">Do diagnóstico ao software em uso.</h2>
+
+<div class="ws-pr sw-pr">
+
+<div class="ws-pr-g">
+<p class="ws-mono ws-pr-l ws-pr-l1">Sem compromisso</p>
+<ol class="ws-ps sw-ps">
+{PASSOS_SOFTWARE_ANTES.map((p, i) => (
+<li class:list={{ on: i === 0 }}><span class="pr-n kk-mono" aria-hidden="true">{numero(i + 1)}</span><h3 class="ws-ps-t">{p.passo}</h3><p class="ws-ps-n">{p.texto}</p></li>
+))}
+</ol>
+<div class="ws-prop" aria-hidden="true">
+<div class="ws-prop-c">
+<div class="ws-prop-top"><span class="ws-mono">Proposta</span><span>{exemplo.nome}</span></div>
+<div class="ws-prop-r"><span>Investimento</span><span>{euros(exemplo.valor!)}</span></div>
+<div class="ws-prop-r"><span>Prazo</span><span>{exemplo.factos!.prazo}</span></div>
+<div class="ws-prop-r"><span>Plano mensal</span><span>{`${euros(exemplo.mes!)}/mês`}</span></div>
+<div class="ws-prop-ok"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg>Valor fechado</div>
+</div>
+</div>
+</div>
+
+<div class="ws-pr-g">
+<p class="ws-mono ws-pr-l">Só se quiseres avançar</p>
+<ol class="ws-ps sw-ps" start={PASSOS_SOFTWARE_ANTES.length + 1}>
+{PASSOS_SOFTWARE_DEPOIS.map((p, i) => (
+<li><span class="pr-n kk-mono" aria-hidden="true">{numero(PASSOS_SOFTWARE_ANTES.length + i + 1)}</span><h3 class="ws-ps-t">{p.passo}</h3><p class="ws-ps-n">{p.texto}</p></li>
+))}
+</ol>
+</div>
+
+</div>
+
+<div class="ws-ig">
+<h3 class="ws-ig-t">Igual em todos os projetos</h3>
+<ul>
+{IGUAL_NO_SOFTWARE.map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+</div>
+
+</div>
+</section>

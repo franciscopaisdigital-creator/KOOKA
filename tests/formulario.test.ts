@@ -101,6 +101,16 @@ describe('pedido válido', () => {
     const p = chamadas.find((c) => c.url.includes('notion'))!.corpo.properties;
     expect(p['Quer melhorar'].multi_select).toEqual([{ name: 'Aparecer no Google' }]);
   });
+
+  it('aceita o objetivo «Organizar o trabalho interno» (software à medida) e leva-o ao Notion e ao aviso', async () => {
+    const chamadas = simularServicos();
+    const { estado } = await enviar({ ...VALIDO, objetivos: ['Organizar o trabalho interno', 'Poupar tempo com IA'] });
+    expect(estado).toBe(200);
+    const p = chamadas.find((c) => c.url.includes('notion'))!.corpo.properties;
+    expect(p['Quer melhorar'].multi_select).toEqual([{ name: 'Organizar o trabalho interno' }, { name: 'Poupar tempo com IA' }]);
+    const aviso = chamadas.find((c) => c.url.includes('resend') && c.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.text).toContain('Quer melhorar: Organizar o trabalho interno, Poupar tempo com IA');
+  });
 });
 
 describe('pedido com erros', () => {
@@ -350,6 +360,50 @@ describe('pedido de proposta', () => {
     expect(aviso.corpo.text).toContain('montagem a partir de 200 € + 29 €/mês');
   });
 
+  it('software à medida: o que o software deve fazer é obrigatório e segue no aviso e no Notion', async () => {
+    const chamadas = simularServicos();
+    const semTarefa = await enviar({ ...PROPOSTA, pacote: 'software-ferramenta-interna' });
+    expect(semTarefa.estado).toBe(400);
+    expect(semTarefa.corpo.erros.tarefa).toBe('Diz-nos o que queres que o software faça.');
+    const semTarefaEn = await enviar({ ...PROPOSTA, lang: 'en', pacote: 'software-plataforma-gestao' });
+    expect(semTarefaEn.corpo.erros.tarefa).toBe('Tell us what you want the software to do.');
+    expect(chamadas).toHaveLength(0);
+
+    const { estado } = await enviar({ ...PROPOSTA, pacote: 'software-ferramenta-interna', tarefa: 'Gerir as encomendas e o stock num só sítio' });
+    expect(estado).toBe(200);
+    const p = chamadas.find((c) => c.url.includes('notion'))!.corpo.properties;
+    expect(p.Pacote.select.name).toBe('Ferramenta interna');
+    expect(p['Tarefa que rouba tempo'].rich_text[0].text.content).toBe('Gerir as encomendas e o stock num só sítio');
+    const emails = chamadas.filter((c) => c.url.includes('resend'));
+    const aviso = emails.find((e) => e.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Ferramenta interna — Contabilidade Ribeiro (ligar)');
+    expect(aviso.corpo.text).toContain('Pacote: Ferramenta interna (a partir de 3.000 € + 120 €/mês)');
+    expect(aviso.corpo.text).toContain('O que o software deve fazer: Gerir as encomendas e o stock num só sítio');
+    expect(aviso.corpo.text).not.toContain('Tarefa a automatizar');
+    // a confirmação ao cliente: terceira pessoa, o nome do pacote, sem a palavra proibida
+    const confirmacao = emails.find((e) => e.corpo.to === 'ana@exemplo.pt')!;
+    expect(confirmacao.corpo.text).toContain('Recebemos o seu pedido de proposta para o pacote Ferramenta interna.');
+    expect(confirmacao.corpo.text).not.toMatch(/diagnóstico|\btu\b|\bteu\b|você|preço/i);
+  });
+
+  it('software à medida: o projeto à medida segue com o nome completo e sem valor', async () => {
+    const chamadas = simularServicos();
+    const { estado } = await enviar({ ...PROPOSTA, pacote: 'software-projeto-a-medida', tarefa: 'Uma plataforma para a equipa e para os clientes' });
+    expect(estado).toBe(200);
+    const aviso = chamadas.find((c) => c.url.includes('resend') && c.corpo.to === 'nos@kooka.test')!;
+    expect(aviso.corpo.subject).toBe('Pedido de proposta: Software: projeto à medida — Contabilidade Ribeiro (ligar)');
+    expect(aviso.corpo.text).toContain('Pacote: Software: projeto à medida (orçamentado)');
+    expect(chamadas.find((c) => c.url.includes('notion'))!.corpo.properties.Pacote.select.name).toBe('Software: projeto à medida');
+  });
+
+  it('em inglês, a confirmação de um pacote de software leva o nome inglês', async () => {
+    const chamadas = simularServicos();
+    await enviar({ ...PROPOSTA, lang: 'en', pacote: 'software-plataforma-gestao', tarefa: 'Manage orders and stock in one place' });
+    const confirmacao = chamadas.find((c) => c.url.includes('resend') && c.corpo.to === 'ana@exemplo.pt')!;
+    expect(confirmacao.corpo.text).toContain("We've received your proposal request for the Management platform package.");
+    expect(confirmacao.corpo.text).not.toMatch(/audit|price/i);
+  });
+
   it('websites: a tarefa não é pedida e as notas são opcionais', async () => {
     const chamadas = simularServicos();
     const { estado } = await enviar({ ...PROPOSTA, notas: '' });
@@ -384,11 +438,15 @@ describe('pedido de proposta', () => {
     for (const p of PACOTES_PROPOSTA) expect(PACOTES_EN[p.id]).toBe(dicionario[p.nomeCompleto]);
   });
 
-  it('os ids dos pacotes não se repetem entre os dois serviços', async () => {
+  it('os ids dos pacotes não se repetem entre os três serviços', async () => {
     const { PACOTES_PROPOSTA } = await import('../src/data/pacotes');
     const ids = PACOTES_PROPOSTA.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(['landing-page', 'website', 'website-completo', 'website-a-medida', 'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida']);
+    expect(ids).toEqual([
+      'landing-page', 'website', 'website-completo', 'website-a-medida',
+      'automacao-simples', 'automacao-varios-passos', 'automacao-a-medida',
+      'software-ferramenta-interna', 'software-plataforma-gestao', 'software-projeto-a-medida',
+    ]);
   });
 
   it('sem JavaScript, redireciona para a página de agradecimento da proposta (e para a inglesa)', async () => {
@@ -490,7 +548,7 @@ describe('os emails do diagnóstico não mudaram', () => {
     expect(confirmacao.corpo.text).toBe([
       'Olá, Ana.',
       'Recebemos o pedido de diagnóstico para Contabilidade Ribeiro.',
-      'O diagnóstico chega a este email em até 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
+      'O diagnóstico chega a este email no máximo em 2 dias úteis: o que está bem, o que falta, o que recomendamos e quanto costuma custar. É gratuito e não obriga a nada.',
       'Depois, se fizer sentido, falamos 20 minutos. Ligamos para o número que nos deixou.',
       'Se quiser acrescentar alguma coisa, basta responder a este email.',
       'Francisco e Diogo\nKOOKA',

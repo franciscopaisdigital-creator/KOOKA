@@ -1,0 +1,42 @@
+---
+// Página dos serviços (/servicos/): os três serviços da KOOKA numa só página, com os valores à vista.
+// Primeiro percebemos o negócio, depois construímos só o que faz sentido: um website, uma automação,
+// software à medida, ou uma combinação. O texto e os valores estão em src/data/servicos.ts (que os vai buscar
+// aos pacotes de cada serviço). A versão inglesa (/en/servicos/) é gerada no build por scripts/traduzir.mjs.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import ServicosTopo from '../components/ServicosTopo.astro';
+import ServicosLista from '../components/ServicosLista.astro';
+import ServicosCombinar from '../components/ServicosCombinar.astro';
+import ServicosComoDecidimos from '../components/ServicosComoDecidimos.astro';
+import Perguntas from '../components/Perguntas.astro';
+import CTAFinal from '../components/CTAFinal.astro';
+import Rodape from '../components/Rodape.astro';
+import { RESUMO_DOS_SERVICOS, PERGUNTAS_SERVICOS } from '../data/servicos';
+import { todosOsServicos } from '../data/schema';
+
+// Os valores da descrição saem dos dados («Investimento a partir de 500 €» → «a partir de 500 €»): nunca se escrevem aqui.
+const desde = (id: string) => {
+  const { investimento } = RESUMO_DOS_SERVICOS.find((s) => s.id === id)!;
+  return investimento.slice(investimento.indexOf('a partir de'));
+};
+const descricao = `Os três serviços da KOOKA, com os valores à vista: websites ${desde('websites')}, automações com IA ${desde('automacoes')} e software à medida ${desde('software')}. Juntos ou em separado.`;
+---
+<Base
+  titulo="Serviços: websites, automações com IA e software à medida · KOOKA Digital"
+  descricao={descricao}
+  perguntas={PERGUNTAS_SERVICOS}
+  dadosExtra={todosOsServicos(Astro.site!)}
+>
+<Nav pagina="servicos" />
+<main>
+<ServicosTopo />
+<ServicosLista />
+<ServicosCombinar />
+<ServicosComoDecidimos />
+<Perguntas perguntas={PERGUNTAS_SERVICOS} />
+<CTAFinal titulo={['Um serviço, dois ou os três?', 'A resposta vem no diagnóstico.']}>
+<Rodape pagina="outra" />
+</CTAFinal>
+</main>
+</Base>

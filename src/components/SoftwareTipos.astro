@@ -1,0 +1,23 @@
+---
+// O que podemos construir: sete tipos de software, numa lista tipográfica (o número, o nome e uma frase).
+// São exemplos do que se pode construir, não projetos feitos. A lista vem de data/software.ts.
+import '../styles/software.css';
+import { TIPOS_DE_SOFTWARE } from '../data/software';
+const numero = (n: number) => String(n).padStart(2, '0');
+---
+<section id="o-que-construimos" data-sec="s3-tipos" class="ws-sec">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<div class="sw-tp-top">
+<h2 class="ws-h2">O que podemos construir.</h2>
+<p class="ws-lead">Sete exemplos do que um software à medida pode resolver. O teu pode juntar vários ou ser outra coisa: parte sempre da forma como trabalhas.</p>
+</div>
+
+<ul class="sw-tp">
+{TIPOS_DE_SOFTWARE.map((t, i) => (
+<li><span class="sw-tp-n kk-mono" aria-hidden="true">{numero(i + 1)}</span><h3 class="sw-tp-t">{t.nome}</h3><p class="sw-tp-x">{t.texto}</p></li>
+))}
+</ul>
+
+</div>
+</section>

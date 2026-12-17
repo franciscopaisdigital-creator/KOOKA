@@ -1,0 +1,23 @@
+---
+// Topo da página dos serviços: o mesmo desenho do topo das páginas de websites e de automações (carris,
+// sobretítulo, título com a moldura de seleção, botão principal) e, por baixo do botão, a linha discreta do WhatsApp.
+import '../styles/servicos.css';
+import Botao from './Botao.astro';
+import ContactoDireto from './ContactoDireto.astro';
+---
+<section id="topo" data-sec="v1-topo" class="ws-topo">
+<div aria-hidden="true" class="k-rails" style="position: absolute; top: 0; bottom: 0; left: 50%; width: min(1200px, calc(100% - 64px)); transform: translateX(-50%); border-left: 1px solid rgba(0,106,220,0.14); border-right: 1px solid rgba(0,106,220,0.14); pointer-events: none"><span style="position: absolute; left: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span><span style="position: absolute; right: -4px; top: -4px; width: 7px; height: 7px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #94C0F5"></span></div>
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center">
+
+<p class="k-eye ws-mono" style="display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 20px; color: #006ADC">Juntos ou em separado</p>
+
+<h1 class="ws-h1 sv-h1"><span>Três formas de modernizar</span> <span><span class="ws-mold">a tua empresa<span class="ws-mold-l" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span></span></span></h1>
+
+<p class="k-sub" style="font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #44546B; text-wrap: balance; margin: 28px 0 0; max-width: 720px">Websites, automações com IA e software à medida. Primeiro percebemos o teu negócio. Depois dizemos-te o que faz sentido, e o que não faz.</p>
+
+<Botao data-cta="servicos-topo" href="/diagnostico/" style="margin-top: 48px">Pedir diagnóstico gratuito</Botao>
+
+<ContactoDireto style="margin-top: 24px; text-align: center" />
+
+</div>
+</section>

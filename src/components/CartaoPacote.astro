@@ -1,0 +1,83 @@
+---
+// O cartão de um pacote. Há um só: os pacotes dos três serviços (/websites/, /automacoes/ e
+// /software-a-medida/) passam todos por aqui, para terem sempre a mesma ordem, o mesmo desenho e o mesmo botão:
+//   nome → (linha do destaque) → investimento → para quem é → factos → «O que inclui» → «Pedir proposta».
+// É um <li>: quem o usa põe-no dentro de <ul class="ws-pcs">. O aspeto está em src/styles/site.css (.ws-pc).
+// O «O que inclui» é um <details>: abre e fecha com o rato, o toque ou o teclado, mesmo sem JavaScript
+// (com JavaScript, abre com a mesma transição das perguntas frequentes).
+// O pacote orçamentado é de outra natureza (não tem valor nem factos): cartão em tracejado, sem fundo nem
+// sombra, com o caminho do levantamento no lugar dos factos.
+// O cartão acaba no botão «Pedir proposta» (→ /proposta/?pacote=<id>): o botão do site (Botao.astro),
+// principal no pacote em destaque e secundário (em contorno) nos outros.
+import Botao from './Botao.astro';
+import { hrefProposta } from '../data/pacotes';
+
+interface Props {
+  /** O id do pacote: vai no endereço do pedido de proposta e nas âncoras (#pacote-<id>). */
+  id: string;
+  nome: string;
+  destaque?: boolean;
+  /** Só no cartão em destaque: a linha por baixo do nome (texto, não etiqueta). */
+  etiqueta?: string;
+  /** O que vem antes do valor: «Investimento a partir de», «Montagem a partir de», «Investimento». */
+  rotuloValor: string;
+  /** O valor em grande: «2.000 €». No pacote orçamentado, «Orçamentado». */
+  valor: string;
+  /** O pacote sem valor fixo: cartão em tracejado. */
+  orcamentado?: boolean;
+  /** Uma linha discreta por baixo do valor. */
+  notaValor?: string;
+  /** Para quem é, numa frase e, por baixo, os exemplos. */
+  quem: string;
+  exemplos?: string;
+  /** Os factos, uma linha cada: o rótulo e o valor. */
+  factos?: { rotulo: string; valor: string }[];
+  /** Frase que abre a lista do «O que inclui» (ex.: «Tudo do Website, e:»). */
+  incluiAntes?: string;
+  inclui?: string[];
+  /** Uma ligação discreta no fim do «O que inclui». */
+  ligacao?: { texto: string; href: string };
+  /** Só no pacote orçamentado: o caminho (começa por um levantamento) e a nota. */
+  caminho?: { quando: string; oque: string }[];
+  nota?: string;
+}
+const { id, nome, destaque = false, etiqueta, rotuloValor, valor, orcamentado = false, notaValor, quem, exemplos, factos, incluiAntes, inclui, ligacao, caminho, nota } = Astro.props;
+---
+<li class:list={['ws-pc', { 'ws-pc-on': destaque, 'ws-pc-med': orcamentado }]} id={`pacote-${id}`}>
+{destaque && <span class="ws-pc-fr" aria-hidden="true"><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i><i class="ws-q"></i></span>}
+<h3 class="ws-pc-nome" id={`pacote-${id}-nome`}>{nome}</h3>
+{destaque && etiqueta && <p class="k-eye ws-mono ws-pc-tag">{etiqueta}</p>}
+<p class="ws-pc-val"><span class="ws-pc-de">{rotuloValor}</span> <span class:list={['ws-pc-num', { 'ws-pc-txt': orcamentado }]}>{valor}</span></p>
+{notaValor && <p class="ws-pc-rec">{notaValor}</p>}
+{exemplos
+  ? <div class="ws-pc-quem"><p>{quem}</p><p class="au-pc-ex">{exemplos}</p></div>
+  : <p class="ws-pc-quem">{quem}</p>}
+{factos && (
+<dl class="ws-fx">
+{factos.map((f) => (
+<div><dt class="ws-mono">{f.rotulo}</dt><dd>{f.valor}</dd></div>
+))}
+</dl>
+)}
+{inclui && (
+<details class="ws-inc">
+<summary><span>O que inclui</span><span class="k-pm" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"></path></svg></span></summary>
+{incluiAntes && <p class="ws-inc-antes">{incluiAntes}</p>}
+<ul class="ws-ck">
+{inclui.map((item) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+{ligacao && <p class="ws-inc-lig"><a class="k-cd k-tl k-fw" href={ligacao.href}>{ligacao.texto}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a></p>}
+</details>
+)}
+{caminho && (
+<dl class="ws-fx">
+{caminho.map((c) => (
+<div><dt class="ws-mono">{c.quando}</dt><dd>{c.oque}</dd></div>
+))}
+</dl>
+)}
+{nota && <p class="ws-lev-n">{nota}</p>}
+<Botao variante={destaque ? 'principal' : 'secundario'} largo class="ws-pc-cta" id={`pacote-${id}-pedir`} aria-labelledby={`pacote-${id}-pedir pacote-${id}-nome`} href={hrefProposta(id)}>Pedir proposta</Botao>
+</li>

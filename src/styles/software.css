@@ -1,0 +1,188 @@
+/* KOOKA: software à medida. A página /software-a-medida/ (components/Software*.astro) e a secção da página
+   inicial (components/SoftwareInicio.astro). Irmã das páginas de websites e de automações: usa as classes
+   delas (ws-…, au-…, k-…, em styles/site.css) e acrescenta só o que é seu (sw-…).
+   Larguras: computador a partir de 1100 px, telemóvel até 699 px, como no resto do site. */
+
+/* ---------- o desenho: hoje e depois (components/SoftwareDesenho.astro) ----------
+   Três cartões, um por sítio onde a mesma encomenda vive hoje (um email, uma folha de Excel, uma conversa).
+   Com a classe .tidy (posta pelo interruptor: ACOES.pickAntes / pickKooka, em scripts/site.ts) endireitam-se,
+   encostam-se e passam a ser as três zonas de um só ecrã, «Encomendas». Cada cartão tem duas faces no mesmo
+   sítio: .sw-a (hoje) e .sw-b (depois). Só mudam transform, opacity, sombra e cantos: nada à volta se mexe.
+   A mesma curva e a mesma duração das três janelas do «Em sintonia» (.7s cubic-bezier(.2,.7,.2,1)).
+   Medidas fixas: uma caixa de 460 px com o ecrã de 420 px lá dentro (a folga é para os cartões inclinados);
+   nos ecrãs pequenos a caixa inteira encolhe com zoom. */
+.sw-des{position:relative;flex:none;width:460px;height:468px;font-family:Inter,sans-serif;color:#0A1B3D;text-align:left}
+/* a moldura do ecrã final: aparece quando os cartões chegam ao sítio e passa a ser ela a dar a sombra */
+.sw-fr{position:absolute;left:20px;top:20px;width:420px;height:428px;border-radius:14px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(12,19,34,.06),var(--k-sombra-m);opacity:0;transition:opacity .2s}
+.sw-des.tidy .sw-fr{opacity:1;transition:opacity .3s .4s}
+.sw-c{position:absolute;left:20px;width:420px;display:grid;background:#FFFFFF;border-radius:12px;box-shadow:0 0 0 1px rgba(12,19,34,.06),var(--k-sombra-m);overflow:clip;transition:transform .7s cubic-bezier(.2,.7,.2,1),border-radius .7s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.sw-c1{top:20px;height:184px}
+.sw-c2{top:204px;height:116px}
+.sw-c3{top:320px;height:128px}
+.sw-des:not(.tidy,.sw-est) .sw-c1{transform:translate(-16px,-12px) rotate(-4deg)}
+.sw-des:not(.tidy,.sw-est) .sw-c2{transform:translate(18px,-2px) rotate(3deg)}
+.sw-des:not(.tidy,.sw-est) .sw-c3{transform:translate(-8px,10px) rotate(-2deg)}
+.sw-des.tidy .sw-c{box-shadow:0 0 0 1px rgba(12,19,34,0),0 1px 2px rgba(12,19,34,0),0 6px 14px -6px rgba(12,19,34,0),0 20px 40px -18px rgba(12,19,34,0);transition:transform .7s cubic-bezier(.2,.7,.2,1),border-radius .7s cubic-bezier(.2,.7,.2,1),box-shadow .3s .4s}
+.sw-des.tidy .sw-c1{border-radius:14px 14px 0 0}
+.sw-des.tidy .sw-c2{border-radius:0}
+.sw-des.tidy .sw-c3{border-radius:0 0 14px 14px}
+/* as duas faces: a que sai apaga-se primeiro, a que entra aparece a seguir */
+.sw-a,.sw-b{grid-area:1/1;min-width:0;padding:14px 18px 0}
+.sw-a{transition:opacity .3s .25s}
+.sw-b{opacity:0;transition:opacity .25s}
+.sw-des.tidy .sw-a{opacity:0;transition:opacity .25s}
+.sw-des.tidy .sw-b{opacity:1;transition:opacity .35s .25s}
+.sw-c2 .sw-b,.sw-c3 .sw-b{border-top:1px solid #E3E8F0}
+
+/* o que as faces têm em comum: a linha de cima (ícone, nome, uma nota à direita) */
+.sw-top{display:flex;align-items:center;gap:10px;height:28px}
+.sw-ic{display:flex;flex:none;align-items:center;height:28px}
+.sw-ic svg{display:block;flex:none}
+.sw-nome{font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
+.sw-meta{margin-left:auto;white-space:nowrap;color:#64738C}
+.sw-ex{margin-left:auto;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:#006ADC}
+
+/* hoje · o email */
+.sw-as{margin:10px 0 0;font-size:14px;font-weight:500;line-height:1.4}
+.sw-pv{margin:5px 0 0;font-size:13px;line-height:1.45;color:#44546B;text-wrap:pretty}
+.sw-fich{display:inline-flex;align-items:center;gap:6px;height:26px;margin-top:10px;padding:0 9px;border-radius:6px;background:#EEF2F8;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;color:#2C3B56}
+.sw-fich svg{flex:none}
+/* hoje · a folha de Excel: duas linhas, uma célula marcada a amarelo (a dúvida) */
+.sw-fl{display:grid;grid-template-columns:minmax(0,1fr) 84px;margin:10px 0 0;border:1px solid #E3E8F0;font-size:12.5px;line-height:1.3;color:#2C3B56}
+.sw-fl>span{padding:5px 9px}
+.sw-fl>span:nth-child(even){border-left:1px solid #E3E8F0;text-align:right}
+.sw-fl>span:nth-child(n+3){border-top:1px solid #E3E8F0}
+.sw-fl .sw-dv{background:#FFF4D6}
+/* hoje · a conversa */
+.sw-bdg{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:auto;border-radius:999px;background:#C42F1D;font-size:11px;font-weight:600;color:#FFFFFF}
+.sw-bbs{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:10px}
+.sw-bb{padding:5px 12px;border-radius:12px;background:#EEF2F8;font-size:13.5px;line-height:1.35;color:#2C3B56}
+
+/* depois · as encomendas: número, cliente, estado (texto com um ponto) e valor */
+.sw-az{color:#006ADC}
+.sw-tb{margin-top:8px}
+.sw-ln{display:grid;grid-template-columns:30px minmax(0,1fr) 108px 60px;column-gap:12px;align-items:center;height:34px;border-top:1px solid #EEF1F5;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;color:#44546B}
+.sw-ln>:last-child{text-align:right}
+.sw-ln>:nth-child(2){font-weight:500;color:#0A1B3D;white-space:nowrap}
+.sw-lh{height:24px;border-top:0;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#64738C}
+.sw-lh>:nth-child(2){font-weight:400;color:#64738C}
+.sw-st{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:#0A1B3D}
+.sw-st::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#006ADC}
+.sw-st2::before{background:#94C0F5}
+.sw-st3::before{background:#0A1B3D}
+/* depois · o stock de um produto: o número acerta (118 → 112) quando o ecrã fica arrumado */
+.sw-c2 .sw-b{display:flex;flex-direction:column;justify-content:center;padding-top:0}
+.sw-rot{margin:0;color:#64738C}
+.sw-sk{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.sw-num{font-family:'Space Grotesk',Inter,sans-serif;font-size:34px;font-weight:500;line-height:1;letter-spacing:-.035em}
+.sw-rl{display:inline-block;height:1em;overflow:clip;vertical-align:top}
+.sw-rl>span{display:block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.sw-des.tidy .sw-rl>span{transform:translateY(-100%);transition:transform .6s .55s cubic-bezier(.2,.7,.2,1)}
+.sw-un{font-size:13px;color:#44546B}
+.sw-mov{margin-left:auto;font-size:12.5px;font-weight:500;color:#006ADC;white-space:nowrap}
+/* depois · quem fez o quê: toda a equipa vê o mesmo */
+.sw-c3 .sw-b{display:flex;flex-direction:column;justify-content:center;padding-top:0}
+.sw-at{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;align-items:baseline;margin-top:10px;font-size:13px;line-height:1.4;color:#0A1B3D}
+.sw-at+.sw-at{margin-top:7px}
+.sw-at>:first-child{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.06em;color:#64738C}
+
+/* o ecrã parado (página inicial): só o «depois», já arrumado, sem interruptor */
+.sw-est{width:420px;height:auto;background:#FFFFFF;border-radius:14px;box-shadow:0 0 0 1px rgba(12,19,34,.06),var(--k-sombra-m);overflow:clip}
+.sw-est .sw-c{position:static;width:auto;border-radius:0;box-shadow:none;transition:none}
+@media (min-width:1100px){.sw-est{zoom:1.05}}
+.sw-est .sw-b{opacity:1;transition:none}
+
+/* ---------- hoje e depois (components/SoftwareHojeDepois.astro) ----------
+   A estrutura do «Em sintonia» da página inicial: o texto e a lista à esquerda, o interruptor e o desenho
+   à direita. A lista é a .k-dp de lá (risca-se uma vez, quando fica à vista: initSintonia). */
+.sw-hd{overflow:clip}
+.sw-hd-g{display:grid;grid-template-columns:minmax(0,1fr) 460px;column-gap:clamp(24px,calc(20vw - 196px),96px);align-items:center;row-gap:64px}
+.sw-hd-p{max-width:520px;margin-top:24px}
+.sw-hd-f{max-width:520px;margin:12px 0 0;font-size:17px;font-weight:500;line-height:1.6;color:#0A1B3D;text-wrap:pretty}
+.sw-dp{max-width:560px;margin:40px 0 0;padding:0;list-style:none;border-bottom:1px solid #D5DEEA}
+.sw-dp li{display:grid;grid-template-columns:210px 18px minmax(0,1fr);align-items:center;gap:14px;min-height:56px;padding:10px 0;border-top:1px solid #D5DEEA}
+.sw-dp-h{font-size:15px;line-height:1.4;color:#44546B}
+.sw-dp-s{display:flex;color:#006ADC}
+.sw-dp-d{font-family:'Space Grotesk',Inter,sans-serif;font-size:17px;font-weight:500;line-height:1.3;letter-spacing:-.01em;color:#006ADC}
+.sw-hd-d{display:flex;flex-direction:column;align-items:center}
+.sw-hd-d .sw-des{margin-top:36px}
+
+/* ---------- o que podemos construir (components/SoftwareTipos.astro) ----------
+   Uma lista tipográfica: o número, o nome e uma frase, com linhas finas. O título e a entrada seguem as
+   mesmas colunas da lista (a entrada alinha com as frases). */
+.sw-tp-top,.sw-tp li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.15fr);column-gap:24px}
+.sw-tp-top{align-items:end}
+.sw-tp-top .ws-h2{grid-column:1/3}
+.sw-tp-top .ws-lead{max-width:500px;margin:0 0 6px;text-wrap:balance}
+.sw-tp{margin:72px 0 0;padding:0;list-style:none;border-bottom:1px solid #E3E8F0}
+.sw-tp li{align-items:baseline;padding:25px 0 26px;border-top:1px solid #E3E8F0}
+.sw-tp-n{font-size:12px;color:#64738C}
+.sw-tp-t{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-.02em;color:#0A1B3D}
+.sw-tp-x{margin:0;max-width:500px;font-size:16px;line-height:1.55;color:#44546B;text-wrap:pretty}
+
+/* ---------- pacotes (components/SoftwarePacotes.astro): os cartões do site (CartaoPacote.astro), tal e qual.
+   Só um acerto: a nota do projeto à medida ocupa aqui duas linhas e ficava 2 px mais alta do que a linha
+   «O que inclui» dos outros dois cartões (57 px, com a linha de cima), o que desalinhava os factos. */
+.sw-pcs .ws-lev-n{min-height:57px;padding:8px 0}
+
+/* ---------- plano mensal (components/SoftwarePlano.astro): os cartões dos planos de websites, sem o interruptor */
+.sw-pl-de{display:block;margin-bottom:8px;font-size:13px;line-height:1.4;color:#006ADC}
+/* os itens de duas linhas partem a meio, sem uma palavra sozinha na segunda linha */
+.sw-plano .ws-ck span{text-wrap:balance}
+
+/* ---------- como funciona (components/SoftwareComoFunciona.astro) ----------
+   O segundo grupo tem cinco passos: em computador a grelha passa a cinco colunas nos dois grupos, para os
+   quadrados ficarem alinhados de um grupo para o outro; a proposta ocupa as duas últimas do primeiro. */
+@media (min-width:1100px){
+.sw-ps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sw-pr .ws-prop{width:calc(40% - 14px)}
+}
+
+/* ---------- página inicial (components/SoftwareInicio.astro) ----------
+   Faixa cinzenta, duas colunas: o texto à esquerda e o ecrã de exemplo, parado, à direita. */
+.sw-in{position:relative;padding:clamp(88px,9vw,128px) 0;background:#EEF2F8;overflow:clip}
+.sw-in-g{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(48px,7vw,104px);align-items:center;row-gap:64px}
+/* o título parte-se pelo sentido, sem deixar o «da» pendurado no fim da linha: «Software à medida / da forma
+   como trabalhas.» onde a segunda linha cabe, e em três linhas onde não cabe. O «da forma» não se separa
+   (espaço fixo no HTML) e a largura máxima não deixa a primeira linha levar mais do que «Software à medida». */
+.sw-in .ws-h2{max-width:12.4em;text-wrap:wrap}
+.sw-in-p{max-width:520px;margin-top:24px}
+.sw-in-l{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:520px;margin:36px 0 0;padding:28px 0 0;border-top:1px solid #D5DEEA;list-style:none}
+.sw-in-l li{display:flex;align-items:flex-start;gap:10px;font-size:15px;font-weight:500;line-height:1.45;color:#0A1B3D}
+.sw-in-l svg{flex:none;margin-top:3px;color:#006ADC}
+.sw-in-b{margin-top:40px}
+
+@media (max-width:1099px){
+.sw-hd-g,.sw-in-g{grid-template-columns:minmax(0,1fr)}
+.sw-in-d{display:flex;justify-content:center}
+.sw-tp-top,.sw-tp li{grid-template-columns:44px minmax(0,1fr);column-gap:16px}
+.sw-tp-top{row-gap:20px}
+.sw-tp-top .ws-lead{grid-column:1/3;max-width:560px;margin:0}
+.sw-tp{margin-top:56px}
+.sw-tp li{row-gap:8px;padding:22px 0 24px}
+.sw-tp-x{grid-column:2;max-width:560px}
+}
+@media (max-width:699px){
+/* o desenho encolhe inteiro, como as três janelas do «Em sintonia» (.k-mess, em site.css: zoom .76) */
+.sw-des{zoom:.76}
+.sw-est{zoom:.83}
+/* a lista «hoje → depois»: o de hoje em cima, riscado; por baixo, a seta e o de depois (cada um na sua linha) */
+.sw-dp li{grid-template-columns:18px minmax(0,1fr);gap:4px 10px;padding:13px 0 14px}
+.sw-dp-h{grid-column:1/3}
+.sw-tp-top,.sw-tp li{grid-template-columns:34px minmax(0,1fr);column-gap:8px}
+.sw-tp-t{font-size:21px}
+.sw-tp-n{font-size:11px}
+.sw-tp-x{font-size:15.5px}
+.sw-in-b{display:flex}
+}
+@media (max-width:379px){
+.sw-des.sw-des{zoom:.68!important}
+.sw-des.sw-est{zoom:.76!important}
+}
+/* os telemóveis mais estreitos (320 px): o desenho ainda cabe inteiro entre as margens */
+@media (max-width:339px){
+.sw-des.sw-des{zoom:.6!important}
+.sw-des.sw-est{zoom:.66!important}
+/* o texto do botão da página inicial não cabe numa linha a 320 px: passa a duas, dentro do botão */
+.sw-in-b{height:auto;min-height:56px;padding:12px 20px;line-height:1.25;white-space:normal;text-align:center}
+}

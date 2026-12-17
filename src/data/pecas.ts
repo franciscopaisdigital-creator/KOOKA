@@ -10,7 +10,7 @@ export const PECAS = [
   { id: 'seo', nome: 'SEO', texto: 'Um website construído de raiz para ser encontrado nos motores de busca e trabalhado ao longo do tempo para subir posições.' },
   { id: 'geo', nome: 'GEO', texto: 'Vai para além do SEO: preparamos o teu website para ser citado e recomendado nas respostas de IA.' },
   { id: 'kit-visual', nome: 'Kit Visual', texto: 'Todos os elementos visuais do teu website, organizados e prontos a usar onde quiseres.' },
-  { id: 'automacoes', nome: 'Automações com IA', texto: 'Tarefas repetitivas a correr sozinhas, ligadas ao teu website. Só se fizer sentido para o teu negócio.' },
+  { id: 'automacoes', nome: 'Automações com IA', texto: 'O sistema que responde a cada contacto que chega pelo teu website e lhe dá seguimento.' },
 ] as const;
 
 export type IdPeca = (typeof PECAS)[number]['id'];

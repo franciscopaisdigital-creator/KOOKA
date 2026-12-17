@@ -1,0 +1,36 @@
+---
+// Página inicial: o terceiro serviço, software à medida, a seguir à secção de IA (escura) e antes dos cinco
+// passos (branca, ao centro). Faixa cinzenta, duas colunas: o texto à esquerda e, à direita, o ecrã de exemplo
+// da página de software (SoftwareDesenho.astro), parado: o interruptor fica só no «Em sintonia», mais acima.
+// A lista são os três «depois» da página de software (data/software.ts): o que muda, pela ordem do desenho.
+// Não repete o resumo do serviço, que já está na secção dos três serviços, mais acima.
+import '../styles/software.css';
+import { RESUMO_DOS_SERVICOS } from '../data/servicos';
+import { HOJE_E_DEPOIS } from '../data/software';
+import Botao from './Botao.astro';
+import SoftwareDesenho from './SoftwareDesenho.astro';
+const software = RESUMO_DOS_SERVICOS.find((s) => s.id === 'software')!;
+---
+<section id="software" data-sec="06b-software" class="sw-in">
+<div class="k-wrap" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<div class="sw-in-g">
+
+<div>
+<p class="k-eye ws-mono au-eye">Quando o Excel já não chega</p>
+<h2 class="ws-h2">Software à medida da&nbsp;forma como trabalhas.</h2>
+<p class="ws-lead sw-in-p">As encomendas num email, o stock numa folha de Excel, o resto na cabeça de alguém. Construímos o sistema que junta tudo num só sítio.</p>
+<ul class="sw-in-l">
+{HOJE_E_DEPOIS.map(({ depois: item }) => (
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg><span>{item}</span></li>
+))}
+</ul>
+<Botao variante="secundario" seta class="sw-in-b" href={software.href}>{software.ligacao}</Botao>
+</div>
+
+<div class="sw-in-d">
+<SoftwareDesenho estatico />
+</div>
+
+</div>
+</div>
+</section>

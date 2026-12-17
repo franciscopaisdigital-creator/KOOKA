@@ -19,7 +19,7 @@ export default defineConfig({
       filter: (pagina) => !pagina.includes('/obrigado/'),
       // As páginas inglesas são geradas depois do build (scripts/traduzir.mjs),
       // por isso entram aqui à mão.
-      customPages: ['/en/', '/en/websites/', '/en/automacoes/', '/en/diagnostico/', '/en/proposta/', '/en/privacidade/'].map((p) => SITE_URL + p),
+      customPages: ['/en/', '/en/servicos/', '/en/websites/', '/en/automacoes/', '/en/software-a-medida/', '/en/diagnostico/', '/en/proposta/', '/en/privacidade/'].map((p) => SITE_URL + p),
     }),
   ],
 });

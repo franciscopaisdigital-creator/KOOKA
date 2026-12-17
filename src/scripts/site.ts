@@ -86,7 +86,9 @@ function initSintonia() {
     const r0 = sec.getBoundingClientRect();
     const r = r0.height <= espaco ? r0 : lista.getBoundingClientRect();
     const visto = Math.min(r.bottom, vh) - Math.max(r.top, topo);
-    if (visto >= Math.min(r.height, espaco) - 2) {
+    // «r.top < topo - 2»: quem salta por cima desse momento (roda do rato aos saltos, Page Down, uma âncora)
+    // já o passou; sem isto a lista ficava por riscar e as frases novas nunca apareciam.
+    if (visto >= Math.min(r.height, espaco) - 2 || r.top < topo - 2) {
       lista.classList.add('on');
       document.removeEventListener('scroll', verificar);
       window.removeEventListener('resize', verificar);
@@ -526,7 +528,8 @@ function initFormulario() {
 
   // ---- pedido de proposta: o pacote
   // Cada pacote é um botão de escolha (name="pacote") no passo da escolha. O que está escolhido decide:
-  // a linha «Pacote: …» por cima do formulário, e se o passo 2 pede a tarefa a automatizar (só nas automações).
+  // a linha «Pacote: …» por cima do formulário, e o que o passo 2 pede: a tarefa a automatizar (automações),
+  // o que o software deve fazer (software) ou só as notas (websites).
   const pacotes = $$<HTMLInputElement>('input[name="pacote"]', form);
   const pacoteEscolhido = () => pacotes.find((r) => r.checked);
   const mostrarPacote = () => {
@@ -535,7 +538,15 @@ function initFormulario() {
     caixa.classList.toggle('pk', !!r);
     caixa.classList.toggle('sv-web', servico === 'websites');
     caixa.classList.toggle('sv-auto', servico === 'automacoes');
-    campo('tarefa').required = servico === 'automacoes';
+    caixa.classList.toggle('sv-soft', servico === 'software');
+    // nas automações e no software, a pergunta do que se quer é obrigatória; o exemplo dentro do campo
+    // e o seu nome (para leitores de ecrã) são os do serviço, já na língua da página
+    const tarefa = campo('tarefa');
+    tarefa.required = servico === 'automacoes' || servico === 'software';
+    const exemplo = $(`[data-ex="${servico}"]`, form)?.textContent;
+    const pergunta = $(servico === 'software' ? '.fd-q.fd-so-soft' : '.fd-q.fd-so-auto', form)?.textContent;
+    if (exemplo) tarefa.placeholder = exemplo;
+    if (pergunta) tarefa.setAttribute('aria-label', pergunta);
     const cartao = r?.closest('label');
     if (!r || !cartao) return;
     // o nome e o investimento vêm do próprio cartão, que já está na língua da página

@@ -10,12 +10,17 @@ export const SITE = {
   corTema: '#FFFFFF',
 };
 
-// As páginas de serviços. Na navegação, «Serviços» abre um menu com uma ligação por página
-// (ver components/Nav.astro); no telemóvel e no rodapé, as ligações estão todas à vista.
+// As páginas de serviços: as três linhas de produto da KOOKA, pela ordem em que aparecem em todo o lado.
+// Na navegação, «Serviços» abre um menu com uma ligação por página (ver components/Nav.astro);
+// no telemóvel e no rodapé, as ligações estão todas à vista.
 export const SERVICOS = [
   { id: 'websites', nome: 'Websites', href: '/websites/' },
-  { id: 'automacoes', nome: 'Automações', href: '/automacoes/' },
+  { id: 'automacoes', nome: 'Automações com IA', href: '/automacoes/' },
+  { id: 'software', nome: 'Software à medida', href: '/software-a-medida/' },
 ] as const;
+
+// A página que junta os três serviços (/servicos/): fecha o menu «Serviços» e aparece no rodapé.
+export const TODOS_OS_SERVICOS = { id: 'servicos', nome: 'Todos os serviços', href: '/servicos/' } as const;
 
 // Contactos e redes do rodapé. Enquanto um campo estiver vazio, a ligação não aparece.
 export const CONTACTOS = {
